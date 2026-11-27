@@ -1,0 +1,71 @@
+/* Canonical action row: start zone hugs the left edge, the default zone is
+   centered, the end zone hugs the right edge. Empty zones collapse, so a row
+   with a single filled zone matches the historical single-alignment action
+   rows pixel-for-pixel. The row is transparent chrome — no background, border
+   or padding of its own. */
+:host {
+  display: flex;
+}
+
+.action-row {
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: var(--action-row-gap, 0.35rem);
+  flex-wrap: var(--action-row-wrap, nowrap);
+}
+
+.zone {
+  display: flex;
+  align-items: center;
+  gap: var(--action-row-gap, 0.35rem);
+  flex-wrap: var(--action-row-wrap, nowrap);
+  min-width: 0;
+}
+
+.zone-start {
+  justify-content: flex-start;
+  flex: 0 0 auto;
+}
+
+.zone-default {
+  justify-content: center;
+  flex: 1 1 auto;
+}
+
+.zone-end {
+  justify-content: flex-end;
+  flex: 0 0 auto;
+}
+
+/* Canonical control scale: the gap between action buttons is unified at 0.35rem
+   for every size (T-027); size controls button geometry, not row spacing. */
+:host([size='sm']) .action-row,
+:host([size='sm']) .zone,
+:host([size='lg']) .action-row,
+:host([size='lg']) .zone {
+  gap: var(--action-row-gap, 0.35rem);
+}
+
+/* Action icon buttons follow the historical row chrome: the 6px radius replaces
+   md, and plain actions keep the subtle border on hover. The pins are scoped to
+   the icon variant — text buttons keep their own geometry. Buttons with a
+   semantic action (view / edit / submit / accept / reject / delete) keep the
+   palette the button component itself supplies for that action. Rules in the
+   consumer tree beat ::slotted, so a consumer can still pin a different value
+   on a specific button. */
+::slotted(app-button[variant='icon']) {
+  --btn-radius-tl: var(--radius-sm, 6px);
+  --btn-radius-tr: var(--radius-sm, 6px);
+  --btn-radius-bl: var(--radius-sm, 6px);
+  --btn-radius-br: var(--radius-sm, 6px);
+}
+
+::slotted(app-button[variant='icon']:not([action='view']):not([action='edit']):not([action='submit']):not([action='accept']):not([action='reject']):not([action='delete'])) {
+  --icon-btn-hover-border: var(--border-subtle, #334155);
+}
+
+:host([hidden]) {
+  display: none;
+}

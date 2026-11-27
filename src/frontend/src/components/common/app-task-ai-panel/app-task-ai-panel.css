@@ -1,0 +1,448 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+:host {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+.ai-inline-shell {
+  background: var(--bg-subtle, #1a2438);
+  border: 1px solid var(--border-subtle, #1e293b);
+  border-radius: var(--radius-md, 8px);
+  padding: 0.9rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.ai-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.ai-header-inline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.ai-title-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--text-primary, #f8fafc);
+}
+
+.ai-icon-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-sm, 6px);
+  background: var(--accent-soft, rgba(99, 102, 241, 0.16));
+  color: var(--accent-primary, #818cf8);
+  border: 1px solid var(--accent-border, rgba(99, 102, 241, 0.3));
+  flex-shrink: 0;
+}
+
+/* the AI actions row is an app-action-row component (the component owns the
+   layout and the canonical 0.35rem gap); the class carries the wrap hook */
+.ai-actions-row {
+  --action-row-wrap: wrap;
+}
+
+.ai-context-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.75rem 0.85rem;
+  background: var(--bg-canvas, #090d16);
+  border: 1px solid var(--border-subtle, #1e293b);
+  border-radius: var(--radius-md, 8px);
+}
+
+.ai-context-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.ai-context-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-secondary, #94a3b8);
+}
+
+.ai-context-count {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.72rem;
+  color: var(--accent-primary, #818cf8);
+  font-weight: 600;
+}
+
+.ai-scroll-region::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.ai-scroll-region::-webkit-scrollbar-track {
+  background: var(--scrollbar-track, var(--bg-canvas));
+}
+
+.ai-scroll-region::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb, var(--border-strong));
+  border-radius: 4px;
+}
+
+.ai-scroll-region::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover, var(--accent-primary));
+}
+
+.context-empty-hint {
+  font-size: 0.76rem;
+  color: var(--text-muted, #64748b);
+  line-height: 1.4;
+}
+
+.context-add-row {
+  max-width: 380px;
+}
+
+.ai-error-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: var(--radius-md, 8px);
+  background: var(--color-danger-bg, rgba(239, 68, 68, 0.12));
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  color: var(--color-danger, #f87171);
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+.ai-summary-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.ai-draft-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.9rem 1rem;
+  background: var(--bg-surface, #111827);
+  border: 1px solid var(--accent-border, rgba(99, 102, 241, 0.32));
+  border-radius: var(--radius-md, 8px);
+}
+
+.ai-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.ai-card-title {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--text-primary, #f8fafc);
+}
+
+.ai-card-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.7rem;
+  color: var(--text-muted, #64748b);
+}
+
+.ai-draft-text {
+  margin: 0;
+  padding: 0.7rem 0.85rem;
+  background: var(--bg-canvas, #090d16);
+  border: 1px solid var(--border-subtle, #1e293b);
+  border-radius: var(--radius-sm, 6px);
+  font-size: 0.825rem;
+  line-height: 1.55;
+  color: var(--text-primary, #f8fafc);
+  white-space: pre-wrap;
+  max-height: 220px;
+  overflow-y: auto;
+  /* §6: место под вертикальный скроллбар резервируется всегда — полоса не меняет ширину контента (мерцание) */
+  scrollbar-gutter: stable;
+}
+
+.ai-draft-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+/* Collaborative Human + AI Clarification Box */
+.ai-clarify-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: 0.8rem 0.9rem;
+  background: var(--bg-canvas, #090d16);
+  border: 1px solid var(--border-subtle, #1e293b);
+  border-radius: var(--radius-md, 8px);
+}
+
+.ai-clarify-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.ai-clarify-title-wrap {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.ai-clarify-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-sm, 6px);
+  background: var(--accent-soft, rgba(99, 102, 241, 0.14));
+  color: var(--accent-primary, #818cf8);
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.ai-clarify-title {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--text-primary, #f8fafc);
+}
+
+.ai-clarify-subtitle {
+  font-size: 0.72rem;
+  color: var(--text-muted, #64748b);
+  margin-top: 0.1rem;
+}
+
+/* clarify clear is an app-button web component at size sm with the historical content-sized
+   look restored through the font-parity recipe: auto height, 0.25rem vertical and 0.5rem
+   horizontal padding, 0.72rem font at weight 400, the UA control font the native button
+   inherited, the tighter 0.3rem icon gap, the historical 6px radius, the muted glyph with the
+   danger hover copied from the original rule, and no disabled dimming (opacity 1) */
+.clarify-clear-btn {
+  --control-height-sm: auto;
+  --control-padding-y-sm: 0.25rem;
+  --control-padding-x-sm: 0.5rem;
+  --control-font-sm: 0.72rem;
+  --btn-font-weight: 400;
+  --icon-btn-font: Arial;
+  --btn-gap: 0.3rem;
+  --btn-radius-tl: var(--radius-sm, 6px);
+  --btn-radius-tr: var(--radius-sm, 6px);
+  --btn-radius-bl: var(--radius-sm, 6px);
+  --btn-radius-br: var(--radius-sm, 6px);
+  --icon-btn-bg: transparent;
+  --icon-btn-color: var(--text-muted, #64748b);
+  --icon-btn-border: var(--border-subtle, #1e293b);
+  --btn-disabled-opacity: 1;
+}
+
+.clarify-clear-btn:hover {
+  --icon-btn-hover-bg: transparent;
+  --icon-btn-hover-color: var(--color-danger, #f87171);
+  --icon-btn-hover-border: rgba(239, 68, 68, 0.35);
+}
+
+.clarify-quick-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+/* quick chips are app-button web components at size sm with the historical content-sized look
+   restored through the font-parity recipe: auto height, 0.25rem vertical and 0.6rem horizontal
+   padding, 0.73rem font at weight 500, the UA control font the native buttons inherited, the
+   historical 6px radius, the surface fill with the secondary glyph, the accent hover copied from
+   the original rule, and the disabled opacity 0.45 preserved */
+.clarify-quick-chip {
+  --control-height-sm: auto;
+  --control-padding-y-sm: 0.25rem;
+  --control-padding-x-sm: 0.6rem;
+  --control-font-sm: 0.73rem;
+  --btn-font-weight: 500;
+  --icon-btn-font: Arial;
+  --btn-radius-tl: var(--radius-sm, 6px);
+  --btn-radius-tr: var(--radius-sm, 6px);
+  --btn-radius-bl: var(--radius-sm, 6px);
+  --btn-radius-br: var(--radius-sm, 6px);
+  --icon-btn-bg: var(--bg-surface, #111827);
+  --icon-btn-color: var(--text-secondary, #94a3b8);
+  --icon-btn-border: var(--border-subtle, #1e293b);
+  --btn-disabled-opacity: 0.45;
+}
+
+.clarify-quick-chip:hover {
+  --icon-btn-hover-bg: var(--accent-soft, rgba(99, 102, 241, 0.1));
+  --icon-btn-hover-color: var(--accent-primary, #818cf8);
+  --icon-btn-hover-border: var(--accent-primary, #6366f1);
+}
+
+.clarify-empty {
+  font-size: 0.76rem;
+  color: var(--text-muted, #64748b);
+  line-height: 1.45;
+  padding: 0.25rem 0;
+}
+
+.ai-clarify-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  max-height: 290px;
+  overflow-y: auto;
+  padding-right: 3px;
+  /* §6: место под вертикальный скроллбар резервируется всегда — полоса не меняет ширину контента (мерцание) */
+  scrollbar-gutter: stable;
+}
+
+.clarify-msg {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.65rem 0.8rem;
+  border-radius: var(--radius-md, 8px);
+  border: 1px solid var(--border-subtle, #1e293b);
+  background: var(--bg-surface, #111827);
+}
+
+.clarify-msg.is-human {
+  border-left: 3px solid var(--accent-primary, #6366f1);
+  background: var(--bg-subtle, #1a2438);
+}
+
+.clarify-msg.is-ai {
+  border-left: 3px solid var(--color-success, #10b981);
+}
+
+.clarify-msg-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.clarify-msg-author {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text-primary, #f8fafc);
+}
+
+.clarify-msg-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.68rem;
+  color: var(--text-muted, #64748b);
+}
+
+.clarify-msg-body {
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--text-primary, #f8fafc);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.clarify-msg-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.15rem;
+}
+
+/* clarify action buttons are app-button web components at size sm with the historical
+   content-sized look restored through the font-parity recipe: auto height, 0.2rem vertical and
+   0.5rem horizontal padding, 0.7rem font at weight 600, the UA control font the native buttons
+   inherited, the tighter 0.25rem icon gap, the historical 5px radius pins, the canvas fill with
+   the secondary glyph, the accent hover copied from the original rule, and the disabled opacity
+   0.55 with the success glyph restored through btn-disabled-color */
+.clarify-action-btn {
+  --control-height-sm: auto;
+  --control-padding-y-sm: 0.2rem;
+  --control-padding-x-sm: 0.5rem;
+  --control-font-sm: 0.7rem;
+  --btn-font-weight: 600;
+  --icon-btn-font: Arial;
+  --btn-gap: 0.25rem;
+  --btn-radius-tl: 5px;
+  --btn-radius-tr: 5px;
+  --btn-radius-bl: 5px;
+  --btn-radius-br: 5px;
+  --icon-btn-bg: var(--bg-canvas, #090d16);
+  --icon-btn-color: var(--text-secondary, #94a3b8);
+  --icon-btn-border: var(--border-subtle, #1e293b);
+  --btn-disabled-opacity: 0.55;
+  --btn-disabled-color: var(--color-success, #10b981);
+}
+
+.clarify-action-btn:hover {
+  --icon-btn-hover-bg: var(--bg-canvas, #090d16);
+  --icon-btn-hover-color: var(--accent-primary, #818cf8);
+  --icon-btn-hover-border: var(--accent-primary, #6366f1);
+}
+
+.clarify-composer {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.55rem;
+}
+
+.ai-clarify-input {
+  flex: 1;
+  min-width: 0;
+  resize: vertical;
+  min-height: 44px;
+  max-height: 140px;
+  padding: 0.5rem 0.65rem;
+  border-radius: var(--radius-sm, 6px);
+  border: 1px solid var(--border-strong, #334155);
+  background: var(--bg-surface, #111827);
+  color: var(--text-primary, #f8fafc);
+  font-family: inherit;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  outline: none;
+}
+
+.ai-clarify-input:focus {
+  border-color: var(--accent-primary, #6366f1);
+  box-shadow: 0 0 0 2px var(--accent-soft, rgba(99, 102, 241, 0.2));
+}
+
+:host([hidden]) {
+  display: none;
+}

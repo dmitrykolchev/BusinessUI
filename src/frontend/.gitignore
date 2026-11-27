@@ -1,0 +1,12 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+/obj/Debug
+/.vscode
+/frontend.esproj.user
+/package-lock.json

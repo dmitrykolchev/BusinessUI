@@ -1,0 +1,195 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+:host {
+  display: contents;
+}
+
+/* Backdrop: fade with the panel slide; closed state is fully inert */
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  background: rgba(0, 0, 0, 0.48);
+  backdrop-filter: blur(2px);
+  pointer-events: none;
+  overscroll-behavior: contain;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 180ms ease, visibility 180ms ease;
+}
+
+.drawer-backdrop.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+/* Panel: fixed to the placement edge, slides out from it. --drawer-size is the
+   cross-axis dimension: width for start/end, height for top/bottom */
+.drawer-panel {
+  position: fixed;
+  z-index: 2;
+  pointer-events: auto;
+  background: var(--bg-surface-elevated, #162032);
+  box-shadow: var(--shadow-xl, 0 20px 25px -5px rgba(0, 0, 0, 0.6));
+  display: flex;
+  flex-direction: column;
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.placement-start,
+.placement-end {
+  top: 0;
+  bottom: 0;
+  width: var(--drawer-size, 380px);
+  max-width: 90vw;
+}
+
+.placement-start {
+  left: 0;
+  border-right: 1px solid var(--border-subtle, #334155);
+  transform: translateX(-100%);
+}
+
+.placement-end {
+  right: 0;
+  border-left: 1px solid var(--border-subtle, #334155);
+  transform: translateX(100%);
+}
+
+.placement-top,
+.placement-bottom {
+  left: 0;
+  right: 0;
+  height: var(--drawer-size, 380px);
+  max-height: 90vh;
+}
+
+.placement-top {
+  top: 0;
+  border-bottom: 1px solid var(--border-subtle, #334155);
+  transform: translateY(-100%);
+}
+
+.placement-bottom {
+  bottom: 0;
+  border-top: 1px solid var(--border-subtle, #334155);
+  transform: translateY(100%);
+}
+
+.drawer-backdrop.is-open .placement-start,
+.drawer-backdrop.is-open .placement-end {
+  transform: translateX(0);
+}
+
+.drawer-backdrop.is-open .placement-top,
+.drawer-backdrop.is-open .placement-bottom {
+  transform: translateY(0);
+}
+
+/* Header: title block + header-actions slot + close button */
+.drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.15rem 1.25rem;
+  border-bottom: 1px solid var(--border-subtle, #334155);
+}
+
+.drawer-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-primary, #f8fafc);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.title-icon {
+  display: inline-flex;
+  align-items: center;
+  color: var(--text-secondary, #94a3b8);
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+/* header close action is an app-button web component at size sm: the icon-only
+   button renders as a square, the historical transparent look is tuned through
+   app-button custom properties (same recipe as app-modal's close button) */
+.header-actions app-button.close-btn {
+  --icon-btn-color: var(--text-secondary, #94a3b8);
+  --icon-btn-bg: transparent;
+  --icon-btn-border: transparent;
+  --icon-btn-hover-bg: var(--bg-hover, #223049);
+  --icon-btn-hover-color: var(--text-primary, #f8fafc);
+  --icon-btn-hover-border: transparent;
+  --btn-radius-tl: var(--radius-sm, 6px);
+  --btn-radius-tr: var(--radius-sm, 6px);
+  --btn-radius-bl: var(--radius-sm, 6px);
+  --btn-radius-br: var(--radius-sm, 6px);
+}
+
+/* Body: the scrolling region between header and footer */
+.drawer-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb, #334155) var(--scrollbar-track, #090d16);
+  /* §6: место под вертикальный скроллбар резервируется всегда — полоса не меняет ширину контента (мерцание) */
+  scrollbar-gutter: stable;
+}
+
+.drawer-body::-webkit-scrollbar {
+  width: 6px;
+}
+
+.drawer-body::-webkit-scrollbar-track {
+  background: var(--scrollbar-track, #090d16);
+}
+
+.drawer-body::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb, #334155);
+  border-radius: 3px;
+}
+
+.drawer-body::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover, #6366f1);
+}
+
+/* Footer: rendered only when the footer slot is filled */
+.drawer-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  border-top: 1px solid var(--border-subtle, #334155);
+  background: var(--bg-subtle, #0f172a);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drawer-backdrop,
+  .drawer-panel {
+    transition: none;
+  }
+}
+
+:host([hidden]) {
+  display: none;
+}

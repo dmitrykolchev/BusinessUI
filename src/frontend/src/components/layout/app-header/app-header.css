@@ -1,0 +1,301 @@
+:host {
+  display: block;
+  height: var(--header-height, var(--density-header-height, 60px));
+  background: var(--bg-surface, #111827);
+  border-bottom: 1px solid var(--border-subtle, #1e293b);
+  z-index: 40;
+}
+
+/* size scale (sm/md/lg): explicit header heights = density base (60px) ± the
+   control-height delta, breadcrumbs font follows the control font; md keeps the
+   historical tokens pixel-identical. The size class lives on the host element */
+:host.size-sm {
+  height: 52px;
+  font-size: var(--control-font-sm, 0.8125rem);
+}
+:host.size-lg {
+  height: 68px;
+  font-size: var(--control-font-lg, 1rem);
+}
+
+.header-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 100%;
+  padding: 0 1.5rem;
+  gap: 1rem;
+}
+
+.left-zone {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.mobile-menu-btn {  /* form controls do not inherit font in shadow DOM (the global font-family:
+     inherit reset in index.css reaches light DOM only) — declare the page family */
+  font-family: var(--font-sans, inherit);
+
+  display: none;
+  background: transparent;
+  border: none;
+  color: var(--text-secondary, #94a3b8);
+  cursor: pointer;
+  padding: 0.35rem;
+  border-radius: var(--radius-sm, 6px);
+}
+
+.breadcrumbs {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.crumb-root {
+  color: var(--text-muted, #64748b);
+  font-weight: 500;
+}
+
+.crumb-separator {
+  color: var(--text-muted, #64748b);
+  font-size: 0.75rem;
+}
+
+.crumb-current {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--text-primary, #f8fafc);
+  font-weight: 600;
+  min-width: 0;
+}
+
+.crumb-current-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.right-zone {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-shrink: 0;
+}
+
+/* the activity toggle is a canonical icon-only secondary app-button; the host is made
+   relative so the badge dot indicator in the end slot positions off its corner */
+.activity-btn {
+  position: relative;
+}
+
+.badge-dot {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 7px;
+  height: 7px;
+  background: var(--accent-primary, #6366f1);
+  border-radius: 50%;
+  box-shadow: var(--accent-glow, none);
+}
+
+.ai-busy-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.7rem;
+  background: var(--bg-subtle, #1a2438);
+  border: 1px solid var(--border-subtle, #334155);
+  border-radius: var(--radius-md, 8px);
+  color: var(--text-secondary, #94a3b8);
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+.ai-busy-spin {
+  display: inline-flex;
+  align-items: center;
+  color: var(--accent-primary, #6366f1);
+  animation: ai-busy-rotate 1.2s linear infinite;
+}
+
+@keyframes ai-busy-rotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.cmd-k-btn {
+  font-family: var(--font-sans, inherit);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  height: var(--control-height-md, 38px);
+  padding: 0 0.6rem;
+  border-radius: var(--radius-md, 8px);
+  border: 1px solid var(--border-subtle, #334155);
+  background: var(--bg-subtle, #1a2438);
+  color: var(--text-secondary, #94a3b8);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color var(--transition-fast, 150ms ease),
+    color var(--transition-fast, 150ms ease),
+    background var(--transition-fast, 150ms ease);
+}
+
+:host.size-sm .cmd-k-btn {
+  height: var(--control-height-sm, 30px);
+}
+
+:host.size-lg .cmd-k-btn {
+  height: var(--control-height-lg, 44px);
+}
+
+.cmd-k-btn:hover {
+  border-color: var(--accent-primary, #6366f1);
+  color: var(--text-primary, #f8fafc);
+}
+
+.cmd-k-kbd {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.68rem;
+  padding: 0.1rem 0.32rem;
+  border-radius: 4px;
+  background: var(--bg-canvas, #090d16);
+  border: 1px solid var(--border-subtle, #1e293b);
+  color: var(--text-muted, #64748b);
+}
+
+.header-timer-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  height: var(--control-height-md, 38px);
+  padding: 0 0.45rem 0 0.65rem;
+  border-radius: var(--radius-md, 8px);
+  background: var(--accent-soft, rgba(99, 102, 241, 0.14));
+  border: 1px solid var(--accent-border, rgba(99, 102, 241, 0.35));
+  color: var(--text-primary, #f8fafc);
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+:host.size-sm .header-timer-pill {
+  height: var(--control-height-sm, 30px);
+}
+
+:host.size-lg .header-timer-pill {
+  height: var(--control-height-lg, 44px);
+}
+
+.header-timer-pill.is-paused {
+  background: var(--bg-subtle, #1a2438);
+  border-color: var(--border-strong, #334155);
+}
+
+.timer-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-success, #10b981);
+  flex-shrink: 0;
+  animation: timer-pulse 1.5s ease-in-out infinite;
+}
+
+.header-timer-pill.is-paused .timer-dot {
+  background: var(--color-warning, #f59e0b);
+  animation: none;
+}
+
+@keyframes timer-pulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.82);
+  }
+}
+
+.timer-task-btn {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--accent-primary, #818cf8);
+  background: transparent;
+  border: none;
+  padding: 0.1rem 0.25rem;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.timer-task-btn:hover {
+  text-decoration: underline;
+}
+
+.timer-clock {
+  font-family: var(--font-mono, monospace);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  font-size: 0.8rem;
+  color: var(--text-primary, #f8fafc);
+}
+
+.timer-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 5px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary, #94a3b8);
+  cursor: pointer;
+  transition: background var(--transition-fast, 140ms ease), color var(--transition-fast, 140ms ease);
+}
+
+.timer-icon-btn:hover {
+  background: var(--bg-hover, #1e293b);
+  color: var(--text-primary, #f8fafc);
+}
+
+.timer-icon-btn.stop:hover {
+  color: var(--color-success, #10b981);
+}
+
+.timer-icon-btn.discard:hover {
+  color: var(--color-danger, #ef4444);
+}
+
+/* search field lives in the canonical app-search-input component (240/280px width
+   behavior, icon slot, sm/md/lg scale); the mobile shrink is applied on the host */
+@media (max-width: 768px) {
+  .mobile-menu-btn {
+    display: flex;
+  }
+  .cmd-k-kbd {
+    display: none;
+  }
+  app-search-input {
+    --search-input-width: 140px;
+    --search-input-focus-width: 180px;
+  }
+}
+
+:host([hidden]) {
+  display: none;
+}

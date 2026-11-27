@@ -1,0 +1,153 @@
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+:host {
+  display: block;
+  width: 100%;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+label {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--text-secondary, #94a3b8);
+}
+
+.stepper-wrapper {
+  display: flex;
+  align-items: center;
+  height: var(--control-height-md, 38px);
+  background: var(--bg-surface, #111827);
+  border: 1px solid var(--border-subtle, #334155);
+  border-radius: var(--radius-md, 8px);
+  overflow: hidden;
+  transition: border-color var(--transition-fast, 150ms ease);
+}
+
+/* canonical control size scale (Priority E): md values stay the historical ones */
+.stepper-wrapper.size-sm {
+  height: var(--control-height-sm, 30px);
+}
+
+.stepper-wrapper.size-sm .step-btn {  /* form controls do not inherit font in shadow DOM (the global font-family:
+     inherit reset in index.css reaches light DOM only) — declare the page family */
+  font-family: var(--font-sans, inherit);
+
+  font-size: 0.95rem;
+}
+
+.stepper-wrapper.size-sm input {
+  font-size: var(--control-font-sm, 0.8125rem);
+}
+
+.stepper-wrapper.size-lg {
+  height: var(--control-height-lg, 44px);
+}
+
+.stepper-wrapper.size-lg .step-btn {
+  font-size: 1.3rem;
+}
+
+.stepper-wrapper.size-lg input {
+  font-size: var(--control-font-lg, 1rem);
+}
+
+.stepper-wrapper:focus-within {
+  border-color: var(--accent-primary, #6366f1);
+}
+
+input {
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  padding: 0 0.5rem;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text-primary, #f8fafc);
+  font-family: var(--font-mono, monospace);
+  font-size: 0.875rem;
+  line-height: 1.25;
+  text-align: center;
+  /* time strings read best on tabular figures */
+  font-variant-numeric: tabular-nums;
+}
+
+.step-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* same composition as the extra half of app-split-button: a canonical 16px glyph box,
+     0.25rem horizontal padding and a 1px border, so the stepper buttons match its width */
+  width: auto;
+  padding: 0 0.25rem;
+  height: 100%;
+  flex-shrink: 0;
+  background: var(--bg-subtle, #1a2438);
+  border: 1px solid transparent;
+  color: var(--text-secondary, #94a3b8);
+  cursor: pointer;
+  font-size: 1.1rem;
+  user-select: none;
+  transition: background-color var(--transition-fast, 150ms ease),
+              color var(--transition-fast, 150ms ease);
+}
+
+/* canonical glyph box: the split-button extra half is sized by its fixed-px icon (16px),
+   so the +/- box uses the same 16px box for width parity at every density */
+.step-glyph {
+  display: inline-flex;
+  justify-content: center;
+  width: 16px;
+}
+
+/* vertical layout: the buttons stack in a column on the right side of the input. Each button
+   keeps the canonical composition (16px glyph box + 0.25rem padding + 1px border), so the
+   column is as wide as a horizontal step button; the wrapper height splits into equal shares
+   and the glyph scales to fit each reduced-height button */
+.stepper-wrapper.layout-vertical .step-column {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+.stepper-wrapper.layout-vertical .step-column .step-btn {
+  height: calc(100% / 2);
+  font-size: 1rem;
+}
+
+.stepper-wrapper.size-sm.layout-vertical .step-column .step-btn {
+  font-size: 0.8rem;
+}
+
+.stepper-wrapper.size-lg.layout-vertical .step-column .step-btn {
+  font-size: 1.15rem;
+}
+
+.step-btn:hover:not(:disabled) {
+  background: var(--bg-hover, #223049);
+  color: var(--text-primary, #f8fafc);
+}
+
+.step-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.unit-tag {
+  padding-right: 0.75rem;
+  font-size: 0.8125rem;
+  color: var(--text-muted, #64748b);
+  user-select: none;
+}
+
+:host([hidden]) {
+  display: none;
+}

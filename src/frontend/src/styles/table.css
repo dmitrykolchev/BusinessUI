@@ -1,0 +1,23 @@
+/* Shared table-mode shell for collection (list) views — composed as
+   [baseStyles, tableStyles, viewStyles]. The card fills the remaining view height
+   (flex:1, min-height:0) and app-data-table fills the card, so the body scrolls in
+   its own area while header and footer stay fixed; the host is transparent so the
+   card shell paints the background and rounds the corners. Per-view dt-* geometry
+   hooks (--dt-font-size, --dt-td-padding, ...) stay in the view CSS. */
+
+.table-card {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  background: var(--bg-surface, #111827);
+  border: 1px solid var(--border-subtle, #1e293b);
+  border-radius: var(--radius-lg, 12px);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm), var(--surface-glow, none);
+}
+
+.table-card app-data-table {
+  flex: 1;
+  min-height: 0;
+  background: transparent;
+}

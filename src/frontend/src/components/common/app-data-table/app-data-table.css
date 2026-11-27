@@ -1,0 +1,166 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+:host {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* The body is the only scrollable shell: with max-height set on the host it flexes
+   to the remaining space and gets its own scrollbar, while the header (sticky thead)
+   and the footer stay fixed. Without max-height the host is auto-sized and the body
+   stretches to display every rendered row. */
+.table-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  position: relative;
+  /* §6: место под вертикальный скроллбар резервируется всегда — полоса не меняет ширину контента (мерцание) */
+  scrollbar-gutter: stable;
+}
+
+.table-body::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.table-body::-webkit-scrollbar-track {
+  background: var(--scrollbar-track, #0f172a);
+}
+
+.table-body::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb, #334155);
+  border-radius: 4px;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--dt-font-size, 0.83rem);
+}
+
+/* Header and cell geometry are tokens with the journal reference as defaults; a view
+   can retune them locally (the requirements table uses the compact 0.7/0.75rem
+   padding, 0.72rem header, 0.8125rem body and pointer rows). */
+.data-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--dt-th-bg, var(--bg-subtle, #1a2438));
+  border-bottom: 1px solid var(--border-subtle, #1e293b);
+  padding: var(--dt-th-padding, 0.8rem 1rem);
+  text-align: left;
+  text-transform: var(--dt-th-transform, uppercase);
+  font-size: var(--dt-th-font-size, 0.75rem);
+  font-weight: var(--dt-th-weight, 600);
+  letter-spacing: var(--dt-th-letter-spacing, 0.03em);
+  color: var(--text-muted, #64748b);
+  white-space: nowrap;
+}
+
+.data-table thead th.select-col,
+.data-table tbody td.select-col {
+  width: 38px;
+}
+
+.data-table thead th.align-right,
+.data-table tbody td.align-right {
+  text-align: right;
+}
+
+.data-table thead th.align-center,
+.data-table tbody td.align-center {
+  text-align: center;
+}
+
+.sort-btn {  /* form controls do not inherit font in shadow DOM (the global font-family:
+     inherit reset in index.css reaches light DOM only) — declare the page family */
+  font-family: var(--font-sans, inherit);
+
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  border: none;
+  background: transparent;
+  padding: 0;
+  font: inherit;
+  text-transform: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.sort-btn:hover {
+  color: var(--text-primary, #f8fafc);
+}
+
+.sort-btn.is-sorted {
+  color: var(--accent-primary, #6366f1);
+}
+
+.data-table tbody tr {
+  cursor: var(--dt-tr-cursor, default);
+  transition: background var(--transition-fast, 150ms ease);
+}
+
+.data-table tbody tr:hover {
+  background: var(--dt-row-hover, var(--bg-hover, rgba(255, 255, 255, 0.03)));
+}
+
+.data-table tbody td {
+  padding: var(--dt-td-padding, 0.8rem 1rem);
+  border-bottom: 1px solid var(--border-subtle, #1e293b);
+  vertical-align: middle;
+  color: var(--text-primary, #f8fafc);
+}
+
+.data-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.cell-mono {
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-variant-numeric: tabular-nums;
+}
+
+.cell-code {
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-weight: 600;
+  color: var(--accent-primary, #6366f1);
+  white-space: nowrap;
+}
+
+.bool-yes {
+  color: var(--color-success, #22c55e);
+  font-weight: 600;
+  font-size: 0.76rem;
+}
+
+.bool-no {
+  color: var(--text-muted, #64748b);
+  font-size: 0.76rem;
+}
+
+.empty-wrap {
+  padding: 2rem;
+}
+
+/* The footer shell is outside the scroll area, so it never scrolls away. It hosts
+   app-pagination only when there is more than one page. */
+.table-footer {
+  padding: 0.7rem 1rem;
+  background: var(--bg-surface, #111827);
+  border-top: 1px solid var(--border-subtle, #1e293b);
+}
+
+.table-footer app-pagination {
+  width: 100%;
+}
+
+:host([hidden]) {
+  display: none;
+}

@@ -1,0 +1,117 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+:host {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+/* Strip layout — exact match of original .meta-strip (single panel, plain boxes) */
+.meta-grid.strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 0.9rem 1.25rem;
+  padding: 1rem 1.15rem;
+  background: var(--bg-subtle, #1a2438);
+  border-radius: var(--radius-md, 8px);
+}
+
+.meta-grid.strip .meta-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.meta-grid.strip .meta-label {
+  font-size: 0.72rem;
+  color: var(--text-muted, #64748b);
+  font-weight: 500;
+}
+
+.meta-grid.strip .meta-value {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-primary, #f8fafc);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Grid layout — exact match of original .meta-grid (2-col panel) */
+.meta-grid.grid {
+  display: grid;
+  grid-template-columns: repeat(var(--meta-columns, 2), minmax(0, 1fr));
+  gap: 0.55rem 0.9rem;
+  padding: 0.75rem;
+  background: var(--bg-subtle, #1a2438);
+  border-radius: var(--radius-md, 8px);
+  font-size: 0.78rem;
+}
+
+.meta-grid.grid .meta-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.meta-grid.grid .meta-label {
+  font-size: 0.6875rem;
+  color: var(--text-muted, #64748b);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.meta-grid.grid .meta-value {
+  color: var(--text-primary, #f8fafc);
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meta-value.mono {
+  font-family: var(--font-mono, monospace);
+  font-variant-numeric: tabular-nums;
+}
+
+.meta-value.danger {
+  color: var(--color-danger, #f87171);
+}
+
+/* interactive value: canonical app-link fills its box like a meta value,
+   driven entirely by the component's documented --link-* hooks */
+app-link {
+  --link-host-display: block;
+  --link-width: 100%;
+  --link-padding: 0;
+  --link-font-weight: 600;
+  --link-line-height: 1.5;
+  --link-white-space: nowrap;
+  --link-overflow: hidden;
+  --link-text-overflow: ellipsis;
+}
+
+/* graphic elements from the canonical start / end slots of <app-meta-item> */
+.item-slot-start,
+.item-slot-end {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+@media (max-width: 768px) {
+  .meta-grid.strip {
+    grid-template-columns: repeat(min(2, var(--meta-columns, 3)), minmax(0, 1fr));
+  }
+}
+
+:host([hidden]) {
+  display: none;
+}

@@ -1,0 +1,154 @@
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+:host {
+  display: block;
+  width: 100%;
+  position: relative;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+label {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--text-secondary, #94a3b8);
+}
+
+.combobox-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 4px 0.5rem;
+  background: var(--bg-surface, #111827);
+  border: 1px solid var(--border-subtle, #334155);
+  border-radius: var(--radius-md, 8px);
+  min-height: var(--control-height-md, 38px);
+  transition: border-color var(--transition-fast, 150ms ease);
+}
+
+.combobox-box:focus-within {
+  border-color: var(--accent-primary, #6366f1);
+  box-shadow: 0 0 0 1px var(--accent-primary, #6366f1);
+}
+
+/* canonical control size scale (Priority E): md padding/min-height stay the historical values */
+.combobox-box.size-sm {
+  min-height: var(--control-height-sm, 30px);
+  padding: 3px 0.4rem;
+}
+
+.combobox-box.size-lg {
+  min-height: var(--control-height-lg, 44px);
+  padding: 6px 0.7rem;
+}
+
+.combobox-box.size-sm .tag-item {
+  height: 22px;
+  font-size: var(--control-font-sm, 0.8125rem);
+}
+
+.combobox-box.size-lg .tag-item {
+  height: 30px;
+  font-size: var(--control-font-lg, 1rem);
+}
+
+.tag-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  height: 26px;
+  padding: 0 0.5rem;
+  background: var(--bg-subtle, #1a2438);
+  border: 1px solid var(--border-subtle, #334155);
+  border-radius: var(--radius-sm, 6px);
+  font-size: 0.8125rem;
+  line-height: 1;
+  color: var(--text-primary, #f8fafc);
+}
+
+.tag-remove {  /* form controls do not inherit font in shadow DOM (the global font-family:
+     inherit reset in index.css reaches light DOM only) — declare the page family */
+  font-family: var(--font-sans, inherit);
+
+  background: transparent;
+  border: none;
+  color: var(--text-muted, #64748b);
+  cursor: pointer;
+  font-size: 0.85rem;
+  line-height: 1;
+  padding: 0;
+  display: flex;
+  align-items: center;
+}
+
+.tag-remove:hover {
+  color: var(--color-danger, #ef4444);
+}
+
+input {
+  flex: 1;
+  min-width: 90px;
+  height: 26px;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text-primary, #f8fafc);
+  font-family: inherit;
+  font-size: var(--control-font-md, 0.875rem);
+  line-height: 1.25;
+  padding: 0 0.25rem;
+}
+
+.size-sm input {
+  height: 22px;
+  font-size: var(--control-font-sm, 0.8125rem);
+}
+
+.size-lg input {
+  height: 30px;
+  font-size: var(--control-font-lg, 1rem);
+}
+
+input::placeholder {
+  color: var(--text-muted, #64748b);
+}
+
+.dropdown-panel {
+  position: fixed;
+  z-index: 1;
+  background: var(--bg-surface-elevated, #162032);
+  border: 1px solid var(--border-strong, #334155);
+  border-radius: var(--radius-md, 8px);
+  box-shadow: var(--shadow-xl, 0 20px 25px -5px rgba(0, 0, 0, 0.5));
+  max-height: 180px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  pointer-events: auto;
+  padding: 0.25rem;
+  /* §6: место под вертикальный скроллбар резервируется всегда — полоса не меняет ширину контента (мерцание) */
+  scrollbar-gutter: stable;
+}
+
+.suggestion-item {
+  padding: 0.45rem 0.65rem;
+  border-radius: var(--radius-sm, 6px);
+  color: var(--text-primary, #f8fafc);
+  cursor: pointer;
+  font-size: 0.875rem;
+  transition: background-color var(--transition-fast, 150ms ease);
+}
+
+.suggestion-item:hover {
+  background: var(--bg-hover, #223049);
+}
+
+:host([hidden]) {
+  display: none;
+}

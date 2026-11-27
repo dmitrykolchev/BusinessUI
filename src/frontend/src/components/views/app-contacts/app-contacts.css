@@ -1,0 +1,46 @@
+/* View-specific styles for app-contacts. The canonical base (box-sizing, :host skeleton,
+   :host([hidden]), host scrollbar, .col-span-2, .mode-row) lives in src/styles/base.css
+   and the table-mode shell (.table-card + app-data-table core) in src/styles/table.css —
+   composed as [baseStyles, tableStyles, styles]. */
+
+app-cards-table {
+  --cards-min-width: 340px;
+  --cards-gap: 1.1rem;
+  --card-padding: 1.25rem;
+  --card-gap: 0.85rem;
+  --card-hover-border: var(--accent-border, rgba(99, 102, 241, 0.35));
+  --card-hover-transform: translateY(-1px);
+  --card-hover-shadow: var(--shadow-sm), var(--surface-glow, none);
+  --cards-footer-gap: 0.75rem;
+  --cards-footer-padding-top: 0.65rem;
+}
+
+/* Table-mode geometry tokens retune app-data-table; the .table-card shell and
+   app-data-table core live in src/styles/table.css. */
+.table-card app-data-table {
+  --dt-th-padding: 0.75rem 1rem;
+  --dt-td-padding: 0.75rem 1rem;
+}
+
+/* Primary-contact switch: the canonical app-switch with frame="normal" and field-label-style="ghost"
+   (the component draws the label row, the control box geometry and the form-group gap). The view only
+   retunes the frame background to the historical switch-box fill. */
+.switch-field {
+  --switch-frame-bg: var(--bg-subtle, #1a2438);
+}
+
+@media (max-width: 640px) {
+  :host {
+    padding: 1rem;
+  }
+
+  .col-span-2 {
+    grid-column: span 1;
+  }
+}
+
+/* native form controls do not inherit font in shadow DOM (the global
+   font-family: inherit reset in index.css reaches light DOM only) */
+.rem-entity-btn {
+  font-family: var(--font-sans, inherit);
+}

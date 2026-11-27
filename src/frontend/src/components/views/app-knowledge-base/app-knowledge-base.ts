@@ -1,0 +1,1321 @@
+import { LitElement, TemplateResult, html } from 'lit';
+import { customElement, state } from 'lit/decorators.js';
+import { store } from '../../../state/store';
+import { getTranslation } from '../../../i18n';
+import {
+  KnowledgeArticle,
+  KnowledgeArticleStatus,
+  KnowledgeCategory,
+  KnowledgeScope,
+} from '../../../types';
+import {
+  iconArrowUpRight,
+  iconBookOpen,
+  iconBuilding,
+  iconCode,
+  iconColumns,
+  iconEdit,
+  iconFilter,
+  iconFolder,
+  iconImage,
+  iconLink,
+  iconList,
+  iconPin,
+  iconPlus,
+  iconSearch,
+  iconSettings,
+  iconShieldCheck,
+  iconThumbsUp,
+  iconTrash,
+} from '../../common/icons';
+import '../../common/app-button/app-button';
+import '../../common/app-link/app-link';
+import '../../common/app-markdown/app-markdown';
+import '../../common/app-input/app-input';
+import '../../common/app-modal/app-modal';
+import '../../common/app-confirm-dialog/app-confirm-dialog';
+import '../../common/app-segmented-switch/app-segmented-switch';
+import '../../common/app-toggle-button/app-toggle-button';
+import '../../common/app-select/app-select';
+// редактор статьи — тот же канон, что в Блоге: app-code-editor (Monaco, markdown) +
+// app-markdown превью, закладки модалки app-tabs / app-tab-item
+import '../../common/app-code-editor/app-code-editor';
+import '../../common/app-menu-item/app-menu-item';
+import '../../common/app-tab-item/app-tab-item';
+import '../../common/app-tabs/app-tabs';
+import '../../common/app-toolbar/app-toolbar';
+import '../../common/app-toolbar-button/app-toolbar-button';
+import '../../common/app-toolbar-separator/app-toolbar-separator';
+import '../../common/app-textarea/app-textarea';
+import type { MenuItemSelectDetail } from '../../common/app-menu-item/app-menu-item';
+import type { AppCodeEditor } from '../../common/app-code-editor/app-code-editor';
+import '../../common/app-empty-state/app-empty-state';
+import '../../common/app-page-header/app-page-header';
+import '../../common/app-filter-bar/app-filter-bar';
+import '../../common/app-kpi-strip/app-kpi-strip';
+import '../../dashboard/app-metric-card/app-metric-card';
+import styles from './app-knowledge-base.css';
+import { eventValue } from '../../common/event-value';
+
+@customElement('app-knowledge-base')
+export class AppKnowledgeBase extends LitElement {
+  @state() private articles: KnowledgeArticle[] = store.knowledgeArticles;
+  @state() private currentLang = store.customization.language;
+  @state() private detailKnowledgeId = store.detailKnowledgeId;
+  @state() private scopeFilter: 'all' | KnowledgeScope = store.knowledgeFilterScope;
+  @state() private projectFilter: string = store.knowledgeFilterProjectId;
+  @state() private companyFilter: string = store.knowledgeFilterCompanyId;
+  @state() private categoryFilter: 'all' | KnowledgeCategory = 'all';
+  @state() private statusFilter: 'all' | KnowledgeArticleStatus = 'all';
+  @state() private localSearch = '';
+  @state() private globalSearch = store.searchQuery;
+  @state() private filterVisible: boolean = true;
+
+  // Editor Modal state
+  @state() private modalOpen = false;
+  @state() private editingArticleId: string | null = null;
+  // закладки модалки (основное / редактор) и режимы редактора — канон Блога;
+  // высота модалки фиксирована хуками app-modal, переключение закладок не ресайзит
+  @state() private activeSection: 'basic' | 'content' = 'basic';
+  @state() private editorMode: 'write' | 'split' | 'preview' = 'write';
+  // настройки редактора — те же хуки app-code-editor, что в Блоге (menu toggles)
+  @state() private mdLineNumbers: 'on' | 'off' = 'off';
+  @state() private mdWordWrap: 'on' | 'off' = 'on';
+  // та же маппинг-тема Monaco, что в редакторе Блога (light / dark)
+  @state() private editorTheme: 'dark' | 'light' =
+    store.customization.theme === 'light' ? 'light' : 'dark';
+  @state() private formTitle = '';
+  @state() private formSummary = '';
+  @state() private formContent = '';
+  @state() private formScope: KnowledgeScope = 'project';
+  @state() private formProjectId = '';
+  @state() private formCompanyId = '';
+  @state() private formCategory: KnowledgeCategory = 'architecture';
+  @state() private formStatus: KnowledgeArticleStatus = 'published';
+  @state() private formTags = '';
+  @state() private formLinkedTasks = '';
+  @state() private formAuthorId = '';
+  @state() private formReviewerId = '';
+  @state() private formRevisionSummary = '';
+  @state() private formError = '';
+
+  @state() private deletingArticle: KnowledgeArticle | null = null;
+
+  private unsubscribe?: () => void;
+
+  static styles = styles;
+
+  connectedCallback() {
+    super.connectedCallback();
+    this.syncState();
+    this.unsubscribe = store.subscribe(() => this.syncState());
+  }
+
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    if (this.unsubscribe) this.unsubscribe();
+  }
+
+  private syncState() {
+    this.articles = store.knowledgeArticles.filter((art) =>
+      art.projectId
+        ? store.canInProject('knowledge:article:view', art.projectId)
+        : store.can('knowledge:article:view')
+    );
+    this.currentLang = store.customization.language;
+    this.editorTheme = store.customization.theme === 'light' ? 'light' : 'dark';
+    this.scopeFilter = store.knowledgeFilterScope;
+    this.projectFilter = store.knowledgeFilterProjectId;
+    this.companyFilter = store.knowledgeFilterCompanyId;
+    this.globalSearch = store.searchQuery;
+
+    if (store.detailKnowledgeId && this.articles.some((a) => a.id === store.detailKnowledgeId)) {
+      this.detailKnowledgeId = store.detailKnowledgeId;
+    } else if (!this.detailKnowledgeId || !this.articles.some((a) => a.id === this.detailKnowledgeId)) {
+      this.detailKnowledgeId = this.articles[0]?.id || '';
+    }
+    // strict-mode fallback: the project and company filters are mirrored in the store, so a stale value
+    // is cleared through setKnowledgeFilters — otherwise the next sync copies it back, the select renders
+    // its placeholder (the value is not in the option list) and the list stays silently empty.
+    if (
+      this.projectFilter !== 'all' &&
+      !store.projects.some(
+        (p) => p.id === this.projectFilter && store.canInProject('knowledge:article:view', p.id)
+      )
+    ) {
+      store.setKnowledgeFilters({ projectId: 'all' });
+      this.projectFilter = 'all';
+    }
+    if (
+      this.companyFilter !== 'all' &&
+      (!store.can('crm:company:view') ||
+        !store.companies.some((c) => c.id === this.companyFilter))
+    ) {
+      store.setKnowledgeFilters({ companyId: 'all' });
+      this.companyFilter = 'all';
+    }
+  }
+
+  private getFilteredArticles(): KnowledgeArticle[] {
+    const q = (this.localSearch || this.globalSearch).trim().toLowerCase();
+
+    return this.articles
+      .filter((art) => {
+        if (this.scopeFilter !== 'all' && art.scope !== this.scopeFilter) return false;
+        if (this.projectFilter !== 'all' && art.projectId !== this.projectFilter) return false;
+        if (this.companyFilter !== 'all' && art.companyId !== this.companyFilter) return false;
+        if (this.categoryFilter !== 'all' && art.category !== this.categoryFilter) return false;
+        if (this.statusFilter !== 'all' && art.status !== this.statusFilter) return false;
+
+        if (!q) return true;
+        const proj = art.projectId ? store.projects.find((p) => p.id === art.projectId) : null;
+        const comp = art.companyId ? store.companies.find((c) => c.id === art.companyId) : null;
+        const haystack = [
+          art.title,
+          art.summary,
+          art.content,
+          art.tags.join(' '),
+          (art.linkedTaskIds || []).join(' '),
+          proj?.name || '',
+          proj?.key || '',
+          comp?.name || '',
+        ]
+          .join(' ')
+          .toLowerCase();
+        return haystack.includes(q);
+      })
+      .sort((a, b) => {
+        if (Boolean(a.pinned) !== Boolean(b.pinned)) return a.pinned ? -1 : 1;
+        return b.updatedAt.localeCompare(a.updatedAt);
+      });
+  }
+
+  private formatDate(iso: string): string {
+    const ms = Date.parse(iso);
+    if (Number.isNaN(ms)) return iso;
+    return new Date(ms).toLocaleDateString(getTranslation(this.currentLang).common.locale, {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+    });
+  }
+
+  private toggleChecklistLine(article: KnowledgeArticle, lineIdx: number) {
+    const lines = article.content.split('\n');
+    const target = lines[lineIdx];
+    if (!target) return;
+    if (/^- \[ \] /.test(target.trim())) {
+      lines[lineIdx] = target.replace('- [ ] ', '- [x] ');
+    } else if (/^- \[[xX]\] /.test(target.trim())) {
+      lines[lineIdx] = target.replace(/- \[[xX]\] /, '- [ ] ');
+    } else {
+      return;
+    }
+    store.updateKnowledgeArticle(
+      { ...article, content: lines.join('\n') },
+      getTranslation(this.currentLang).viewTexts.knowledgeBase.checklistUpdateNote
+    );
+  }
+
+  render() {
+    const t = getTranslation(this.currentLang);
+    const kb = t.knowledgeBase;
+
+    const filtered = this.getFilteredArticles();
+    const selectedArticle =
+      filtered.find((a) => a.id === this.detailKnowledgeId) || filtered[0] || null;
+
+    const totalCount = this.articles.length;
+    const verifiedCount = this.articles.filter((a) => a.status === 'verified').length;
+    const lessonsCount = this.articles.filter(
+      (a) => a.category === 'postmortem' || a.category === 'playbook' || a.category === 'decision'
+    ).length;
+    const coveredProjects = new Set(this.articles.map((a) => a.projectId).filter(Boolean)).size;
+    const coveredCompanies = new Set(this.articles.map((a) => a.companyId).filter(Boolean)).size;
+
+    const canCreate =
+      store.can('knowledge:article:create') || store.canInAnyProject('knowledge:article:create');
+    const canViewCompanies = store.can('crm:company:view');
+
+    const projectOptions = [
+      { value: 'all', label: kb.allProjects },
+      ...store.projects
+        .filter((p) => store.canInProject('knowledge:article:view', p.id))
+        .map((p) => ({ value: p.id, label: `[${p.key}] ${p.name}`, color: p.color })),
+    ];
+
+    const companyOptions = [
+      { value: 'all', label: kb.allCompanies },
+      ...(canViewCompanies ? store.companies : []).map((c) => ({ value: c.id, label: c.name })),
+    ];
+
+    const categoryOptions = [
+      { value: 'all', label: kb.allCategories },
+      ...(Object.keys(kb.categories) as KnowledgeCategory[]).map((cat) => ({
+        value: cat,
+        label: kb.categories[cat],
+      })),
+    ];
+
+    const statusOptions = [
+      { value: 'all', label: kb.allStatuses },
+      ...(Object.keys(kb.statuses) as KnowledgeArticleStatus[]).map((st) => ({
+        value: st,
+        label: kb.statuses[st],
+      })),
+    ];
+
+    return html`
+      <div class="kb-shell">
+        <app-page-header caption="${kb.title}" subtitle="${kb.subtitle}">
+          <span slot="icon">${iconBookOpen(28)}</span>
+          ${canCreate
+            ? html`
+                <app-button slot="actions" variant="primary" size="md" @click="${() => this.openCreateModal()}">
+                  <span slot="icon-start">${iconPlus(16)}</span>
+                  <span>${kb.newArticle}</span>
+                </app-button>
+              `
+            : ''}
+        </app-page-header>
+
+        <!-- Canonical skeleton order: page header, KPI strip, display-mode switcher with the filter
+             toggle, filter bar, data representation -->
+        <app-kpi-strip columns="4">
+          <app-metric-card size="compact" label="${kb.totalArticles}" value="${totalCount}"></app-metric-card>
+          <app-metric-card size="compact" label="${kb.verifiedArticles}" value="${verifiedCount}" valueColor="var(--color-success, #10b981)"></app-metric-card>
+          <app-metric-card size="compact" label="${kb.lessonsAndPostmortems}" value="${lessonsCount}"></app-metric-card>
+          <app-metric-card size="compact" label="${kb.coverageLabel}" value="${coveredProjects} / ${coveredCompanies}"></app-metric-card>
+        </app-kpi-strip>
+
+        <div class="mode-row">
+          <app-segmented-switch
+            size="sm"
+            .value="${this.scopeFilter}"
+            .options="${[
+              { value: 'all', label: kb.scopeAll },
+              { value: 'project', label: kb.scopeProject },
+              { value: 'company', label: kb.scopeCompany },
+              { value: 'general', label: kb.scopeGeneral },
+            ]}"
+            @change="${(e: CustomEvent<{ value: string }>) => {
+              const nextScope = eventValue(e) as 'all' | KnowledgeScope;
+              store.setKnowledgeFilters({
+                scope: nextScope,
+                projectId: nextScope === 'company' || nextScope === 'general' ? 'all' : this.projectFilter,
+                companyId: nextScope === 'general' ? 'all' : this.companyFilter,
+              });
+              store.setViewMode('knowledge-base', nextScope);
+            }}"
+          ></app-segmented-switch>
+
+          <app-toggle-button
+            size="sm"
+            .pressed="${this.filterVisible}"
+            @change="${(e: CustomEvent<{ pressed: boolean }>) => (this.filterVisible = e.detail.pressed)}"
+          >
+            <span slot="icon-start">${iconFilter(14)}</span>
+            <span>${t.common.filterToggle}</span>
+          </app-toggle-button>
+        </div>
+
+        ${this.filterVisible
+          ? html`<app-filter-bar
+              style="--filter-search-min: 280px; --filter-search-max: 280px; --filter-select-width: 185px;"
+              placeholder="${kb.searchPlaceholder}"
+              .searchValue="${this.localSearch}"
+              .filters="${[
+                { key: 'project', options: projectOptions },
+                { key: 'company', options: companyOptions },
+                { key: 'category', options: categoryOptions },
+                { key: 'status', options: statusOptions },
+              ]}"
+              .values="${{
+                project: this.projectFilter,
+                company: this.companyFilter,
+                category: this.categoryFilter,
+                status: this.statusFilter,
+              }}"
+              show-reset
+              @search-change="${(e: CustomEvent<{ value: string }>) => (this.localSearch = eventValue(e))}"
+              @filter-change="${(e: CustomEvent<{ key: string; value: string }>) => {
+                const val = eventValue(e);
+                if (e.detail.key === 'project') store.setKnowledgeFilters({ projectId: val });
+                if (e.detail.key === 'company') store.setKnowledgeFilters({ companyId: val });
+                if (e.detail.key === 'category') this.categoryFilter = val as 'all' | KnowledgeCategory;
+                if (e.detail.key === 'status') this.statusFilter = val as 'all' | KnowledgeArticleStatus;
+              }}"
+              @reset="${() => this.clearAllFilters()}"
+            ></app-filter-bar>`
+          : ''}
+
+        <!-- Two-Pane Workspace -->
+        <div class="kb-workspace">
+          <!-- Left Pane: Articles Catalog -->
+          <aside class="kb-index">
+            <div class="index-head">
+              <span>${t.viewTexts.knowledgeBase.docsNotesButton}</span>
+              <span class="index-count">${filtered.length}</span>
+            </div>
+
+            ${filtered.length === 0
+              ? html`
+                  <app-empty-state caption="${kb.emptyCatalog}">
+                    <span slot="icon">${iconBookOpen(48)}</span>
+                    <app-button slot="action" size="sm" variant="outline" @click="${() => this.clearAllFilters()}">
+                      ${kb.clearFilters}
+                    </app-button>
+                  </app-empty-state>
+                `
+              : html`
+                  <div class="index-list">
+                    ${filtered.map((art) => {
+                      const proj = art.projectId
+                        ? store.projects.find((p) => p.id === art.projectId)
+                        : null;
+                      const comp = art.companyId
+                        ? store.companies.find((c) => c.id === art.companyId)
+                        : null;
+                      const author = store.users.find((u) => u.id === art.authorId);
+                      const isActive = selectedArticle?.id === art.id;
+                      const scopeLabel = proj
+                        ? proj.key
+                        : comp
+                        ? comp.name
+                        : kb.scopes[art.scope];
+
+                      return html`
+                        <button
+                          type="button"
+                          class="article-row ${isActive ? 'is-active' : ''}"
+                          @click="${() => {
+                            this.detailKnowledgeId = art.id;
+                            store.selectKnowledgeArticle(art.id);
+                          }}"
+                        >
+                          <div class="row-kicker">
+                            <div class="row-kicker-left">
+                              <span class="entity-key">${scopeLabel}</span>
+                              <span aria-hidden="true">·</span>
+                              <span>${kb.categories[art.category]}</span>
+                            </div>
+                            ${art.pinned
+                              ? html`<span class="pin-mark" title="${kb.pinArticle}">${iconPin(12)}</span>`
+                              : ''}
+                          </div>
+
+                          <div class="row-title">${art.title}</div>
+                          <div class="row-summary">${art.summary}</div>
+
+                          <div class="row-foot">
+                            <span>
+                              ${author?.name || art.authorId} · ${this.formatDate(art.updatedAt)}
+                            </span>
+                            <span class="status-text status-${art.status}">
+                              ${kb.statuses[art.status]}
+                            </span>
+                          </div>
+                        </button>
+                      `;
+                    })}
+                  </div>
+                `}
+          </aside>
+
+          <!-- Right Pane: Article Reader -->
+          <section class="kb-reader">
+            ${!selectedArticle
+              ? html`
+                  <app-empty-state caption="${filtered.length === 0 ? kb.emptyPrompt : kb.noArticleSelected}">
+                    <span slot="icon">${iconBookOpen(48)}</span>
+                    ${canCreate
+                      ? html`
+                          <app-button slot="action" variant="primary" size="sm" @click="${() => this.openCreateModal()}">
+                            <span slot="icon-start">${iconPlus(14)}</span>
+                            <span>${kb.newArticle}</span>
+                          </app-button>
+                        `
+                      : ''}
+                  </app-empty-state>
+                `
+              : this.renderArticleReader(selectedArticle)}
+          </section>
+        </div>
+      </div>
+
+      ${this.renderEditorModal()}
+      ${this.renderDeleteModal()}
+    `;
+  }
+
+  private renderArticleReader(article: KnowledgeArticle) {
+    const t = getTranslation(this.currentLang);
+    const kb = t.knowledgeBase;
+
+    const proj = article.projectId
+      ? store.projects.find((p) => p.id === article.projectId)
+      : null;
+    const comp = article.companyId
+      ? store.companies.find((c) => c.id === article.companyId)
+      : null;
+    const author = store.users.find((u) => u.id === article.authorId);
+    const reviewer = article.reviewerId
+      ? store.users.find((u) => u.id === article.reviewerId)
+      : null;
+    const activeUserId = store.currentUserId || store.users[0]?.id || 'user-1';
+    const isHelpful = article.helpfulUserIds.includes(activeUserId);
+
+    const canEdit = article.projectId
+      ? store.canInProject('knowledge:article:edit', article.projectId, { ownerId: article.authorId })
+      : store.can('knowledge:article:edit', article.authorId);
+    const canVerify = article.projectId
+      ? store.canInProject('knowledge:article:approve', article.projectId)
+      : store.can('knowledge:article:approve');
+    const canDelete = article.projectId
+      ? store.canInProject('knowledge:article:delete', article.projectId, { ownerId: article.authorId })
+      : store.can('knowledge:article:delete', article.authorId);
+    const canViewProj = proj ? store.canInProject('workspace:project:view', proj.id) : false;
+    const canViewComp = comp ? store.can('crm:company:view') : false;
+    const canViewEmployee = store.can('crm:employee:view');
+
+    const linkedTasks = (article.linkedTaskIds || [])
+      .map((id) => ({ id, task: store.tasks.find((tk) => tk.id === id) }))
+      .filter(
+        (x): x is { id: string; task: NonNullable<typeof x.task> } =>
+          Boolean(x.task) && store.canInProject('tasks:task:view', x.task!.projectId)
+      );
+
+    return html`
+      <div class="reader-toolbar">
+        <div class="reader-breadcrumbs">
+          <span>${kb.scopes[article.scope]}</span>
+          ${proj
+            ? html`
+                <span aria-hidden="true">/</span>
+                ${canViewProj
+                  ? html`
+                      <app-link
+                        class="link-btn"
+                        size="md"
+                        variant="primary"
+                        @click="${() => store.openProjectDetail(proj.id)}"
+                      >
+                        <span slot="start">${iconFolder(13)}</span>
+                        <span>${proj.key} · ${proj.name}</span>
+                      </app-link>
+                    `
+                  : html`<span>${proj.key} · ${proj.name}</span>`}
+              `
+            : ''}
+          ${comp
+            ? html`
+                <span aria-hidden="true">/</span>
+                ${canViewComp
+                  ? html`
+                      <app-link
+                        class="link-btn"
+                        size="md"
+                        variant="primary"
+                        @click="${() => store.openCompanyDetail(comp.id)}"
+                      >
+                        <span slot="start">${iconBuilding(13)}</span>
+                        <span>${comp.name}</span>
+                      </app-link>
+                    `
+                  : html`<span>${comp.name}</span>`}
+              `
+            : ''}
+          <span aria-hidden="true">·</span>
+          <span>${kb.categories[article.category]}</span>
+        </div>
+
+        <div class="reader-actions">
+          ${canEdit
+            ? html`
+                <app-button
+                  class="pin-action ${article.pinned ? 'is-active' : ''}"
+                  size="sm"
+                  variant="icon"
+                  title="${article.pinned ? kb.unpinArticle : kb.pinArticle}"
+                  @click="${() => store.togglePinKnowledgeArticle(article.id)}"
+                >
+                  <span slot="start">${iconPin(15)}</span>
+                </app-button>
+              `
+            : ''}
+
+          ${canVerify
+            ? html`
+                <app-button
+                  size="sm"
+                  variant="${article.status === 'verified' ? 'secondary' : 'outline'}"
+                  @click="${() => store.toggleVerifyKnowledgeArticle(article.id)}"
+                >
+                  <span slot="icon-start">${iconShieldCheck(14)}</span>
+                  <span>${article.status === 'verified' ? kb.unverifyArticle : kb.verifyArticle}</span>
+                </app-button>
+              `
+            : ''}
+
+          ${canEdit
+            ? html`
+                <app-button
+                  size="sm"
+                  variant="secondary"
+                  @click="${() => this.openEditModal(article)}"
+                >
+                  <span slot="icon-start">${iconEdit(14)}</span>
+                  <span>${t.common.edit}</span>
+                </app-button>
+              `
+            : ''}
+
+          ${canDelete
+            ? html`
+                <app-button
+                  action="delete"
+                  size="sm"
+                  variant="icon"
+                  title="${t.common.delete}"
+                  @click="${() => (this.deletingArticle = article)}"
+                >
+                  <span slot="start">${iconTrash(15)}</span>
+                </app-button>
+              `
+            : ''}
+        </div>
+      </div>
+
+      <article class="article-canvas">
+        <header class="article-head">
+          <h1 class="article-title">${article.title}</h1>
+
+          <div class="article-meta-line">
+            <span class="status-text status-${article.status}">
+              ${kb.statuses[article.status]}
+            </span>
+            <span aria-hidden="true">·</span>
+            <span>
+              ${kb.authorLabel}:
+              ${author
+                ? canViewEmployee
+                  ? html`
+                      <app-link
+                        class="link-btn"
+                        size="md"
+                        variant="primary"
+                        @click="${() => store.openEmployeeDetail(author.id)}"
+                      >
+                        ${author.name}
+                      </app-link>
+                    `
+                  : author.name
+                : article.authorId}
+            </span>
+            ${reviewer
+              ? html`
+                  <span aria-hidden="true">·</span>
+                  <span>
+                    ${kb.reviewerLabel}:
+                    ${canViewEmployee
+                      ? html`
+                          <app-link
+                            class="link-btn"
+                            size="md"
+                            variant="primary"
+                            @click="${() => store.openEmployeeDetail(reviewer.id)}"
+                          >
+                            ${reviewer.name}
+                          </app-link>
+                        `
+                      : reviewer.name}
+                  </span>
+                `
+              : ''}
+            <span aria-hidden="true">·</span>
+            <span>${kb.updatedLabel}: ${this.formatDate(article.updatedAt)}</span>
+            ${article.verifiedAt
+              ? html`
+                  <span aria-hidden="true">·</span>
+                  <span>${kb.verifiedLabel}: ${this.formatDate(article.verifiedAt)}</span>
+                `
+              : ''}
+            <span aria-hidden="true">·</span>
+            <span>${kb.viewsLabel}: ${article.viewsCount}</span>
+          </div>
+
+          ${article.tags.length > 0
+            ? html`<div class="article-tags-line">${article.tags.map((tag) => `#${tag}`).join('  ·  ')}</div>`
+            : ''}
+        </header>
+
+        ${article.summary ? html`<div class="summary-box">${article.summary}</div>` : ''}
+
+        <app-markdown
+          .content="${article.content}"
+          ?editable="${canEdit}"
+          @checklist-toggle="${(e: CustomEvent<{ line: number; checked: boolean }>) =>
+            canEdit && this.toggleChecklistLine(article, e.detail.line)}"
+        ></app-markdown>
+
+        ${linkedTasks.length > 0
+          ? html`
+              <div class="section-divider">
+                <h3 class="sub-heading">${kb.linkedTasksLabel}</h3>
+                <div class="linked-tasks-list">
+                  ${linkedTasks.map(
+                    ({ id, task }) => html`
+                      <button
+                        type="button"
+                        class="linked-task-btn"
+                        @click="${() => store.openTaskDetail(id)}"
+                      >
+                        <span class="entity-key">${id}</span>
+                        <span>${task.title}</span>
+                        ${iconArrowUpRight(13)}
+                      </button>
+                    `
+                  )}
+                </div>
+              </div>
+            `
+          : ''}
+
+        <div class="feedback-bar">
+          <button
+            type="button"
+            class="helpful-btn ${isHelpful ? 'is-voted' : ''}"
+            @click="${() => store.toggleHelpfulKnowledgeArticle(article.id, activeUserId)}"
+          >
+            ${iconThumbsUp(15)}
+            <span>${kb.helpfulAction}</span>
+            <span>· ${article.helpfulUserIds.length}</span>
+          </button>
+
+          <span style="font-size: 0.78rem; color: var(--text-muted);">
+            ${t.viewTexts.knowledgeBase.docIdLabel}
+            <span style="font-family: var(--font-mono, 'JetBrains Mono', monospace);">${article.id}</span>
+          </span>
+        </div>
+
+        <div class="section-divider">
+          <h3 class="sub-heading">${kb.revisionsTitle} (${(article.revisions || []).length})</h3>
+          ${(article.revisions || []).length === 0
+            ? html`<div style="font-size: 0.8rem; color: var(--text-muted);">${kb.noRevisions}</div>`
+            : html`
+                <div class="revisions-list">
+                  ${(article.revisions || []).map((rev) => {
+                    const editor = store.users.find((u) => u.id === rev.editedById);
+                    return html`
+                      <div class="revision-row">
+                        <span class="revision-summary">${rev.summary}</span>
+                        <span class="revision-meta">
+                          ${editor?.name || rev.editedById} · ${this.formatDate(rev.editedAt)}
+                        </span>
+                      </div>
+                    `;
+                  })}
+                </div>
+              `}
+        </div>
+      </article>
+    `;
+  }
+
+  private renderEditorModal() {
+    const t = getTranslation(this.currentLang);
+    const kb = t.knowledgeBase;
+
+    const scopeOptions = (Object.keys(kb.scopes) as KnowledgeScope[]).map((sc) => ({
+      value: sc,
+      label: kb.scopes[sc],
+    }));
+
+    const canSwitchAuthor = store.can('system:rbac:manage');
+    const canViewCompanies = store.can('crm:company:view');
+    const allowedProjects = store.projects.filter((p) =>
+      this.editingArticleId
+        ? store.canInProject('knowledge:article:view', p.id)
+        : store.canInProject('knowledge:article:create', p.id)
+    );
+
+    const projectOptions = [
+      { value: '', label: t.viewTexts.knowledgeBase.optionNoProjectLink },
+      ...allowedProjects.map((p) => ({ value: p.id, label: `[${p.key}] ${p.name}`, color: p.color })),
+    ];
+
+    const companyOptions = [
+      { value: '', label: t.viewTexts.knowledgeBase.optionNoCompanyLink },
+      ...(canViewCompanies ? store.companies : []).map((c) => ({ value: c.id, label: c.name })),
+    ];
+
+    const categoryOptions = (Object.keys(kb.categories) as KnowledgeCategory[]).map((cat) => ({
+      value: cat,
+      label: kb.categories[cat],
+    }));
+
+    const statusOptions = (Object.keys(kb.statuses) as KnowledgeArticleStatus[]).map((st) => ({
+      value: st,
+      label: kb.statuses[st],
+    }));
+
+    const userOptions = store.users.map((u) => ({ value: u.id, label: `${u.name} (${u.role})` }));
+
+    return html`
+      <app-modal
+        ?open="${this.modalOpen}"
+        size="xl"
+        class="kb-editor-modal"
+        caption="${this.editingArticleId ? kb.editArticle : kb.newArticle}"
+        @close="${() => (this.modalOpen = false)}"
+      >
+        <div class="modal-form">
+          <app-tabs
+            size="md"
+            .active="${this.activeSection}"
+            @tab-change="${(e: CustomEvent) => (this.activeSection = e.detail.value)}"
+          >
+            <app-tab-item value="basic"><span>${kb.tabBasic}</span></app-tab-item>
+            <app-tab-item value="content"><span>${kb.tabContent}</span></app-tab-item>
+          </app-tabs>
+
+          ${this.activeSection === 'basic'
+            ? html`
+          <app-input
+            label="${kb.fieldTitle}"
+            .value="${this.formTitle}"
+            required
+            error="${this.formError}"
+            @input="${(e: CustomEvent<{ value: string }>) => {
+              this.formTitle = eventValue(e);
+              this.formError = '';
+            }}"
+          ></app-input>
+
+          <app-textarea
+            label="${kb.fieldSummary}"
+            rows="2"
+            .value="${this.formSummary}"
+            @input="${(e: CustomEvent<{ value: string }>) => (this.formSummary = eventValue(e))}"
+          ></app-textarea>
+
+          <div class="form-grid-3">
+            <app-select
+              label="${kb.fieldScope}"
+              .value="${this.formScope}"
+              .options="${scopeOptions}"
+              @change="${(e: CustomEvent<{ value: string }>) =>
+                (this.formScope = eventValue(e) as KnowledgeScope)}"
+            ></app-select>
+
+            <app-select
+              label="${kb.fieldCategory}"
+              .value="${this.formCategory}"
+              .options="${categoryOptions}"
+              @change="${(e: CustomEvent<{ value: string }>) =>
+                (this.formCategory = eventValue(e) as KnowledgeCategory)}"
+            ></app-select>
+
+            <app-select
+              label="${kb.fieldStatus}"
+              .value="${this.formStatus}"
+              .options="${statusOptions}"
+              @change="${(e: CustomEvent<{ value: string }>) =>
+                (this.formStatus = eventValue(e) as KnowledgeArticleStatus)}"
+            ></app-select>
+          </div>
+
+          <div class="form-grid-2">
+            <app-select
+              label="${kb.fieldProject}"
+              .value="${this.formProjectId}"
+              .options="${projectOptions}"
+              @change="${(e: CustomEvent<{ value: string }>) => {
+                this.formProjectId = eventValue(e);
+                if (this.formProjectId && !this.formCompanyId) {
+                  const p = store.projects.find((pr) => pr.id === this.formProjectId);
+                  if (p?.companyId) this.formCompanyId = p.companyId;
+                }
+              }}"
+            ></app-select>
+
+            <app-select
+              label="${kb.fieldCompany}"
+              .value="${this.formCompanyId}"
+              .options="${companyOptions}"
+              @change="${(e: CustomEvent<{ value: string }>) => (this.formCompanyId = eventValue(e))}"
+            ></app-select>
+          </div>
+
+          <div class="form-grid-2">
+            <app-select
+              label="${kb.fieldAuthor}"
+              .value="${this.formAuthorId}"
+              .options="${userOptions}"
+              ?disabled="${!canSwitchAuthor}"
+              @change="${(e: CustomEvent<{ value: string }>) => (this.formAuthorId = eventValue(e))}"
+            ></app-select>
+
+            <app-select
+              label="${kb.fieldReviewer}"
+              .value="${this.formReviewerId}"
+              .options="${[{ value: '', label: '—' }, ...userOptions]}"
+              @change="${(e: CustomEvent<{ value: string }>) => (this.formReviewerId = eventValue(e))}"
+            ></app-select>
+          </div>
+
+          <div class="form-grid-2">
+            <app-input
+              label="${kb.fieldTags}"
+              placeholder="Redis, Runbook, SLA..."
+              .value="${this.formTags}"
+              @input="${(e: CustomEvent<{ value: string }>) => (this.formTags = eventValue(e))}"
+            ></app-input>
+
+            <app-input
+              label="${kb.fieldLinkedTasks}"
+              placeholder="CORE-101, MOB-202..."
+              .value="${this.formLinkedTasks}"
+              @input="${(e: CustomEvent<{ value: string }>) => (this.formLinkedTasks = eventValue(e))}"
+            ></app-input>
+          </div>
+
+          <app-input
+            label="${kb.fieldRevisionSummary}"
+            placeholder="${t.viewTexts.knowledgeBase.revisionPlaceholder}"
+            .value="${this.formRevisionSummary}"
+            @input="${(e: CustomEvent<{ value: string }>) => (this.formRevisionSummary = eventValue(e))}"
+          ></app-input>
+          `
+          : html`
+            <!-- вторая закладка — редактор статьи как в Блоге: режимы Редактор /
+                 Редактор + Превью / Просмотр, Monaco (markdown) + app-markdown -->
+            <div class="studio-bar">
+              <app-segmented-switch
+                size="sm"
+                .value="${this.editorMode}"
+                .options="${[
+                  { value: 'write', label: kb.modeWrite },
+                  { value: 'split', label: kb.modeSplit },
+                  { value: 'preview', label: kb.modePreview },
+                ]}"
+                @change="${(e: CustomEvent<{ value: string }>) =>
+                  (this.editorMode = eventValue(e) as 'write' | 'split' | 'preview')}"
+              ></app-segmented-switch>
+            </div>
+
+            <!-- тулбар форматирования и настроек редактора — тот же канон, что в Блоге -->
+            ${this.editorMode !== 'preview' ? this.renderMarkdownToolbar(kb) : ''}
+
+            ${this.editorMode === 'split'
+              ? html`
+                  <div class="md-split-grid">
+                    <app-code-editor
+                      id="kb-md-editor"
+                      class="md-code-editor"
+                      language="markdown"
+                      .theme="${this.editorTheme}"
+                      word-wrap="${this.mdWordWrap}"
+                      line-numbers="${this.mdLineNumbers}"
+                      .folding="${false}"
+                      .value="${this.formContent}"
+                      @change="${(e: CustomEvent) => (this.formContent = e.detail.value)}"
+                    ></app-code-editor>
+                    <div class="md-preview-pane">
+                      ${this.formContent.trim()
+                        ? html`<app-markdown .content="${this.formContent}"></app-markdown>`
+                        : html`<div class="md-preview-empty">${kb.previewEmpty}</div>`}
+                    </div>
+                  </div>
+                `
+              : this.editorMode === 'write'
+              ? html`
+                  <app-code-editor
+                    id="kb-md-editor"
+                    class="md-code-editor"
+                    language="markdown"
+                    .theme="${this.editorTheme}"
+                    word-wrap="${this.mdWordWrap}"
+                    line-numbers="${this.mdLineNumbers}"
+                    .folding="${false}"
+                    .value="${this.formContent}"
+                    @change="${(e: CustomEvent) => (this.formContent = e.detail.value)}"
+                  ></app-code-editor>
+                `
+              : html`
+                  <div class="md-preview-pane is-full-preview">
+                    ${this.formContent.trim()
+                      ? html`<app-markdown .content="${this.formContent}"></app-markdown>`
+                      : html`<div class="md-preview-empty">${kb.previewEmpty}</div>`}
+                  </div>
+                `}
+          `}
+        </div>
+
+        <div slot="footer">
+          <app-button variant="ghost" @click="${() => (this.modalOpen = false)}">
+            ${t.common.cancel}
+          </app-button>
+          <app-button variant="primary" @click="${() => this.saveArticle()}">
+            ${this.editingArticleId ? t.common.save : t.common.create}
+          </app-button>
+        </div>
+      </app-modal>
+    `;
+  }
+
+  // тулбар форматирования и настроек редактора — тот же канон, что в Блоге:
+  // app-toolbar size="sm", snippets через Monaco API, settings-menu toggle-хуки
+  private renderMarkdownToolbar(kb: ReturnType<typeof getTranslation>['knowledgeBase']) {
+    const tt = kb.toolbarTitles;
+    return html`
+      <app-toolbar class="editor-toolbar" size="sm">
+        <app-toolbar-button
+          aria-label="${tt.h2}"
+          @click="${() => this.applyToolbarSnippet('\n## ', '\n', kb.toolbarH2)}"
+        >${kb.toolbarH2}</app-toolbar-button>
+        <app-toolbar-button
+          aria-label="${tt.h3}"
+          @click="${() => this.applyToolbarSnippet('\n### ', '\n', kb.toolbarH3)}"
+        >${kb.toolbarH3}</app-toolbar-button>
+        <app-toolbar-separator></app-toolbar-separator>
+        <app-toolbar-button
+          aria-label="${tt.bold}"
+          @click="${() => this.applyToolbarSnippet('**', '**', kb.toolbarBold)}"
+        >${kb.toolbarBold}</app-toolbar-button>
+        <app-toolbar-button
+          aria-label="${tt.italic}"
+          @click="${() => this.applyToolbarSnippet('*', '*', kb.toolbarItalic)}"
+        ><em>${kb.toolbarItalic}</em></app-toolbar-button>
+        <app-toolbar-button
+          aria-label="${tt.code}"
+          @click="${() => this.applyToolbarSnippet('`', '`', 'code')}"
+        >
+          <span slot="start">${iconCode(13)}</span>
+          <span>${kb.toolbarCode}</span>
+        </app-toolbar-button>
+        <app-toolbar-button
+          aria-label="${tt.codeBlock}"
+          @click="${() => this.applyToolbarSnippet('\n```ts\n', '\n```\n', 'const value = 42;')}"
+        >
+          <span>${kb.toolbarCodeBlock}</span>
+        </app-toolbar-button>
+        <app-toolbar-separator></app-toolbar-separator>
+        <app-toolbar-button
+          aria-label="${tt.quote}"
+          @click="${() => this.applyToolbarSnippet('\n> ', '\n', kb.toolbarQuote)}"
+        >
+          <span>${kb.toolbarQuote}</span>
+        </app-toolbar-button>
+        <app-toolbar-button
+          aria-label="${tt.list}"
+          @click="${() => this.applyToolbarSnippet('\n- ', '\n', kb.toolbarList)}"
+        >
+          <span slot="start">${iconList(13)}</span>
+          <span>${kb.toolbarList}</span>
+        </app-toolbar-button>
+        <app-toolbar-button
+          aria-label="${tt.checklist}"
+          @click="${() => this.applyToolbarSnippet('\n- [ ] ', '\n', kb.toolbarChecklist)}"
+        >
+          <span>${kb.toolbarChecklist}</span>
+        </app-toolbar-button>
+        <app-toolbar-separator></app-toolbar-separator>
+        <app-toolbar-button
+          aria-label="${tt.link}"
+          @click="${() => this.applyToolbarSnippet('[', '](https://example.com)', kb.toolbarLink)}"
+        >
+          <span slot="start">${iconLink(13)}</span>
+        </app-toolbar-button>
+        <app-toolbar-button
+          aria-label="${tt.image}"
+          @click="${() => this.applyToolbarSnippet('![', '](https://example.com/image.png)', kb.toolbarImage)}"
+        >
+          <span slot="start">${iconImage(13)}</span>
+        </app-toolbar-button>
+        <app-toolbar-button
+          aria-label="${tt.table}"
+          @click="${() =>
+            this.applyToolbarSnippet(
+              '\n| Col 1 | Col 2 |\n| :--- | ---: |\n| A | 100 |\n',
+              '',
+              ''
+            )}"
+        >
+          <span slot="start">${iconColumns(13)}</span>
+          <span>${kb.toolbarTable}</span>
+        </app-toolbar-button>
+        <app-toolbar-button
+          aria-label="${tt.hr}"
+          @click="${() => this.applyToolbarSnippet('\n---\n', '', '')}"
+        >
+          <span>${kb.toolbarHr}</span>
+        </app-toolbar-button>
+        <app-toolbar-separator></app-toolbar-separator>
+        <!-- поиск по тексту: встроенный find-виджет Monaco через API компонента -->
+        <app-toolbar-button
+          aria-label="${tt.search}"
+          @click="${() => this.openEditorFind()}"
+        >
+          <span slot="start">${iconSearch(13)}</span>
+        </app-toolbar-button>
+        <app-toolbar-separator></app-toolbar-separator>
+        <!-- настройки редактора: checkable menu items переключают хуки code editor -->
+        <app-toolbar-button
+          aria-label="${tt.settings}"
+          @select="${(e: CustomEvent<MenuItemSelectDetail>) => this.handleEditorSettingsSelect(e)}"
+        >
+          <span slot="start">${iconSettings(13)}</span>
+          <span>${kb.toolbarSettings}</span>
+          <app-menu-item
+            value="line-numbers"
+            checkable
+            .checked="${this.mdLineNumbers === 'on'}"
+            label="${kb.settingsLineNumbers}"
+          ></app-menu-item>
+          <app-menu-item
+            value="word-wrap"
+            checkable
+            .checked="${this.mdWordWrap === 'on'}"
+            label="${kb.settingsWordWrap}"
+          ></app-menu-item>
+        </app-toolbar-button>
+      </app-toolbar>
+    `;
+  }
+
+  private findMdEditor(): AppCodeEditor | null {
+    const walk = (root: Document | ShadowRoot | HTMLElement): AppCodeEditor | null => {
+      const direct = root.querySelector('#kb-md-editor');
+      if (direct) {
+        return direct as AppCodeEditor;
+      }
+      for (const el of Array.from(root.querySelectorAll('*'))) {
+        const sr = (el as HTMLElement).shadowRoot;
+        if (sr) {
+          const found = walk(sr);
+          if (found) {
+            return found;
+          }
+        }
+      }
+      return null;
+    };
+    return walk(document.body);
+  }
+
+  private applyToolbarSnippet(prefix: string, suffix = '', placeholder = '') {
+    const ed = this.findMdEditor()?.getEditor();
+    const model = ed?.getModel();
+    if (ed && model) {
+      // Monaco-семантика как у textarea wrapSelection: замена выделения
+      // prefix+body+suffix, затем выделение вставленного тела
+      const sel = ed.getSelection();
+      const start = sel ? model.getOffsetAt({ lineNumber: sel.startLineNumber, column: sel.startColumn }) : model.getValueLength();
+      const end = sel ? model.getOffsetAt({ lineNumber: sel.endLineNumber, column: sel.endColumn }) : model.getValueLength();
+      const selected = model.getValue().substring(start, end) || placeholder;
+      const inserted = `${prefix}${selected}${suffix}`;
+      const pos = model.getPositionAt(end);
+      ed.executeEdits('toolbar', [
+        {
+          range: {
+            startLineNumber: sel ? sel.startLineNumber : pos.lineNumber,
+            startColumn: sel ? sel.startColumn : pos.column,
+            endLineNumber: sel ? sel.endLineNumber : pos.lineNumber,
+            endColumn: sel ? sel.endColumn : pos.column,
+          },
+          text: inserted,
+          forceMoveMarkers: true,
+        },
+      ]);
+      if (selected.length > 0) {
+        const bodyStart = model.getPositionAt(start + prefix.length);
+        const bodyEnd = model.getPositionAt(start + prefix.length + selected.length);
+        ed.setSelection({
+          startLineNumber: bodyStart.lineNumber,
+          startColumn: bodyStart.column,
+          endLineNumber: bodyEnd.lineNumber,
+          endColumn: bodyEnd.column,
+        });
+      }
+      ed.focus();
+      return;
+    }
+    // редактор ещё не готов — append в буфер (семантика textarea fallback)
+    const sep = this.formContent && !this.formContent.endsWith('\n') ? '\n' : '';
+    this.formContent = `${this.formContent}${sep}${prefix}${placeholder}${suffix}`;
+  }
+
+  private openEditorFind() {
+    // поиск по markdown-тексту: find-виджет Monaco через API компонента; в режиме
+    // превью редактора нет — no-op
+    this.findMdEditor()?.openFind();
+  }
+
+  private handleEditorSettingsSelect(e: CustomEvent<MenuItemSelectDetail>) {
+    // checkable items переключают себя, value — стабильные коды (§1), не лейблы
+    const value = e.detail.value;
+    if (value === 'line-numbers') {
+      this.mdLineNumbers = e.detail.checked ? 'on' : 'off';
+    } else if (value === 'word-wrap') {
+      this.mdWordWrap = e.detail.checked ? 'on' : 'off';
+    }
+  }
+
+  private renderDeleteModal() {
+    const t = getTranslation(this.currentLang);
+    const cd = t.viewTexts.confirmDialogs.knowledgeArticleDelete;
+
+    return html`
+      <app-confirm-dialog
+        .open="${Boolean(this.deletingArticle)}"
+        size="sm"
+        variant="danger"
+        caption="${cd.title}"
+        action="${cd.action(this.deletingArticle?.title || '')}"
+        result="${cd.result}"
+        .actionLabel="${t.viewTexts.confirmSectionLabels.action}"
+        .resultLabel="${t.viewTexts.confirmSectionLabels.result}"
+        .cancelLabel="${t.common.cancel}"
+        .confirmLabel="${t.common.delete}"
+        @cancel="${() => (this.deletingArticle = null)}"
+        @confirm="${() => {
+          if (this.deletingArticle) {
+            store.deleteKnowledgeArticle(this.deletingArticle.id);
+          }
+          this.deletingArticle = null;
+        }}"
+      ></app-confirm-dialog>
+    `;
+  }
+
+  private clearAllFilters() {
+    this.localSearch = '';
+    this.categoryFilter = 'all';
+    this.statusFilter = 'all';
+    store.setKnowledgeFilters({ scope: 'all', projectId: 'all', companyId: 'all' });
+  }
+
+  private openCreateModal() {
+    const rawDefaultProjId = this.projectFilter !== 'all' ? this.projectFilter : '';
+    const defaultProjId =
+      rawDefaultProjId && store.canInProject('knowledge:article:create', rawDefaultProjId)
+        ? rawDefaultProjId
+        : '';
+    const proj = defaultProjId ? store.projects.find((p) => p.id === defaultProjId) : null;
+    const defaultCompId =
+      store.can('crm:company:view')
+        ? this.companyFilter !== 'all'
+          ? this.companyFilter
+          : proj?.companyId || ''
+        : '';
+
+    this.editingArticleId = null;
+    this.activeSection = 'basic';
+    this.editorMode = 'write';
+    this.formTitle = '';
+    this.formSummary = '';
+    this.formContent = getTranslation(this.currentLang).viewTexts.knowledgeBase.defaultDocContent;
+    this.formScope =
+      this.scopeFilter !== 'all'
+        ? this.scopeFilter
+        : defaultProjId
+        ? 'project'
+        : defaultCompId
+        ? 'company'
+        : 'project';
+    this.formProjectId = defaultProjId;
+    this.formCompanyId = defaultCompId;
+    this.formCategory = 'playbook';
+    this.formStatus = 'published';
+    this.formTags = '';
+    this.formLinkedTasks = '';
+    this.formAuthorId = store.currentUserId || store.users[0]?.id || 'user-1';
+    this.formReviewerId = '';
+    this.formRevisionSummary = '';
+    this.formError = '';
+    this.modalOpen = true;
+  }
+
+  private openEditModal(article: KnowledgeArticle) {
+    this.editingArticleId = article.id;
+    this.activeSection = 'basic';
+    this.editorMode = 'write';
+    this.formTitle = article.title;
+    this.formSummary = article.summary;
+    this.formContent = article.content;
+    this.formScope = article.scope;
+    this.formProjectId = article.projectId || '';
+    this.formCompanyId = article.companyId || '';
+    this.formCategory = article.category;
+    this.formStatus = article.status;
+    this.formTags = article.tags.join(', ');
+    this.formLinkedTasks = (article.linkedTaskIds || []).join(', ');
+    this.formAuthorId = article.authorId;
+    this.formReviewerId = article.reviewerId || '';
+    this.formRevisionSummary = '';
+    this.formError = '';
+    this.modalOpen = true;
+  }
+
+  private saveArticle() {
+    const title = this.formTitle.trim();
+    if (!title) {
+      this.formError = getTranslation(this.currentLang).common.required;
+      return;
+    }
+
+    const tags = this.formTags
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const linkedTaskIds = this.formLinkedTasks
+      .split(',')
+      .map((s) => s.trim().toUpperCase())
+      .filter(Boolean);
+
+    if (this.editingArticleId) {
+      const existing = this.articles.find((a) => a.id === this.editingArticleId);
+      if (!existing) return;
+      store.updateKnowledgeArticle(
+        {
+          ...existing,
+          title,
+          summary: this.formSummary.trim(),
+          content: this.formContent,
+          scope: this.formScope,
+          projectId: this.formProjectId || undefined,
+          companyId: this.formCompanyId || undefined,
+          category: this.formCategory,
+          status: this.formStatus,
+          tags,
+          linkedTaskIds,
+          authorId: this.formAuthorId || existing.authorId,
+          reviewerId: this.formReviewerId || undefined,
+        },
+        this.formRevisionSummary
+      );
+    } else {
+      const created = store.addKnowledgeArticle({
+        title,
+        summary: this.formSummary.trim(),
+        content: this.formContent,
+        scope: this.formScope,
+        projectId: this.formProjectId || undefined,
+        companyId: this.formCompanyId || undefined,
+        category: this.formCategory,
+        status: this.formStatus,
+        tags,
+        linkedTaskIds,
+        authorId: this.formAuthorId || store.currentUserId || 'user-1',
+        reviewerId: this.formReviewerId || undefined,
+        pinned: false,
+        revisionSummary: this.formRevisionSummary,
+      });
+      if (!created) return;
+      this.detailKnowledgeId = created.id;
+    }
+
+    this.modalOpen = false;
+  }
+}

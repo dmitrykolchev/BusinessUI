@@ -1,0 +1,146 @@
+:host {
+  display: var(--link-host-display, inline-block);
+  vertical-align: middle;
+}
+
+/* canonical slot API: start / default / end.
+   The link is a flex container with align-items: center, so every slotted element
+   (text, SVG icon, material icon) sits centered on the vertical axis.
+   Additive hooks (defaults keep every existing consumer pixel-identical):
+   --link-padding, --link-font-weight, --link-line-height, --link-font, --link-numeric. */
+.link {
+  display: inline-flex;
+  align-items: var(--link-align-items, center);
+  min-height: var(--link-min-height, auto);
+  gap: var(--link-gap, 0.4rem);
+  width: var(--link-width, auto);
+  padding: var(--link-padding, 0.15rem 0.25rem);
+  border: var(--link-border, none);
+  border-left: var(--link-border-left, none);
+  border-radius: var(--radius-sm, 6px);
+  background: transparent;
+  font-family: var(--link-font, var(--font-sans, inherit));
+  font-weight: var(--link-font-weight, 500);
+  line-height: var(--link-line-height, 1.25);
+  font-variant-numeric: var(--link-numeric, normal);
+  white-space: var(--link-white-space, normal);
+  overflow: var(--link-overflow, visible);
+  text-overflow: var(--link-text-overflow, clip);
+  /* --link-text-align pins the horizontal placement of slotted text inside a stretched slot
+     (a slotted element that fills its flex container, e.g. a table cell title span): the UA
+     button style centers text, and text-align inherits through the slot chain to the slotted
+     content. The default center keeps every existing consumer pixel-identical; consumers that
+     need the content pinned to the start of the cell pass --link-text-align: start on the host. */
+  text-align: var(--link-text-align, center);
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  --link-hover-transition: background-color var(--transition-fast, 150ms ease);
+  transition: color var(--transition-fast, 150ms ease),
+              text-decoration var(--transition-fast, 150ms ease),
+              var(--link-hover-transition, background-color var(--transition-fast, 150ms ease));
+  outline: none;
+}
+
+/* canonical slot API: start / default / end.
+   The link is a flex container with align-items: center, so every slotted element
+   (text, SVG icon, material icon) sits centered on the vertical axis.
+   Additive hooks (defaults keep every existing consumer pixel-identical):
+   --link-padding, --link-font-weight, --link-line-height, --link-font, --link-numeric,
+   --link-width, --link-white-space, --link-overflow, --link-text-overflow,
+   --link-align-items, --link-min-height, --link-hover-color, --link-hover-decoration,
+   --link-hover-bg, --link-hover-transition, --link-border, --link-border-left,
+   --link-active-bg, --link-text-align. */
+
+::slotted(*) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Ellipsis mode hooks (additive, defaults keep every existing consumer pixel-identical):
+   when a link is pinned to one line in a table cell, the edge chips keep their width
+   (--link-slot-shrink: 0) and the default-slot text box shrinks to the remaining space
+   and clips with the canonical ellipsis. The text box must be display:block for
+   text-overflow to apply (the ::slotted(*) rule makes every slotted element inline-flex,
+   where the text is an anonymous flex item that only clips, never ellipsizes). */
+::slotted([slot='start']),
+::slotted([slot='end']) {
+  flex-shrink: var(--link-slot-shrink, 1);
+}
+
+::slotted(span:not([slot])) {
+  display: var(--link-slotted-display, inline-flex);
+  min-width: var(--link-slotted-min-width, auto);
+  overflow: var(--link-slotted-overflow, visible);
+  text-overflow: var(--link-slotted-text-overflow, clip);
+}
+
+.link-label {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+}
+
+/* canonical control size scale (Priority E): fonts from the root tokens */
+.size-sm {
+  font-size: var(--control-font-sm, 0.8125rem);
+}
+
+.size-md {
+  font-size: var(--control-font-md, 0.875rem);
+}
+
+.size-lg {
+  font-size: var(--control-font-lg, 1rem);
+}
+
+/* variants */
+.variant-primary {
+  color: var(--link-color, var(--accent-primary, #6366f1));
+}
+
+.variant-secondary {
+  color: var(--link-color, var(--text-secondary, #94a3b8));
+}
+
+.variant-danger {
+  color: var(--link-color, var(--color-danger, #ef4444));
+}
+
+/* --link-hover-color lets a consumer restore a historical hover glyph color; the default
+   equals the variant color, so every existing consumer is pixel-identical */
+.variant-primary:hover:not(.is-disabled) {
+  color: var(--link-hover-color, var(--link-color, var(--accent-primary, #6366f1)));
+}
+
+.variant-secondary:hover:not(.is-disabled) {
+  color: var(--link-hover-color, var(--link-color, var(--text-secondary, #94a3b8)));
+}
+
+.variant-danger:hover:not(.is-disabled) {
+  color: var(--link-hover-color, var(--link-color, var(--color-danger, #ef4444)));
+}
+
+.link:hover:not(.is-disabled) {
+  background: var(--link-hover-bg, transparent);
+  text-decoration: var(--link-hover-decoration, underline);
+}
+
+.link.is-active {
+  background: var(--link-active-bg, transparent);
+}
+
+.link:focus-visible {
+  box-shadow: 0 0 0 2px var(--bg-surface, #fff), 0 0 0 4px var(--accent-primary, #6366f1);
+}
+
+.link.is-disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+:host([hidden]) {
+  display: none;
+}

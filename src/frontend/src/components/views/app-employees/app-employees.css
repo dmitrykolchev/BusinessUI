@@ -1,0 +1,41 @@
+/* View-specific styles for app-employees. The canonical base (box-sizing, :host skeleton,
+   :host([hidden]), .mode-row) lives in src/styles/base.css and the table-mode shell
+   (.table-card + app-data-table core) in src/styles/table.css — composed as
+   [baseStyles, tableStyles, styles]. */
+
+/* Canonical skeleton order: page header, KPI strip, display-mode switcher, filter, data
+   representation. The mode row holds the cards/table app-segmented-switch (size="sm") and the
+   filter toggle (app-toggle-button size="sm", funnel icon + label; pressed = the filter bar is
+   visible, unpressed = hidden, the view mirrors the pressed state in filterVisible); it sits
+   between the KPI strip and the filter bar. The switch host is inline-flex and the toggle host
+   is inline-block, so the row keeps the intrinsic widths left-aligned. */
+/* Cards mode is rendered by the canonical app-cards-table: the grid geometry, the card shell
+   (surface, border, radius, padding, hover lift) and all card content classes (card-head,
+   details-list, detail-row/label/val, emp-stats-row, the app-card-footer pin) live in the component
+   CSS — the cardRender template renders in its shadow tree. The employees reference geometry is
+   retuned locally through the component tokens: grid minmax 310px with a 1.1rem gap, card padding
+   1.2rem and card gap 0.85rem, the calmer hover (accent border 0.35, -1px, shadow unchanged), and
+   the app-card-footer chrome at its own defaults (gap 0.75rem, padding-top 0.65rem). */
+app-cards-table {
+  --cards-min-width: 310px;
+  --cards-gap: 1.1rem;
+  --card-padding: 1.2rem;
+  --card-gap: 0.85rem;
+  --card-hover-border: var(--accent-border, rgba(99, 102, 241, 0.35));
+  --card-hover-transform: translateY(-1px);
+  --card-hover-shadow: var(--shadow-sm), var(--surface-glow, none);
+  --cards-footer-gap: 0.75rem;
+  --cards-footer-padding-top: 0.65rem;
+}
+
+/* Table mode: the table is rendered by the canonical app-data-table. The card fills
+   the remaining view height (flex:1, min-height:0) and the host fills the card, so
+   the body scrolls in its own area when rows overflow while header and footer stay
+   fixed; the host is transparent so the card shell paints the background and rounds
+   the corners. Geometry tokens retune the component to the employees reference
+   (0.75rem 1rem header padding, 0.7rem 1rem cell padding; the 0.83rem body, 0.75rem
+   uppercase header with 0.03em letter-spacing are the component defaults). */
+.table-card app-data-table {
+  --dt-th-padding: 0.75rem 1rem;
+  --dt-td-padding: 0.7rem 1rem;
+}

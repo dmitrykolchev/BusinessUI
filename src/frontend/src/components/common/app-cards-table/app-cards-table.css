@@ -1,0 +1,97 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* The host stacks the card grid and the pagination footer with the canonical view gap, so
+   the component is a single child of the view host in the canonical skeleton. */
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  min-width: 0;
+}
+
+/* Grid and card geometry are tokens with the projects cards reference as defaults; a view
+   can retune them locally (counterparties and documents use 340px/1.1rem, employees
+   310px/1.1rem, requirements 360px/1rem with the compact card padding and gap). The grid
+   gap canonical default is 1rem. */
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--cards-columns, auto-fill), minmax(var(--cards-min-width, 360px), 1fr));
+  gap: var(--cards-gap, 1rem);
+}
+
+.card-shell {
+  background: var(--bg-surface, #111827);
+  border: 1px solid var(--border-subtle, #1e293b);
+  border-radius: var(--radius-lg, 12px);
+  padding: var(--card-padding, 1.3rem);
+  display: flex;
+  flex-direction: column;
+  gap: var(--card-gap, 0.9rem);
+  min-width: 0;
+  box-shadow: var(--shadow-sm), var(--surface-glow, none);
+  transition: border-color var(--transition-fast, 150ms ease),
+              transform var(--transition-fast, 150ms ease),
+              box-shadow var(--transition-fast, 150ms ease);
+}
+
+.card-shell.is-clickable {
+  cursor: pointer;
+}
+
+/* the hover lift is the projects reference (accent border 0.45, -2px, shadow-md); the calmer
+   reference hovers of the other card views retune the tokens locally */
+.card-shell:hover {
+  border-color: var(--card-hover-border, var(--accent-border, rgba(99, 102, 241, 0.45)));
+  transform: var(--card-hover-transform, translateY(-2px));
+  box-shadow: var(--card-hover-shadow, var(--shadow-md, 0 8px 24px rgba(0, 0, 0, 0.25)));
+}
+
+.card-shell.is-selected {
+  border-color: var(--accent-primary, #6366f1);
+  background: var(--bg-surface-elevated, #161f33);
+}
+
+/* additive hook for a completed/dimmed row look supplied through cardClass */
+.card-shell.is-dimmed {
+  opacity: var(--card-dimmed-opacity, 0.68);
+}
+
+/* app-card-footer web component keeps its own chrome; the shell pins it to the bottom with the
+   projects reference gap and padding-top, and passes the start/end gaps at the app-card-footer
+   defaults. The view-facing tokens carry the cards- prefix (cards-footer-gap and friends): a
+   self-referential var of the app-card-footer property name is a custom property cycle that makes
+   the declaration invalid, so the view retunes are read from distinct names inherited from the
+   view host through the shadow tree. */
+app-card-footer {
+  margin-top: auto;
+  --card-footer-gap: var(--cards-footer-gap, 0.65rem);
+  --card-footer-padding-top: var(--cards-footer-padding-top, 0.75rem);
+  --card-footer-start-gap: var(--cards-footer-start-gap, 0.35rem);
+  --card-footer-end-gap: var(--cards-footer-end-gap, 0.35rem);
+}
+
+.empty-wrap {
+  padding: 2rem;
+}
+
+@media (max-width: 640px) {
+  .cards-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* additive hook: views that reference a single-column collapse at wider widths set the
+   wide-collapse attribute; default off keeps every consumer pixel-identical */
+@media (max-width: 1024px) {
+  :host[wide-collapse] .cards-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+:host([hidden]) {
+  display: none;
+}

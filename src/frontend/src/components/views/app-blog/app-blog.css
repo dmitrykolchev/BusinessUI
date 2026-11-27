@@ -1,0 +1,588 @@
+/* View-specific styles for app-blog. The canonical base (box-sizing, :host skeleton,
+   :host([hidden]), host scrollbar, .mono, .col-span-2, .mode-row) lives in
+   src/styles/base.css and the table-mode shell (.table-card + app-data-table core) in
+   src/styles/table.css — composed as [baseStyles, tableStyles, styles]. The Firefox
+   scrollbar-width/color for the host comes from the injected vite snippet. */
+
+app-cards-table {
+  --cards-min-width: 340px;
+  --cards-gap: 1.1rem;
+  --card-padding: 1.25rem;
+  --card-gap: 0.85rem;
+  --card-hover-border: var(--accent-border, rgba(99, 102, 241, 0.35));
+  --card-hover-transform: translateY(-1px);
+  --card-hover-shadow: var(--shadow-sm), var(--surface-glow, none);
+  --cards-footer-gap: 0.75rem;
+  --cards-footer-padding-top: 0.65rem;
+}
+
+/* Table-mode geometry tokens retune app-data-table; the .table-card shell and
+   app-data-table core live in src/styles/table.css. */
+.table-card app-data-table {
+  --dt-th-padding: 0.75rem 1rem;
+  --dt-td-padding: 0.75rem 1rem;
+}
+
+/* --- Article Reader Mode --- */
+.reader-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  width: 100%;
+  max-width: 920px;
+  margin: 0 auto;
+  padding-bottom: 2rem;
+}
+
+.reader-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-lg, 12px);
+  background: var(--bg-surface, #111827);
+  border: 1px solid var(--border-subtle, #1e293b);
+  box-shadow: var(--shadow-sm), var(--surface-glow, none);
+}
+
+.reader-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.reader-article-card {
+  display: flex;
+  flex-direction: column;
+  gap: 1.35rem;
+  padding: 2rem 2.25rem;
+  border-radius: var(--radius-lg, 12px);
+  background: var(--bg-surface, #111827);
+  border: 1px solid var(--border-subtle, #1e293b);
+  box-shadow: var(--shadow-sm), var(--surface-glow, none);
+}
+
+.article-kicker-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.article-kicker-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  font-size: 0.8rem;
+  color: var(--text-secondary, #94a3b8);
+}
+
+.article-category-label {
+  font-weight: 700;
+  color: var(--accent-primary, #818cf8);
+}
+
+.article-featured-label {
+  font-weight: 600;
+  color: var(--color-warning, #f59e0b);
+}
+
+.article-headline {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1.24;
+  letter-spacing: -0.022em;
+  color: var(--text-primary, #f8fafc);
+  text-wrap: balance;
+}
+
+.article-lead {
+  margin: 0;
+  font-size: 1.02rem;
+  line-height: 1.58;
+  color: var(--text-secondary, #94a3b8);
+}
+
+.article-byline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  padding: 0.9rem 0;
+  border-top: 1px solid var(--border-subtle, #1e293b);
+  border-bottom: 1px solid var(--border-subtle, #1e293b);
+}
+
+.byline-stats {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  font-size: 0.8rem;
+  color: var(--text-muted, #64748b);
+  font-variant-numeric: tabular-nums;
+}
+
+/* reader text-zoom controls sit at the right end of the byline row */
+.reader-zoom {
+  margin-left: auto;
+}
+
+.article-footer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  padding-top: 1.15rem;
+  border-top: 1px solid var(--border-subtle, #1e293b);
+}
+
+.article-tags {
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: 0.78rem;
+  color: var(--text-muted, #64748b);
+}
+
+.reaction-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.reaction-pill-btn {  /* form controls do not inherit font in shadow DOM (the global font-family:
+     inherit reset in index.css reaches light DOM only) — declare the page family */
+  font-family: var(--font-sans, inherit);
+
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.42rem 0.82rem;
+  border-radius: var(--radius-md, 8px);
+  border: 1px solid var(--border-subtle, #1e293b);
+  background: transparent;
+  color: var(--text-secondary, #94a3b8);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: border-color 140ms ease, color 140ms ease, background 140ms ease;
+}
+
+.reaction-pill-btn:hover {
+  border-color: var(--border-strong, #334155);
+  color: var(--text-primary, #f8fafc);
+}
+
+.reaction-pill-btn.is-liked {
+  color: var(--color-danger, #f43f5e);
+  border-color: rgba(244, 63, 94, 0.38);
+  background: rgba(244, 63, 94, 0.12);
+}
+
+.reaction-pill-btn.is-bookmarked {
+  color: var(--accent-primary, #818cf8);
+  border-color: var(--accent-border, rgba(99, 102, 241, 0.42));
+  background: var(--accent-soft, rgba(99, 102, 241, 0.14));
+}
+
+.link-inline-btn {
+  --link-padding: 0;
+  --link-font-weight: 600;
+  --link-line-height: 1.4;
+  --link-gap: 0.25rem;
+  --control-font-md: 0.8rem;
+}
+
+/* --- Comments Section --- */
+.comments-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.comment-root {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.comment-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-md, 8px);
+  background: var(--bg-canvas, #090d16);
+  border: 1px solid var(--border-subtle, #1e293b);
+}
+
+/* Single-level replies: indented under the root comment of the dialogue. */
+.comment-reply {
+  margin-left: 1.75rem;
+  border-left: 2px solid var(--accent, #6366f1);
+}
+
+/* Quoted source message inside a reply (optional, toggled in the composer). */
+.comment-quote {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0.4rem 0.6rem;
+  border-left: 3px solid var(--border-strong, #334155);
+  background: var(--bg-surface, #0a101f);
+  border-radius: var(--radius-sm, 6px);
+}
+
+.quote-author {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-muted, #64748b);
+}
+
+.quote-text {
+  margin: 0;
+  font-size: 0.8rem;
+  font-style: italic;
+  line-height: 1.45;
+  color: var(--text-muted, #64748b);
+  white-space: pre-wrap;
+}
+
+.reply-to-chip {
+  display: inline-flex;
+  align-self: flex-start;
+  padding: 0.22rem 0.55rem;
+  border-radius: var(--radius-sm, 6px);
+  background: var(--bg-surface, #0a101f);
+  border: 1px solid var(--border-subtle, #1e293b);
+  font-size: 0.74rem;
+  color: var(--text-secondary, #94a3b8);
+}
+
+.reply-composer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin-left: 1.75rem;
+  padding: 0.7rem 0.85rem;
+  border-radius: var(--radius-md, 8px);
+  background: var(--bg-surface, #0a101f);
+  border: 1px dashed var(--border-subtle, #1e293b);
+}
+
+.reply-composer-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.comment-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.comment-head-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.comment-time {
+  font-size: 0.74rem;
+  color: var(--text-muted, #64748b);
+  font-variant-numeric: tabular-nums;
+}
+
+.comment-text {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.52;
+  color: var(--text-secondary, #94a3b8);
+  white-space: pre-wrap;
+}
+
+.comments-empty {
+  padding: 0.65rem 0;
+  font-size: 0.84rem;
+  color: var(--text-muted, #64748b);
+}
+
+.comment-composer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border-subtle, #1e293b);
+}
+
+.comment-composer-controls {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.comment-author-select {
+  min-width: 220px;
+  max-width: 280px;
+}
+
+/* --- Editor Modal / Markdown Studio --- */
+/* The post editor modal is fixed at 80% viewport height; the content tab's
+   split grid fills the remaining vertical space (editor and preview pane). */
+app-modal.post-editor-modal {
+  --modal-height: 80vh;
+}
+
+.modal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  /* slotted into app-modal's modal-body (flex column): the form takes the
+     full body height so the split grid can stretch */
+  flex: 1;
+  min-height: 0;
+}
+
+.form-error {
+  font-size: 0.8rem;
+  color: var(--color-danger, #ef4444);
+  font-weight: 500;
+}
+
+/* The markdown editor is a canonical app-code-editor row. In the modal it fills
+   the remaining vertical space of the content tab (the row band is 1fr, fixed by
+   the 80vh modal height, so Monaco's automaticLayout cannot grow the row). */
+.md-code-editor {
+  --code-editor-height: 100%;
+  flex: 1;
+  min-height: 0;
+}
+
+.studio-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.studio-bar-right {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.studio-stats {
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.76rem;
+  color: var(--text-muted, #64748b);
+}
+
+.hidden-file-input {
+  display: none;
+}
+
+.import-preview-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.9rem 1rem;
+  border-radius: var(--radius-md, 8px);
+  background: var(--bg-canvas, #090d16);
+  border: 1px solid var(--border-subtle, #1e293b);
+}
+
+.import-preview-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.import-preview-title {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-primary, #f8fafc);
+}
+
+.import-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem 0.9rem;
+}
+
+.import-meta-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.import-meta-item.is-full {
+  grid-column: span 2;
+}
+
+.import-meta-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-muted, #64748b);
+}
+
+.import-meta-value {
+  font-size: 0.82rem;
+  color: var(--text-primary, #f8fafc);
+  word-break: break-word;
+}
+
+.import-meta-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.import-tag-chip {
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: 0.74rem;
+  padding: 0.12rem 0.45rem;
+  border-radius: var(--radius-sm, 6px);
+  background: var(--bg-surface, #111827);
+  border: 1px solid var(--border-subtle, #1e293b);
+  color: var(--text-secondary, #94a3b8);
+}
+
+/* The markdown toolbar of the post editor is a canonical app-toolbar row at
+   size sm: the row scale comes from the size attribute alone. The remaining
+   tokens are non-scale consumer hooks: full-width row, mono typography,
+   0.25rem icon gap, separators with 12px inset and 0.15rem breathing room,
+   row padding 0.45rem 0.6rem. */
+.editor-toolbar {
+  --tb-width: 100%;
+  --tb-padding-y: 0.45rem;
+  --tb-btn-gap: 0.25rem;
+  --tb-font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  --tb-sep-inset: 12px;
+  --tb-sep-margin: 0.15rem;
+}
+
+.md-split-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* the row band takes the remaining modal height (the card is fixed at 80vh),
+     so Monaco's automaticLayout cannot grow the row */
+  grid-template-rows: 1fr;
+  gap: 0.9rem;
+  align-items: stretch;
+  flex: 1;
+  min-height: 0;
+}
+
+.md-preview-pane {
+  /* fills the split row, scrolls internally */
+  height: 100%;
+  overflow-y: auto;
+  padding: 1rem 1.15rem;
+  border-radius: var(--radius-md, 8px);
+  border: 1px solid var(--border-subtle, #1e293b);
+  background: var(--bg-canvas, #090d16);
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  /* §6: место под вертикальный скроллбар резервируется всегда — полоса не меняет ширину контента (мерцание) */
+  scrollbar-gutter: stable;
+}
+
+.md-preview-pane.is-full-preview {
+  max-height: 500px;
+}
+
+.md-preview-pane::-webkit-scrollbar {
+  width: 6px;
+}
+
+.md-preview-pane::-webkit-scrollbar-track {
+  background: var(--scrollbar-track);
+}
+
+.md-preview-pane::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: 999px;
+}
+
+.md-preview-empty {
+  color: var(--text-muted, #64748b);
+  font-size: 0.85rem;
+  line-height: 1.55;
+}
+
+.modal-footer-right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+@media (max-width: 820px) {
+  .md-split-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .reader-article-card {
+    padding: 1.35rem 1.25rem;
+  }
+
+  .article-headline {
+    font-size: 1.38rem;
+  }
+}
+
+@media (max-width: 640px) {
+  :host {
+    padding: 1rem;
+  }
+
+  .col-span-2,
+  .import-meta-item.is-full {
+    grid-column: span 1;
+  }
+
+  .import-meta-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* native form controls do not inherit font in shadow DOM (the global
+   font-family: inherit reset in index.css reaches light DOM only) */
+.blog-title-btn {
+  font-family: var(--font-sans, inherit);
+}
+
+.blog-meta-link {
+  font-family: var(--font-sans, inherit);
+}
+
+.blog-stat-btn {
+  font-family: var(--font-sans, inherit);
+}
+
+.blog-tbl-title-btn {
+  font-family: var(--font-sans, inherit);
+}

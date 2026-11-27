@@ -1,0 +1,31 @@
+/* app-employees table content styles. The markup is produced by this view's cellRender callbacks and
+   rendered inside the app-data-table shadow tree, so these rules live in the view file and are
+   injected through the additive contentStyles hook. The table shell (header, body, footer,
+   pagination) stays in app-data-table. */
+
+/* the row actions container is an app-action-row component (the component owns the
+   layout, gap, radius and hover chrome). Historical exception kept pixel-for-pixel:
+   this row pinned the subtle hover border on every action INCLUDING delete, so the
+   consumer-tree rule overrides the component's ::slotted canon for the delete action */
+.emp-actions-row app-button{
+  --icon-btn-hover-border: var(--border-subtle, #334155);
+}
+
+/* Rich cells rendered through column cellRender live in this shadow tree, so the
+   component owns their classes (the journal reference styles). */
+.mono {
+  font-family: var(--font-mono, monospace);
+  font-variant-numeric: tabular-nums;
+}
+
+.emp-status-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+}
+
+.emp-norm-hint {
+  font-size: 0.7rem;
+  color: var(--text-muted, #64748b);
+}

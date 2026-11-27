@@ -1,0 +1,78 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+:host {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  /* No wrapping: the action buttons always stay on the same row as the title block. The left side
+     absorbs the width pressure through its flex basis (see .header-left), so a long page
+     description wraps inside the title block instead of pushing the actions onto a new line. */
+  flex-wrap: nowrap;
+}
+
+.header-left {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  min-width: 0;
+  /* The title block owns half of the header: flex basis 50% with no shrink, so a long page
+     description wraps inside the title block (the subtitle is a wrapping paragraph) instead of
+     pushing the actions onto a new line, and the left side never collapses when the header gets
+     narrow. --header-left-basis lets a consumer retune the split. */
+  flex: 1 0 var(--header-left-basis, 50%);
+}
+
+slot[name='icon']::slotted(*) {
+  color: var(--accent-primary, #6366f1);
+  display: inline-flex;
+  flex-shrink: 0;
+  align-self: flex-start;
+}
+
+.header-titles {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--text-primary, #f8fafc);
+  text-shadow: var(--cyber-text-shadow, none);
+}
+
+.subtitle {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--text-secondary, #94a3b8);
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: auto;
+  /* The actions keep their row (the header never wraps), and min-width 0 with shrink allowed lets
+     them compress inside the header when the window is too narrow for both halves, instead of
+     overflowing past the right edge. */
+  flex-shrink: 1;
+  min-width: 0;
+}
+
+:host([hidden]) {
+  display: none;
+}

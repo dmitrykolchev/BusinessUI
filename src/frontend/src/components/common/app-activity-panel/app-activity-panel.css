@@ -1,0 +1,134 @@
+:host {
+  display: contents;
+}
+
+/* The drawer chrome (backdrop, panel, header, body) is rendered by app-drawer;
+   this stylesheet styles the slotted log content and the header chips. The chip
+   recipe restores the historical content-sized look through app-button custom
+   properties: auto height, 0.25rem vertical and 0.4rem horizontal padding,
+   0.8125rem font at weight 400, zero border width, the historical 6px radius,
+   and the hover fill copied from the original .icon-btn:hover */
+.chip-action {
+  --control-height-sm: auto;
+  --control-padding-y-sm: 0.25rem;
+  --control-padding-x-sm: 0.4rem;
+  --control-font-sm: 0.8125rem;
+  --btn-font-weight: 400;
+  --icon-btn-font: Arial;
+  --btn-border-width: 0;
+  --btn-radius-tl: var(--radius-sm, 6px);
+  --btn-radius-tr: var(--radius-sm, 6px);
+  --btn-radius-bl: var(--radius-sm, 6px);
+  --btn-radius-br: var(--radius-sm, 6px);
+  --icon-btn-bg: transparent;
+  --icon-btn-color: var(--text-muted, #64748b);
+  --icon-btn-border: transparent;
+}
+
+.chip-action:hover {
+  --icon-btn-hover-bg: var(--bg-hover, #223049);
+  --icon-btn-hover-color: var(--text-primary, #f8fafc);
+  --icon-btn-hover-border: transparent;
+}
+
+.log-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+  padding: 0.75rem;
+  background: var(--bg-surface, #111827);
+  border: 1px solid var(--border-subtle, #334155);
+  border-radius: var(--radius-md, 8px);
+  font-size: 0.8125rem;
+  transition: border-color 0.15s ease;
+}
+
+.log-item.is-navigable:hover {
+  border-color: var(--accent-border, rgba(99, 102, 241, 0.45));
+}
+
+.log-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--text-muted, #64748b);
+  font-size: 0.75rem;
+}
+
+.log-time {
+  font-family: var(--font-mono, monospace);
+}
+
+.log-content {
+  color: var(--text-primary, #f8fafc);
+  font-weight: 500;
+}
+
+.log-target-btn {  /* form controls do not inherit font in shadow DOM (the global font-family:
+     inherit reset in index.css reaches light DOM only) — declare the page family */
+  font-family: var(--font-sans, inherit);
+
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  background: transparent;
+  border: none;
+  padding: 0;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.log-target {
+  color: var(--accent-primary, #818cf8);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.log-target-btn:hover .log-target {
+  text-decoration: underline;
+}
+
+.log-target-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  flex-shrink: 0;
+  padding: 0.1rem 0.4rem;
+  border-radius: var(--radius-sm, 5px);
+  border: 1px solid var(--accent-border, rgba(99, 102, 241, 0.35));
+  background: var(--accent-soft, rgba(99, 102, 241, 0.12));
+  color: var(--accent-primary, #818cf8);
+  font-size: 0.7rem;
+  font-weight: 600;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.log-target-btn:hover .log-target-action {
+  background: var(--accent-primary, #6366f1);
+  color: var(--text-on-accent, #ffffff);
+}
+
+.log-details {
+  color: var(--text-secondary, #94a3b8);
+  font-size: 0.75rem;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: var(--text-muted, #64748b);
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  text-align: center;
+  padding: 2rem;
+}
+
+:host([hidden]) {
+  display: none;
+}

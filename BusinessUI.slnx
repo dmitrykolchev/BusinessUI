@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="src/frontend/frontend.esproj">
+    <Build />
+    <Deploy />
+  </Project>
+</Solution>

@@ -1,0 +1,192 @@
+/* View-specific styles for app-projects. The canonical base (:host skeleton,
+   :host([hidden]), box-sizing, host scrollbar, .mono, .col-span-2, .mode-row) lives in
+   src/styles/base.css and the table-mode shell (.table-card + app-data-table core) in
+   src/styles/table.css — composed as [baseStyles, tableStyles, styles]. */
+
+/* Table-mode title cell (the same rules exist in the cards-table component CSS). */
+.proj-title-row {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.color-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.proj-key {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.18rem 0.5rem;
+  border-radius: var(--radius-sm, 6px);
+  background: var(--bg-subtle, #1a2438);
+  color: var(--text-primary, #f8fafc);
+  border: 1px solid var(--border-strong, #334155);
+}
+
+/* Geometry tokens retune app-data-table to the reference projects table
+   (0.84rem body, no uppercase header, pointer rows). */
+.table-card app-data-table {
+  --dt-font-size: 0.84rem;
+  --dt-th-transform: normal;
+  --dt-th-letter-spacing: normal;
+  --dt-tr-cursor: pointer;
+}
+
+.spec-bootstrap-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.9rem;
+  border-radius: var(--radius-md, 8px);
+  background: var(--bg-subtle, #1a2438);
+  border: 1px solid var(--accent-border, rgba(99, 102, 241, 0.35));
+}
+
+.spec-bootstrap-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.spec-bootstrap-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text-primary, #f8fafc);
+}
+
+.spec-ai-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.spec-note {
+  font-size: 0.76rem;
+  color: var(--text-secondary, #94a3b8);
+}
+
+.spec-ai-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: var(--radius-sm, 6px);
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  color: var(--color-danger, #f87171);
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
+.spec-blueprint-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.75rem 0.85rem;
+  border-radius: var(--radius-sm, 6px);
+  background: var(--bg-canvas, #090d16);
+  border: 1px solid var(--border-subtle, #1e293b);
+}
+
+.spec-blueprint-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.spec-blueprint-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--color-success, #10b981);
+}
+
+.spec-blueprint-counts {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.spec-count-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 0.2rem 0.55rem;
+  border-radius: var(--radius-xs, 4px);
+  background: var(--accent-soft, rgba(99, 102, 241, 0.14));
+  color: var(--accent-primary, #818cf8);
+  border: 1px solid var(--accent-border, rgba(99, 102, 241, 0.35));
+}
+
+.spec-blueprint-lists {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  max-height: 150px;
+  overflow-y: auto;
+  /* §6: место под вертикальный скроллбар резервируется всегда — полоса не меняет ширину контента (мерцание) */
+  scrollbar-gutter: stable;
+}
+
+.spec-blueprint-lists::-webkit-scrollbar {
+  width: 5px;
+}
+
+.spec-blueprint-lists::-webkit-scrollbar-track {
+  background: var(--scrollbar-track, var(--bg-canvas));
+}
+
+.spec-blueprint-lists::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb, var(--border-strong));
+  border-radius: 3px;
+}
+
+.spec-blueprint-item {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.76rem;
+  color: var(--text-secondary, #cbd5e1);
+}
+
+.spec-req-code {
+  font-size: 0.69rem;
+  font-weight: 700;
+  padding: 0.1rem 0.38rem;
+  border-radius: var(--radius-xs, 4px);
+  background: rgba(2, 132, 199, 0.16);
+  color: #38bdf8;
+  flex-shrink: 0;
+}
+
+.spec-req-code.is-nfr {
+  background: rgba(139, 92, 246, 0.16);
+  color: #c084fc;
+}
+
+/* Responsive form override (view quirk): single-column forms collapse span fields. */
+@media (max-width: 640px) {
+  .col-span-2 {
+    grid-column: span 1;
+  }
+}

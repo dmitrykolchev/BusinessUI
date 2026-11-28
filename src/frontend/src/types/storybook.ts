@@ -24,6 +24,13 @@ export interface EventDoc {
 /** Per-event documentation keyed by event name (developer documentation). */
 export type EventsDoc = Record<string, EventDoc>;
 
+/** One bound data interface: its name, English description and field-by-field notes. */
+export interface TypeDoc {
+  name: string;
+  description: string;
+  fields: Record<string, string>;
+}
+
 export interface ComponentStoryMeta {
   title: string;
   component: string;
@@ -42,4 +49,5 @@ export interface ComponentStoryMeta {
   slotsDoc?: SlotsDoc;
   childrenDoc?: ChildrenDoc;
   eventsDoc?: EventsDoc;
+  typesDoc?: TypeDoc[];
 }

@@ -49,6 +49,25 @@ export const meta: ComponentStoryMeta = {
       description: 'Fires when the Delete action button is clicked',
     },
   },
+  typesDoc: [
+    {
+      name: 'BankRequisite',
+      description: 'bank account record bound to the card via .account',
+      fields: {
+        id: 'unique record id (required)',
+        bankName: 'bank name shown in the card head (required)',
+        currency: 'BankCurrency union RUB | USD | EUR | CNY | GBP | KZT | AED (required); drives the currency tag color',
+        accountNumber: 'account number, primary mono field (required)',
+        bik: 'BIK code, mono field',
+        corrAccount: 'correspondent account, mono field',
+        swift: 'SWIFT code, mono field',
+        iban: 'IBAN, mono field',
+        bankAddress: 'bank address, full-span text field',
+        comment: 'free-text note shown under the dashed divider',
+        isDefault: 'default account: success badge and accent border; hides the Set Default action',
+      },
+    },
+  ],
   stories: [
     {
       name: 'Editable Card',

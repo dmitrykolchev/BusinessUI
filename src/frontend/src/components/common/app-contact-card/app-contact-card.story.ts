@@ -53,6 +53,25 @@ export const meta: ComponentStoryMeta = {
       description: 'Fires when the Delete action button is clicked',
     },
   },
+  typesDoc: [
+    {
+      name: 'CounterpartyContact',
+      description: 'contact person record bound to the card via .contact',
+      fields: {
+        id: 'unique record id (required)',
+        fullName: 'full name shown in the card heading (required)',
+        position: 'job position, joined with department into the role line',
+        department: 'organizational unit, joined with position into the role line',
+        phone: 'primary phone, mono field',
+        additionalPhone: 'extension or second phone, mono field',
+        email: 'e-mail rendered as a mailto link',
+        messenger: 'messenger handle (e.g. Telegram: @name)',
+        birthDate: 'birth date in YYYY-MM-DD, localized on render',
+        comment: 'free-text note shown under the dashed divider',
+        isPrimary: 'primary contact: success badge and accent border; hides the Set Primary action',
+      },
+    },
+  ],
   stories: [
     {
       name: 'Editable Card',

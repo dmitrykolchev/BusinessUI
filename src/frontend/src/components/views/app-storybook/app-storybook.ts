@@ -4,7 +4,7 @@ import { ComponentStoryMeta } from '../../../types/storybook';
 import { store } from '../../../state/store';
 import { getTranslation } from '../../../i18n';
 import { buildSnippet, getComponentProps, getComponentSlots } from '../../../domain/component-meta';
-import { iconCopy, iconRefreshCw } from '../../common/icons';
+import { iconCode, iconCopy, iconRefreshCw } from '../../common/icons';
 import '../../common/app-button/app-button';
 import styles from './app-storybook.css';
 
@@ -290,6 +290,8 @@ export class AppStorybook extends LitElement {
   @state() private searchQuery: string = '';
   @state() private viewportWidth: 'full' | 'tablet' | 'mobile' = 'full';
   @state() private playgroundCode: string = buildSnippet('app-button');
+  // story cards with the example source panel expanded (keyed by story name)
+  @state() private openStoryCode: Set<string> = new Set();
 
   /** User edits per component, preserved while browsing the storybook. */
   private playgroundEdits: Map<string, string> = new Map();
@@ -319,27 +321,52 @@ export class AppStorybook extends LitElement {
     this.playgroundCode = buildSnippet(tag);
   }
 
-  private async copyPlayground() {
-    const t = getTranslation(store.customization.language);
-    let ok = false;
+  private async copyText(text: string): Promise<boolean> {
     try {
-      await navigator.clipboard.writeText(this.playgroundCode);
-      ok = true;
+      await navigator.clipboard.writeText(text);
+      return true;
     } catch {
       // Fallback for contexts where the async clipboard API is unavailable.
       const ta = document.createElement('textarea');
-      ta.value = this.playgroundCode;
+      ta.value = text;
       ta.style.position = 'fixed';
       ta.style.opacity = '0';
       document.body.appendChild(ta);
       ta.select();
+      let ok = false;
       try {
         ok = document.execCommand('copy');
       } catch {
         ok = false;
       }
       document.body.removeChild(ta);
+      return ok;
     }
+  }
+
+  private toggleStoryCode(name: string) {
+    const next = new Set(this.openStoryCode);
+    if (next.has(name)) {
+      next.delete(name);
+    } else {
+      next.add(name);
+    }
+    this.openStoryCode = next;
+  }
+
+  private async copyStoryCode(code: string) {
+    const t = getTranslation(store.customization.language);
+    const ok = await this.copyText(code);
+    store.addNotification(
+      ok ? 'success' : 'warning',
+      t.viewTexts.storybook.copyBtn,
+      ok ? t.viewTexts.storybook.storyCodeCopiedToast : t.viewTexts.storybook.storyCodeCopyFailedToast,
+    );
+  }
+
+  private async copyPlayground() {
+    const t = getTranslation(store.customization.language);
+    const ok = await this.copyText(this.playgroundCode);
     store.addNotification(
       ok ? 'success' : 'warning',
       t.viewTexts.storybook.copyBtn,
@@ -466,10 +493,38 @@ export class AppStorybook extends LitElement {
                               ? html`<div class="sb-story-desc">${story.description}</div>`
                               : ''}
                           </div>
+                          <button
+                            class="sb-tool-btn ${this.openStoryCode.has(story.name) ? 'is-active' : ''}"
+                            @click="${() => this.toggleStoryCode(story.name)}"
+                            title="${this.openStoryCode.has(story.name)
+                              ? t.viewTexts.storybook.hideCode
+                              : t.viewTexts.storybook.showCode}"
+                          >
+                            ${iconCode(14)}
+                            <span>${this.openStoryCode.has(story.name)
+                              ? t.viewTexts.storybook.hideCode
+                              : t.viewTexts.storybook.showCode}</span>
+                          </button>
                         </div>
                         <div class="sb-story-stage">
                           ${story.render()}
                         </div>
+                        ${this.openStoryCode.has(story.name)
+                          ? html`
+                              <div class="sb-story-code-wrap">
+                                <div class="sb-story-code-actions">
+                                  <button
+                                    class="sb-tool-btn"
+                                    @click="${() => this.copyStoryCode(story.render.toString())}"
+                                  >
+                                    ${iconCopy(14)}
+                                    <span>${t.viewTexts.storybook.copyBtn}</span>
+                                  </button>
+                                </div>
+                                <pre class="sb-story-code">${story.render.toString()}</pre>
+                              </div>
+                            `
+                          : ''}
                       </div>
                     `
                   )}
@@ -618,6 +673,38 @@ export class AppStorybook extends LitElement {
                 </tbody>
               </table>
             `
+          : ''}
+
+        ${meta.typesDoc && meta.typesDoc.length > 0
+          ? meta.typesDoc.map(
+              (td) => html`
+                <h4 class="sb-subsection-title">${t.viewTexts.storybook.typesTitle}</h4>
+                <div class="sb-type-block">
+                  <div class="sb-type-header">
+                    <code class="sb-prop-default">${td.name}</code>
+                    <span>— ${td.description}</span>
+                  </div>
+                  <table class="sb-props-table">
+                    <thead>
+                      <tr>
+                        <th>${t.viewTexts.storybook.thField}</th>
+                        <th>${t.viewTexts.storybook.thDescription}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      ${Object.entries(td.fields).map(
+                        ([field, note]) => html`
+                          <tr>
+                            <td><span class="sb-prop-name">${field}</span></td>
+                            <td>${note}</td>
+                          </tr>
+                        `,
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              `
+            )
           : ''}
 
         ${(() => {

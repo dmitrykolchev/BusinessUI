@@ -1,7 +1,21 @@
 import { html } from 'lit';
 import { ComponentStoryMeta } from '../../../types/storybook';
-import { CounterpartyContact } from '../../../types';
+import { CounterpartyContact, CounterpartyStatus, CounterpartyType } from '../../../types';
 import './app-contact-card';
+
+const DIRECTORY_CONTEXT: {
+  counterpartyId: string;
+  counterpartyName: string;
+  counterpartyCity: string;
+  counterpartyType: CounterpartyType;
+  counterpartyStatus: CounterpartyStatus;
+} = {
+  counterpartyId: 'cp-1',
+  counterpartyName: 'Банк «Северный Капитал»',
+  counterpartyCity: 'Москва',
+  counterpartyType: 'client',
+  counterpartyStatus: 'active',
+};
 
 const PRIMARY_CONTACT: CounterpartyContact = {
   id: 'card-cnt-1',
@@ -38,6 +52,8 @@ export const meta: ComponentStoryMeta = {
     contact: 'CounterpartyContact record (null renders nothing)',
     editable: 'Enables set primary / edit / delete action buttons',
     compact: 'Compact surface and tighter padding used inside modal forms',
+    'with-counterparty': 'Directory mode: adds the counterparty type chip, the entity link bar and the status footer; actions move from the head into the footer (gated by crm:counterparty:edit)',
+    counterparty: 'ContactCardCounterpartyContext with the joined counterparty fields for the directory mode',
   },
   eventsDoc: {
     'set-primary': {
@@ -71,6 +87,18 @@ export const meta: ComponentStoryMeta = {
         isPrimary: 'primary contact: success badge and accent border; hides the Set Primary action',
       },
     },
+    {
+      name: 'ContactCardCounterpartyContext',
+      description: 'joined counterparty fields passed via .counterparty in the directory mode (with-counterparty)',
+      fields: {
+        counterpartyId: 'target record id for the entity link bar (openCounterpartyDetail)',
+        counterpartyName: 'short name shown in the entity bar, joined with the city',
+        counterpartyCity: 'city suffix of the entity bar name line',
+        counterpartyType: 'CounterpartyType: renders the soft type chip in the head',
+        counterpartyStatus: 'CounterpartyStatus: renders the outline status chip in the footer',
+        isLegacyFallback: 'legacy contact-person fallback row: hides the Set Primary action',
+      },
+    },
   ],
   stories: [
     {
@@ -95,6 +123,14 @@ export const meta: ComponentStoryMeta = {
       render: () =>
         html`<div style="max-width: 420px;">
           <app-contact-card compact editable .contact="${SECONDARY_CONTACT}"></app-contact-card>
+        </div>`,
+    },
+    {
+      name: 'Directory Card',
+      description: 'Contacts page mode: counterparty type chip, entity link bar to the counterparty, status chip and actions in the footer',
+      render: () =>
+        html`<div style="max-width: 460px;">
+          <app-contact-card with-counterparty editable .contact="${PRIMARY_CONTACT}" .counterparty="${DIRECTORY_CONTEXT}"></app-contact-card>
         </div>`,
     },
   ],

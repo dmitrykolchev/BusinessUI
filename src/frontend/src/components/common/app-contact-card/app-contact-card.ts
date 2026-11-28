@@ -1,17 +1,31 @@
 import { LitElement, html } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
-import { CounterpartyContact } from '../../../types';
+import { CounterpartyContact, CounterpartyStatus, CounterpartyType } from '../../../types';
 import { store } from '../../../state/store';
 import { getTranslation } from '../../../i18n';
-import { iconCheck, iconCopy, iconEdit, iconTrash } from '../icons';
+import { iconCheck, iconChevronRight, iconCopy, iconEdit, iconTrash } from '../icons';
 import '../app-avatar/app-avatar';
 import '../app-badge/app-badge';
 import '../app-button/app-button';
+import '../app-status-chip/app-status-chip';
+import '../app-entity-emblem/app-entity-emblem';
+import '../app-card-footer/app-card-footer';
 import styles from './app-contact-card.css';
 
 // detail of the card action events (named event-detail interface, AGENTS.md §6)
 export interface ContactCardEventDetail {
   contact: CounterpartyContact;
+}
+
+/** joined counterparty context for the directory mode: the contact record alone carries no
+   counterparty link, so the consumer passes the row's counterparty fields */
+export interface ContactCardCounterpartyContext {
+  counterpartyId: string;
+  counterpartyName: string;
+  counterpartyCity?: string;
+  counterpartyType: CounterpartyType;
+  counterpartyStatus: CounterpartyStatus;
+  isLegacyFallback?: boolean;
 }
 
 /**
@@ -20,12 +34,18 @@ export interface ContactCardEventDetail {
  * is handled inside the card; the editing actions (set primary / edit / delete) are delegated
  * to the consumer through set-primary / edit-contact / delete-contact events. Used by
  * app-counterparty-contacts (counterparty detail page and the counterparty form modal).
+ * The directory mode (withCounterparty + .counterparty context, the /contacts page) adds the
+ * counterparty type chip, the entity link bar to the counterparty and a footer with the
+ * counterparty status chip; actions move from the head into that footer.
  */
 @customElement('app-contact-card')
 export class AppContactCard extends LitElement {
   @property({ type: Object, attribute: false }) contact: CounterpartyContact | null = null;
   @property({ type: Boolean }) editable: boolean = false;
   @property({ type: Boolean }) compact: boolean = false;
+  /** render the counterparty context blocks (type chip, entity bar, status footer) */
+  @property({ type: Boolean, attribute: 'with-counterparty' }) withCounterparty: boolean = false;
+  @property({ type: Object, attribute: false }) counterparty: ContactCardCounterpartyContext | null = null;
 
   @state() private currentLang = store.customization.language;
   @state() private copied = false;
@@ -106,6 +126,54 @@ export class AppContactCard extends LitElement {
     const t = getTranslation(this.currentLang);
     const isCopied = this.copied;
     const roleParts = [contact.position, contact.department].filter(Boolean);
+    const cp = this.counterparty;
+    const canViewCp = store.can('crm:counterparty:view');
+    const canManage = store.can('crm:counterparty:edit');
+
+    const copyButton = html`
+      <app-button
+        size="sm"
+        variant="icon"
+        class="${isCopied ? 'copy-success' : ''}"
+        title="${isCopied ? t.contactPersons.copied : t.contactPersons.copyContact}"
+        @click="${() => this.copyContact(contact)}"
+      >
+        <span slot="start">${isCopied ? iconCheck(14) : iconCopy(14)}</span>
+      </app-button>
+    `;
+    const setPrimaryButton = html`
+      <app-button
+        size="sm"
+        variant="icon"
+        title="${t.contactPersons.setPrimary}"
+        @click="${() => this.emitAction('set-primary', contact)}"
+      >
+        <span slot="start">${iconCheck(14)}</span>
+      </app-button>
+    `;
+    const editButton = html`
+      <app-button
+        size="sm"
+        variant="icon"
+        title="${t.common.edit}"
+        @click="${() => this.emitAction('edit-contact', contact)}"
+      >
+        <span slot="start">${iconEdit(14)}</span>
+      </app-button>
+    `;
+    const deleteButton = html`
+      <app-button
+        size="sm"
+        variant="icon"
+        action="delete"
+        title="${t.common.delete}"
+        @click="${() => this.emitAction('delete-contact', contact)}"
+      >
+        <span slot="start">${iconTrash(14)}</span>
+      </app-button>
+    `;
+
+    const showActions = this.withCounterparty ? canManage : this.editable;
 
     return html`
       <article class="contact-card ${contact.isPrimary ? 'is-primary' : ''}">
@@ -135,52 +203,52 @@ export class AppContactCard extends LitElement {
           </div>
 
           <div class="contact-actions">
-            <app-button
-              size="sm"
-              variant="icon"
-              class="${isCopied ? 'copy-success' : ''}"
-              title="${isCopied ? t.contactPersons.copied : t.contactPersons.copyContact}"
-              @click="${() => this.copyContact(contact)}"
-            >
-              <span slot="start">${isCopied ? iconCheck(14) : iconCopy(14)}</span>
-            </app-button>
-
-            ${this.editable && !contact.isPrimary
+            ${this.withCounterparty && cp
               ? html`
-                  <app-button
+                  <app-status-chip
+                    domain="counterpartyType"
+                    status="${cp.counterpartyType}"
+                    appearance="soft"
                     size="sm"
-                    variant="icon"
-                    title="${t.contactPersons.setPrimary}"
-                    @click="${() => this.emitAction('set-primary', contact)}"
-                  >
-                    <span slot="start">${iconCheck(14)}</span>
-                  </app-button>
-                `
-              : ''}
-
-            ${this.editable
-              ? html`
-                  <app-button
-                    size="sm"
-                    variant="icon"
-                    title="${t.common.edit}"
-                    @click="${() => this.emitAction('edit-contact', contact)}"
-                  >
-                    <span slot="start">${iconEdit(14)}</span>
-                  </app-button>
-                  <app-button
-                    size="sm"
-                    variant="icon"
-                    action="delete"
-                    title="${t.common.delete}"
-                    @click="${() => this.emitAction('delete-contact', contact)}"
-                  >
-                    <span slot="start">${iconTrash(14)}</span>
-                  </app-button>
+                  ></app-status-chip>
                 `
               : ''}
           </div>
         </div>
+
+        ${this.withCounterparty && cp
+          ? html`
+              <div class="cp-entity-bar">
+                <button
+                  type="button"
+                  class="cp-entity-btn"
+                  ?disabled="${!canViewCp}"
+                  title="${canViewCp ? t.viewTexts.contacts.openCounterparty : ''}"
+                  @click="${() => canViewCp && store.openCounterpartyDetail(cp.counterpartyId)}"
+                >
+                  <app-entity-emblem entity="counterparty" size="xs"></app-entity-emblem>
+                  <span class="cp-entity-col">
+                    <span class="cp-entity-type">${t.entityTypes.counterparty}</span>
+                    <span class="cp-entity-name">
+                      ${cp.counterpartyName}${cp.counterpartyCity ? ` · ${cp.counterpartyCity}` : ''}
+                    </span>
+                  </span>
+                </button>
+                ${canViewCp
+                  ? html`
+                      <app-button
+                        size="sm"
+                        variant="icon"
+                        title="${t.viewTexts.contacts.openCounterparty}"
+                        @click="${() => store.openCounterpartyDetail(cp.counterpartyId)}"
+                      >
+                        <span slot="start">${iconChevronRight(14)}</span>
+                      </app-button>
+                    `
+                  : ''}
+              </div>
+            `
+          : ''}
 
         <div class="details-grid">
           ${contact.phone
@@ -232,6 +300,29 @@ export class AppContactCard extends LitElement {
         </div>
 
         ${contact.comment ? html`<div class="contact-comment">${contact.comment}</div>` : ''}
+
+        <app-card-footer class="footer-pin">
+          ${this.withCounterparty && cp
+            ? html`
+                <app-status-chip
+                  slot="start"
+                  domain="counterparty"
+                  status="${cp.counterpartyStatus}"
+                  appearance="outline"
+                  size="sm"
+                ></app-status-chip>
+              `
+            : ''}
+          ${showActions
+            ? html`
+                <span slot="end" class="footer-actions">
+                  ${copyButton}
+                  ${!contact.isPrimary && !(cp && cp.isLegacyFallback) ? setPrimaryButton : ''}
+                  ${html`${editButton}${deleteButton}`}
+                </span>
+              `
+            : html`<span slot="end" class="footer-actions">${copyButton}</span>`}
+        </app-card-footer>
       </article>
     `;
   }

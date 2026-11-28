@@ -15,7 +15,6 @@ import {
   iconCopy,
   iconEdit,
   iconFilter,
-  iconHandshake,
   iconPlus,
   iconTrash,
   iconUser,
@@ -45,11 +44,11 @@ import '../../dashboard/app-metric-card/app-metric-card';
 import '../../common/app-data-table/app-data-table';
 import '../../common/app-table-column/app-table-column';
 import '../../common/app-cards-table/app-cards-table';
+import '../../common/app-contact-card/app-contact-card';
 import baseStyles from '../../../styles/base.css';
 import tableStyles from '../../../styles/table.css';
 import styles from './app-contacts.css';
 import tableContentStyles from './app-contacts.table.content.css';
-import cardContentStyles from './app-contacts.content.css';
 
 interface ContactDirectoryRow extends CounterpartyContact {
   counterpartyId: string;
@@ -564,7 +563,7 @@ export class AppContacts extends LitElement {
             ></app-empty-state>
           `
         : this.displayMode === 'cards'
-        ? this.renderCards(filtered, t, canManage, canViewCounterparty)
+        ? this.renderCards(filtered, t)
         : this.renderTable(filtered, t, canManage, canViewCounterparty)}
 
       ${this.renderFormModal(t)}
@@ -574,160 +573,27 @@ export class AppContacts extends LitElement {
 
   private renderCards(
     list: ContactDirectoryRow[],
-    t: ReturnType<typeof getTranslation>,
-    canManage: boolean,
-    canViewCounterparty: boolean
+    t: ReturnType<typeof getTranslation>
   ) {
     const contactCard = (rowObj: Record<string, unknown>) => {
       const row = rowObj as unknown as ContactDirectoryRow;
-      const isCopied = this.copiedId === row.id;
-      const roleLine = [row.position, row.department].filter(Boolean).join(' · ');
-      const phoneValue = [row.phone, row.additionalPhone].filter(Boolean).join(' · ') || '—';
-
       return html`
-        <div class="card-top">
-          <div class="cp-identity">
-            <app-avatar
-              size="md"
-              initials="${this.getInitials(row.fullName)}"
-              title="${row.fullName}"
-            ></app-avatar>
-            <div class="cp-names">
-              <div class="cnt-name-row">
-                <span class="cnt-person-name">${row.fullName}</span>
-                ${row.isPrimary
-                  ? html`
-                      <app-badge variant="success" appearance="soft" size="sm">
-                        ${t.contactPersons.primaryBadge}
-                      </app-badge>
-                    `
-                  : ''}
-              </div>
-              <div class="cnt-role" title="${roleLine || '—'}">${roleLine || '—'}</div>
-            </div>
-          </div>
-
-          <div class="badges-col">
-            <app-status-chip
-              domain="counterpartyType"
-              status="${row.counterpartyType}"
-              appearance="soft"
-              size="sm"
-            ></app-status-chip>
-          </div>
-        </div>
-
-        <div class="rem-entity-bar">
-          <button
-            type="button"
-            class="rem-entity-btn"
-            ?disabled="${!canViewCounterparty}"
-            @click="${() => canViewCounterparty && store.openCounterpartyDetail(row.counterpartyId)}"
-          >
-            ${iconHandshake(16)}
-            <div class="rem-entity-col">
-              <span class="rem-entity-type">${t.entityTypes.counterparty}</span>
-              <span class="rem-entity-name">
-                ${row.counterpartyName}${row.counterpartyCity ? ` · ${row.counterpartyCity}` : ''}
-              </span>
-            </div>
-          </button>
-          ${canViewCounterparty
-            ? html`
-                <app-button
-                  size="sm"
-                  variant="icon"
-                  title="${t.viewTexts.contacts.openCounterparty}"
-                  @click="${() => store.openCounterpartyDetail(row.counterpartyId)}"
-                >
-                  <span slot="start">${iconChevronRight(14)}</span>
-                </app-button>
-              `
-            : ''}
-        </div>
-
-        <div class="cp-meta-grid">
-          <div class="cp-meta-item">
-            <span class="cp-meta-label">${t.viewTexts.contacts.metaPhone}</span>
-            <span class="cp-meta-value mono" title="${phoneValue}">${phoneValue}</span>
-          </div>
-          <div class="cp-meta-item">
-            <span class="cp-meta-label">${t.viewTexts.contacts.metaEmail}</span>
-            ${row.email
-              ? html`<a class="cnt-email-link" href="mailto:${row.email}" title="${row.email}"
-                  >${row.email}</a
-                >`
-              : html`<span class="cp-meta-value">—</span>`}
-          </div>
-          <div class="cp-meta-item">
-            <span class="cp-meta-label">${t.viewTexts.contacts.metaMessenger}</span>
-            <span class="cp-meta-value" title="${row.messenger || ''}">
-              ${row.messenger || '—'}
-            </span>
-          </div>
-          <div class="cp-meta-item">
-            <span class="cp-meta-label">${t.viewTexts.contacts.metaBirthDate}</span>
-            <span class="cp-meta-value mono">${row.birthDate || '—'}</span>
-          </div>
-        </div>
-
-        ${row.comment ? html`<p class="inv-notes" title="${row.comment}">${row.comment}</p>` : ''}
-
-        <app-card-footer>
-          <app-status-chip
-            slot="start"
-            domain="counterparty"
-            status="${row.counterpartyStatus}"
-            appearance="outline"
-            size="sm"
-          ></app-status-chip>
-          <app-button
-            slot="end"
-            size="sm"
-            variant="icon"
-            class="${isCopied ? 'cnt-copy-ok' : ''}"
-            title="${isCopied ? t.contactPersons.copied : t.contactPersons.copyContact}"
-            @click="${() => this.copyContact(row)}"
-          >
-            <span slot="start">${isCopied ? iconCheck(14) : iconCopy(14)}</span>
-          </app-button>
-          ${canManage && !row.isPrimary && !row.isLegacyFallback
-            ? html`
-                <app-button
-                  slot="end"
-                  size="sm"
-                  variant="icon"
-                  title="${t.contactPersons.setPrimary}"
-                  @click="${() => this.handleSetPrimary(row)}"
-                >
-                  <span slot="start">${iconCheck(14)}</span>
-                </app-button>
-              `
-            : ''}
-          ${canManage
-            ? html`
-                <app-button
-                  slot="end"
-                  size="sm"
-                  variant="icon"
-                  title="${t.common.edit}"
-                  @click="${() => this.openEditModal(row)}"
-                >
-                  <span slot="start">${iconEdit(14)}</span>
-                </app-button>
-                <app-button
-                  slot="end"
-                  size="sm"
-                  variant="icon"
-                  action="delete"
-                  title="${t.common.delete}"
-                  @click="${() => (this.deletingRow = row)}"
-                >
-                  <span slot="start">${iconTrash(14)}</span>
-                </app-button>
-              `
-            : ''}
-        </app-card-footer>
+        <app-contact-card
+          with-counterparty
+          editable
+          .contact="${row}"
+          .counterparty="${{
+            counterpartyId: row.counterpartyId,
+            counterpartyName: row.counterpartyName,
+            counterpartyCity: row.counterpartyCity,
+            counterpartyType: row.counterpartyType,
+            counterpartyStatus: row.counterpartyStatus,
+            isLegacyFallback: row.isLegacyFallback,
+          }}"
+          @set-primary="${() => this.handleSetPrimary(row)}"
+          @edit-contact="${() => this.openEditModal(row)}"
+          @delete-contact="${() => (this.deletingRow = row)}"
+        ></app-contact-card>
       `;
     };
 
@@ -735,7 +601,6 @@ export class AppContacts extends LitElement {
       <app-cards-table
         .rows="${list as unknown as Record<string, unknown>[]}"
         .cardRender="${contactCard}"
-        .contentStyles="${cardContentStyles}"
         page-size="${this.cardPageSize}"
         page="${this.currentPage}"
         locale="${t.common.locale}"

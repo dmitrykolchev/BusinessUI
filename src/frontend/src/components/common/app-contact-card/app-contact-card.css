@@ -29,6 +29,24 @@
   padding: 0.75rem 0.85rem;
 }
 
+/* directory mode renders inside the app-cards-table shell, which carries the card frame; the
+   card drops its own border/background/padding here to keep a single frame per row. The host
+   fills the stretched shell content box (the shell is a grid item, so its height is definite),
+   and the footer pins to the bottom so rows of unequal content share one baseline */
+:host([with-counterparty]) {
+  height: 100%;
+}
+
+:host([with-counterparty]) .contact-card {
+  background: transparent;
+  border: none;
+  padding: 0;
+}
+
+.footer-pin {
+  margin-top: auto;
+}
+
 .contact-card.is-primary {
   border-color: var(--accent-border, rgba(99, 102, 241, 0.4));
 }
@@ -144,6 +162,75 @@
   color: var(--text-secondary, #94a3b8);
   padding-top: 0.35rem;
   border-top: 1px dashed var(--border-subtle, #1e293b);
+}
+
+/* directory mode entity bar: the reminder-card canon (subtle frame, uppercase type label,
+   name line) linking to the counterparty record */
+.cp-entity-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.5rem 0.7rem;
+  border-radius: var(--radius-sm, 8px);
+  border: 1px solid var(--border-subtle, #1e293b);
+  background: var(--bg-canvas, #090d16);
+}
+
+.cp-entity-btn {  /* form controls do not inherit font in shadow DOM — declare the page family */
+  font-family: var(--font-sans, inherit);
+
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
+  flex: 1;
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: var(--text-primary, #f8fafc);
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+}
+
+.cp-entity-btn:disabled {
+  cursor: default;
+}
+
+.cp-entity-btn:not(:disabled):hover .cp-entity-name {
+  color: var(--accent-primary, #6366f1);
+  text-decoration: underline;
+}
+
+.cp-entity-col {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.cp-entity-type {
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted, #64748b);
+}
+
+.cp-entity-name {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-primary, #f8fafc);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.footer-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
 }
 
 @media (max-width: 640px) {

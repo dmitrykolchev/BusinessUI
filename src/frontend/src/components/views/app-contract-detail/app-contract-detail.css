@@ -49,6 +49,34 @@
   gap: 1.35rem;
 }
 
+.detail-tabs-bar {
+  width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+}
+
+.detail-tabs-bar::-webkit-scrollbar {
+  height: 4px;
+}
+
+.detail-tabs-bar::-webkit-scrollbar-track {
+  background: var(--scrollbar-track, transparent);
+}
+
+.detail-tabs-bar::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb, var(--border-strong));
+  border-radius: 2px;
+}
+
+.tab-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1.35rem;
+  min-width: 0;
+}
+
 .top-nav-bar {
   display: flex;
   align-items: center;

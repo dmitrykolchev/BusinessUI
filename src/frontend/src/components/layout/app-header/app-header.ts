@@ -11,15 +11,11 @@ import {
   iconHeart,
   iconMenu,
   iconMoon,
-  iconPause,
-  iconPlay,
   iconRefreshCw,
   iconSearch,
   iconShieldCheck,
-  iconSquare,
   iconSun,
   iconTerminal,
-  iconX,
   iconZap,
 } from '../../common/icons';
 import '../../common/app-button/app-button';
@@ -54,17 +50,11 @@ function themeGlyph(theme: ThemeMode, px: number): TemplateResult {
 const DETAIL_ENTITY_MAP: Record<string, EntityEmblemKind> = {
   'project-detail': 'project',
   'task-detail': 'task',
-  'requirement-detail': 'requirement',
   'company-detail': 'company',
   'counterparty-detail': 'counterparty',
   'contract-detail': 'contract',
-  'calculation-detail': 'calculation',
   'employee-detail': 'employee',
-  'timeentry-detail': 'timeEntry',
-  'expense-detail': 'expense',
-  'payment-detail': 'payment',
   'reminder-detail': 'reminder',
-  'invoice-detail': 'invoice',
 };
 
 @customElement('app-header')
@@ -78,27 +68,18 @@ export class AppHeader extends LitElement {
   @state() private detailProjectId = store.detailProjectId;
   @state() private detailContractId = store.detailContractId;
   @state() private detailTaskId = store.detailTaskId;
-  @state() private detailRequirementId = store.detailRequirementId;
   @state() private detailCompanyId = store.detailCompanyId;
   @state() private detailCounterpartyId = store.detailCounterpartyId;
-  @state() private detailCalculationId = store.detailCalculationId;
-  @state() private detailInvoiceId = store.detailInvoiceId;
   @state() private detailEmployeeId = store.detailEmployeeId;
-  @state() private detailTimeEntryId = store.detailTimeEntryId;
-  @state() private detailExpenseId = store.detailExpenseId;
-  @state() private detailPaymentId = store.detailPaymentId;
   @state() private detailReminderId = store.detailReminderId;
   @state() private searchQuery = store.searchQuery;
   @state() private currentLang = store.customization.language;
   @state() private theme = store.customization.theme;
   @state() private activityCount = store.activityLog.length;
   @state() private aiBusyCount = store.aiBusyCount;
-  @state() private activeTimer = store.activeTimer;
   @state() private impersonatingFromUserId = store.impersonatingFromUserId;
-  @state() private timerTick = 0;
 
   private unsubscribe?: () => void;
-  private timerIntervalId?: number;
 
   static styles = styles;
 
@@ -113,7 +94,6 @@ export class AppHeader extends LitElement {
   disconnectedCallback() {
     super.disconnectedCallback();
     if (this.unsubscribe) this.unsubscribe();
-    this.stopTicking();
   }
 
   private syncState() {
@@ -122,50 +102,16 @@ export class AppHeader extends LitElement {
     this.detailProjectId = store.detailProjectId;
     this.detailContractId = store.detailContractId;
     this.detailTaskId = store.detailTaskId;
-    this.detailRequirementId = store.detailRequirementId;
     this.detailCompanyId = store.detailCompanyId;
     this.detailCounterpartyId = store.detailCounterpartyId;
-    this.detailCalculationId = store.detailCalculationId;
-    this.detailInvoiceId = store.detailInvoiceId;
     this.detailEmployeeId = store.detailEmployeeId;
-    this.detailTimeEntryId = store.detailTimeEntryId;
-    this.detailExpenseId = store.detailExpenseId;
-    this.detailPaymentId = store.detailPaymentId;
     this.detailReminderId = store.detailReminderId;
     this.searchQuery = store.searchQuery;
     this.currentLang = store.customization.language;
     this.theme = store.customization.theme;
     this.activityCount = store.activityLog.length;
     this.aiBusyCount = store.aiBusyCount;
-    this.activeTimer = store.activeTimer;
     this.impersonatingFromUserId = store.impersonatingFromUserId;
-    if (this.activeTimer?.running) {
-      this.startTicking();
-    } else {
-      this.stopTicking();
-    }
-  }
-
-  private startTicking() {
-    if (this.timerIntervalId !== undefined) return;
-    this.timerIntervalId = window.setInterval(() => {
-      this.timerTick += 1;
-    }, 1000);
-  }
-
-  private stopTicking() {
-    if (this.timerIntervalId !== undefined) {
-      clearInterval(this.timerIntervalId);
-      this.timerIntervalId = undefined;
-    }
-  }
-
-  private formatElapsed(ms: number): string {
-    const totalSec = Math.max(0, Math.floor(ms / 1000));
-    const h = Math.floor(totalSec / 3600);
-    const m = Math.floor((totalSec % 3600) / 60);
-    const s = totalSec % 60;
-    return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
   }
 
   private openCommandPalette() {
@@ -200,10 +146,6 @@ export class AppHeader extends LitElement {
       this.activeView === 'task-detail'
         ? store.tasks.find((tk) => tk.id === this.detailTaskId)
         : undefined;
-    const detailRequirement =
-      this.activeView === 'requirement-detail'
-        ? store.requirements.find((r) => r.id === this.detailRequirementId)
-        : undefined;
     const detailCompany =
       this.activeView === 'company-detail'
         ? store.companies.find((c) => c.id === this.detailCompanyId)
@@ -212,29 +154,9 @@ export class AppHeader extends LitElement {
       this.activeView === 'counterparty-detail'
         ? store.counterparties.find((c) => c.id === this.detailCounterpartyId)
         : undefined;
-    const detailCalculation =
-      this.activeView === 'calculation-detail'
-        ? store.calculations.find((c) => c.id === this.detailCalculationId)
-        : undefined;
-    const detailInvoice =
-      this.activeView === 'invoice-detail'
-        ? store.invoices.find((i) => i.id === this.detailInvoiceId)
-        : undefined;
     const detailEmployee =
       this.activeView === 'employee-detail'
         ? store.users.find((u) => u.id === this.detailEmployeeId)
-        : undefined;
-    const detailTimeEntry =
-      this.activeView === 'timeentry-detail'
-        ? store.timeEntries.find((te) => te.id === this.detailTimeEntryId)
-        : undefined;
-    const detailExpense =
-      this.activeView === 'expense-detail'
-        ? store.expenses.find((e) => e.id === this.detailExpenseId)
-        : undefined;
-    const detailPayment =
-      this.activeView === 'payment-detail'
-        ? store.payments.find((p) => p.id === this.detailPaymentId)
         : undefined;
     const detailReminder =
       this.activeView === 'reminder-detail'
@@ -245,10 +167,6 @@ export class AppHeader extends LitElement {
       dashboard: t.navigation.dashboard,
       projects: t.navigation.projects,
       'project-detail': detailProject ? `${detailProject.key} · ${detailProject.name}` : t.navigation.projects,
-      requirements: t.navigation.requirements,
-      'requirement-detail': detailRequirement
-        ? `${detailRequirement.code} · ${detailRequirement.title}`
-        : t.navigation.requirements,
       kanban: t.navigation.kanban,
       'task-detail': detailTask ? `${detailTask.id} · ${detailTask.title}` : t.navigation.kanban,
       'knowledge-base': t.navigation.knowledgeBase,
@@ -258,10 +176,8 @@ export class AppHeader extends LitElement {
       'reminder-detail': detailReminder ? detailReminder.title : t.navigation.reminders,
       directories: t.navigation.directories,
       'project-chat': t.navigation.projectChat,
-      gantt: t.navigation.gantt,
       grid: t.navigation.grid,
       calendar: t.navigation.calendar,
-      analytics: t.navigation.analytics,
       companies: t.navigation.companies,
       'company-detail': detailCompany ? detailCompany.name : t.navigation.companies,
       employees: t.navigation.employees,
@@ -273,22 +189,6 @@ export class AppHeader extends LitElement {
       contacts: t.viewTexts.contacts.pageTitle,
       contracts: t.navigation.contracts,
       'contract-detail': detailContract ? `${detailContract.number} · ${detailContract.title}` : t.navigation.contracts,
-      invoices: t.navigation.invoices,
-      'invoice-detail': detailInvoice ? detailInvoice.number : t.navigation.invoices,
-      calculations: t.navigation.calculations,
-      'calculation-detail': detailCalculation
-        ? detailCalculation.number
-        : t.navigation.calculations,
-      payments: t.navigation.payments,
-      'payment-detail': detailPayment
-        ? detailPayment.documentNumber || detailPayment.id
-        : t.navigation.payments,
-      'time-tracking': t.navigation.timeTracking,
-      'timeentry-detail': detailTimeEntry
-        ? `${detailTimeEntry.taskId} · ${detailTimeEntry.date}`
-        : t.navigation.timeTracking,
-      expenses: t.navigation.expenses,
-      'expense-detail': detailExpense ? detailExpense.title : t.navigation.expenses,
       settings: t.navigation.settings,
       'profile-settings': t.profileSettings.crumbLabel,
       'access-control': t.navigation.accessControl,
@@ -352,58 +252,6 @@ export class AppHeader extends LitElement {
         </div>
 
         <div class="right-zone">
-          ${this.activeTimer
-            ? (() => {
-                void this.timerTick;
-                const elapsed = store.getTimerElapsedMs();
-                const isRunning = this.activeTimer!.running;
-                return html`
-                  <div
-                    class="header-timer-pill ${isRunning ? '' : 'is-paused'}"
-                    title="${isRunning
-                      ? t.viewTexts.header.timerRunningTitle
-                      : t.viewTexts.header.timerPausedTitle}"
-                  >
-                    <span class="timer-dot"></span>
-                    <button
-                      type="button"
-                      class="timer-task-btn"
-                      @click="${() => store.openTaskDetail(this.activeTimer!.taskId)}"
-                    >
-                      ${this.activeTimer!.taskId}
-                    </button>
-                    <span class="timer-clock">${this.formatElapsed(elapsed)}</span>
-                    <button
-                      type="button"
-                      class="timer-icon-btn"
-                      title="${isRunning
-                        ? t.viewTexts.header.timerPause
-                        : t.viewTexts.header.timerResume}"
-                      @click="${() => (isRunning ? store.pauseTimer() : store.resumeTimer())}"
-                    >
-                      ${isRunning ? iconPause(13) : iconPlay(13)}
-                    </button>
-                    <button
-                      type="button"
-                      class="timer-icon-btn stop"
-                      title="${t.viewTexts.header.timerStopLog}"
-                      @click="${() => store.stopAndLogTimer()}"
-                    >
-                      ${iconSquare(12)}
-                    </button>
-                    <button
-                      type="button"
-                      class="timer-icon-btn discard"
-                      title="${t.viewTexts.header.timerDiscard}"
-                      @click="${() => store.discardTimer()}"
-                    >
-                      ${iconX(12)}
-                    </button>
-                  </div>
-                `;
-              })()
-            : ''}
-
           <app-search-input
             size="${this.size}"
             placeholder="${t.common.search}"

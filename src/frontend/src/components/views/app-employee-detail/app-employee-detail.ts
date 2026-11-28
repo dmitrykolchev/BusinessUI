@@ -13,13 +13,16 @@ import {
   iconCalendar,
   iconChevronLeft,
   iconChevronRight,
+  iconDashboard,
   iconEdit,
   iconFolder,
+  iconFolderOpen,
   iconKanban,
   iconMessageSquare,
   iconPlus,
   iconShieldCheck,
   iconTrash,
+  iconUpload,
 } from '../../common/icons';
 import '../../common/app-badge/app-badge';
 import '../../common/app-status-chip/app-status-chip';
@@ -37,8 +40,14 @@ import '../../common/app-persona/app-persona';
 import '../../common/app-section-card/app-section-card';
 import '../../common/app-entity-emblem/app-entity-emblem';
 import '../../common/app-entity-reminders/app-entity-reminders';
+import '../../common/app-doc-library/app-doc-library';
+import '../../common/app-tabs/app-tabs';
+import type { TabsChangeDetail } from '../../common/app-tabs/app-tabs';
+import '../../common/app-tab-item/app-tab-item';
 import styles from './app-employee-detail.css';
 import { eventValue } from '../../common/event-value';
+
+type EmployeeDetailTab = 'general' | 'tasks' | 'documents';
 
 @customElement('app-employee-detail')
 export class AppEmployeeDetail extends LitElement {
@@ -46,6 +55,7 @@ export class AppEmployeeDetail extends LitElement {
   @state() private detailEmployeeId: string = store.detailEmployeeId || store.users[0]?.id || '';
   @state() private currentLang = store.customization.language;
   @state() private taskFilter: 'all' | 'active' | 'done' = 'active';
+  @state() private activeTab: EmployeeDetailTab = 'general';
 
   // Edit profile modal
   @state() private editModalOpen = false;
@@ -73,6 +83,12 @@ export class AppEmployeeDetail extends LitElement {
   disconnectedCallback() {
     super.disconnectedCallback();
     if (this.unsubscribe) this.unsubscribe();
+  }
+
+  // the upload button lives in the section-card header, the modal lives in app-doc-library
+  private openLibraryUpload() {
+    const lib = this.shadowRoot?.querySelector('app-doc-library');
+    if (lib) lib.openUpload();
   }
 
   private syncState() {
@@ -110,6 +126,17 @@ export class AppEmployeeDetail extends LitElement {
     const canViewCompanies = store.can('crm:company:view');
     const canViewProjects = store.can('workspace:project:view') || store.canInAnyProject('workspace:project:view');
     const canViewTasks = store.canInAnyProject('tasks:task:view');
+    const canViewDocs =
+      store.can('knowledge:document:view') || store.canInAnyProject('knowledge:document:view');
+    const canCreateDoc =
+      store.can('knowledge:document:create') || store.canInAnyProject('knowledge:document:create');
+
+    const availableTabs: EmployeeDetailTab[] = ['general'];
+    if (canViewTasks) availableTabs.push('tasks');
+    if (canViewDocs) availableTabs.push('documents');
+    const effectiveTab: EmployeeDetailTab = availableTabs.includes(this.activeTab)
+      ? this.activeTab
+      : 'general';
 
 
 
@@ -143,6 +170,13 @@ export class AppEmployeeDetail extends LitElement {
       if (this.taskFilter === 'done') return tk.status === 'done';
       return true;
     });
+
+    const empTaskIds = new Set(empTasks.map((tk) => tk.id));
+    const empDocs = store.documents
+      .filter((d) => d.uploadedById === emp.id || (d.taskId ? empTaskIds.has(d.taskId) : false))
+      .filter((d) =>
+        d.projectId ? store.canInProject('knowledge:document:view', d.projectId) : store.can('knowledge:document:view')
+      );
 
 
 
@@ -322,14 +356,52 @@ export class AppEmployeeDetail extends LitElement {
           ></app-meta-grid>
         </section>
 
-        <!-- Projects & Assigned Tasks -->
-        ${canViewProjects || canViewTasks
+        <!-- Section Navigation Tabs -->
+        <div class="detail-tabs-bar">
+          <app-tabs
+            size="md"
+            .active="${effectiveTab}"
+            @tab-change="${(e: CustomEvent<TabsChangeDetail>) => {
+              this.activeTab = e.detail.value as EmployeeDetailTab;
+            }}"
+          >
+            <app-tab-item value="general">
+              <span slot="start">${iconDashboard(15)}</span>
+              <span>${t.viewTexts.employeeDetail.tabGeneral}</span>
+            </app-tab-item>
+
+            ${canViewTasks
+              ? html`
+                  <app-tab-item value="tasks">
+                    <span slot="start">${iconKanban(15)}</span>
+                    <span>${t.viewTexts.employeeDetail.tabTasks}</span>
+                    <app-badge slot="end" variant="default" appearance="soft" size="sm">
+                      ${empTasks.length}
+                    </app-badge>
+                  </app-tab-item>
+                `
+              : ''}
+
+            ${canViewDocs
+              ? html`
+                  <app-tab-item value="documents">
+                    <span slot="start">${iconFolderOpen(15)}</span>
+                    <span>${t.viewTexts.employeeDetail.tabDocuments}</span>
+                    <app-badge slot="end" variant="default" appearance="soft" size="sm">
+                      ${empDocs.length}
+                    </app-badge>
+                  </app-tab-item>
+                `
+              : ''}
+          </app-tabs>
+        </div>
+
+        <!-- Projects (General tab) -->
+        ${effectiveTab === 'general' && canViewProjects
           ? html`
-              <div class="two-col-grid">
-                ${canViewProjects
-                  ? html`
-                      <app-section-card caption="${t.employeeDetail.projectsTitle}" subtitle="(${empProjects.length})">
-                        <span slot="icon">${iconFolder(18)}</span>
+              <div class="tab-panel">
+                <app-section-card caption="${t.employeeDetail.projectsTitle}" subtitle="(${empProjects.length})">
+                  <span slot="icon">${iconFolder(18)}</span>
                         ${empProjects.length === 0
                           ? html`<app-empty-state compact caption="${t.employeeDetail.noProjects}"></app-empty-state>`
                           : html`
@@ -379,13 +451,15 @@ export class AppEmployeeDetail extends LitElement {
                                 })}
                               </div>
                             `}
-                      </app-section-card>
-                    `
-                  : ''}
+                </app-section-card>
+              </div>
+            `
+          : ''}
 
-                ${canViewTasks
-                  ? html`
-                      <app-section-card caption="${t.employeeDetail.tasksTitle}" subtitle="(${filteredTasks.length})">
+        ${effectiveTab === 'tasks' && canViewTasks
+          ? html`
+              <div class="tab-panel">
+                <app-section-card caption="${t.employeeDetail.tasksTitle}" subtitle="(${filteredTasks.length})">
                         <span slot="icon">${iconKanban()}</span>
                           <app-segmented-switch
                             slot="actions"
@@ -437,16 +511,15 @@ export class AppEmployeeDetail extends LitElement {
                                 })}
                               </div>
                             `}
-                      </app-section-card>
-                    `
-                  : ''}
+                </app-section-card>
               </div>
             `
           : ''}
 
-        <!-- Time Entries & Expenses -->
-
-        <!-- Absences & Availability Schedule -->
+        ${effectiveTab === 'general'
+          ? html`
+              <div class="tab-panel">
+                <!-- Absences & Availability Schedule -->
         <app-section-card caption="${t.employeeDetail.absencesTitle}" subtitle="(${empAbsences.length})">
           <span slot="icon">${iconCalendar()}</span>
           ${canManageAbsences
@@ -576,7 +649,51 @@ export class AppEmployeeDetail extends LitElement {
               `}
         </app-section-card>
 
-        <app-entity-reminders entity-type="employee" .entityId="${emp.id}"></app-entity-reminders>
+                <app-entity-reminders entity-type="employee" .entityId="${emp.id}"></app-entity-reminders>
+              </div>
+            `
+          : ''}
+
+        ${effectiveTab === 'documents' && canViewDocs
+          ? html`
+              <div class="tab-panel">
+                <app-section-card
+                  caption="${t.viewTexts.employeeDetail.documentsSectionTitle}"
+                  subtitle="(${empDocs.length})"
+                >
+                  <span slot="icon">${iconFolderOpen(18)}</span>
+                  <div slot="actions" style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                    ${canCreateDoc
+                      ? html`
+                          <app-button
+                            size="sm"
+                            variant="primary"
+                            @click="${() => this.openLibraryUpload()}"
+                          >
+                            <span slot="icon-start">${iconUpload(14)}</span>
+                            <span>${t.viewTexts.employeeDetail.uploadDocumentButton}</span>
+                          </app-button>
+                        `
+                      : ''}
+                    <app-button
+                      size="sm"
+                      variant="outline"
+                      @click="${() => store.openDocuments({ scope: 'all' })}"
+                    >
+                      <span>${t.viewTexts.employeeDetail.openDocsLibraryButton}</span>
+                    </app-button>
+                  </div>
+
+                  <app-doc-library
+                    scope="employee"
+                    entity-id="${emp.id}"
+                    upload-label="${t.viewTexts.employeeDetail.uploadDocumentButton}"
+                    empty-label="${t.viewTexts.employeeDetail.emptyNoEmployeeDocs}"
+                  ></app-doc-library>
+                </app-section-card>
+              </div>
+            `
+          : ''}
       </div>
 
       ${this.renderEditModal(t)}

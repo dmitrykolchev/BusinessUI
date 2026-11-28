@@ -15,10 +15,12 @@ import {
   iconEdit,
   iconFileText,
   iconFolder,
+  iconFolderOpen,
   iconLandmark,
   iconMessageSquare,
   iconPlus,
   iconTrash,
+  iconUpload,
   iconUsers,
 } from '../../common/icons';
 import '../../common/app-badge/app-badge';
@@ -33,13 +35,19 @@ import '../../common/app-empty-state/app-empty-state';
 import '../../common/app-entity-emblem/app-entity-emblem';
 import '../../common/app-meta-grid/app-meta-grid';
 import '../../common/app-section-card/app-section-card';
+import '../../common/app-tabs/app-tabs';
+import type { TabsChangeDetail } from '../../common/app-tabs/app-tabs';
+import '../../common/app-tab-item/app-tab-item';
 import '../../common/app-bank-requisites/app-bank-requisites';
 import type { AppBankRequisites } from '../../common/app-bank-requisites/app-bank-requisites';
 import '../../common/app-counterparty-contacts/app-counterparty-contacts';
 import '../../common/app-entity-reminders/app-entity-reminders';
+import '../../common/app-doc-library/app-doc-library';
 import type { AppCounterpartyContacts } from '../../common/app-counterparty-contacts/app-counterparty-contacts';
 import styles from './app-counterparty-detail.css';
 import { eventValue } from '../../common/event-value';
+
+type CounterpartyDetailTab = 'contracts' | 'projects' | 'contacts' | 'banks' | 'documents';
 
 @customElement('app-counterparty-detail')
 export class AppCounterpartyDetail extends LitElement {
@@ -47,6 +55,7 @@ export class AppCounterpartyDetail extends LitElement {
   @state() private detailCounterpartyId: string =
     store.detailCounterpartyId || store.counterparties[0]?.id || '';
   @state() private currentLang = store.customization.language;
+  @state() private activeTab: CounterpartyDetailTab = 'contracts';
 
   // Edit Counterparty modal
   @state() private editModalOpen = false;
@@ -108,6 +117,12 @@ export class AppCounterpartyDetail extends LitElement {
     el?.openAddEditor();
   }
 
+  // the upload button lives in the section-card header, the modal lives in app-doc-library
+  private openLibraryUpload() {
+    const lib = this.shadowRoot?.querySelector('app-doc-library');
+    if (lib) lib.openUpload();
+  }
+
   private renderStars(rating: number): string {
     const clamped = Math.max(1, Math.min(5, Math.round(rating || 5)));
     return '★'.repeat(clamped) + '☆'.repeat(5 - clamped);
@@ -135,6 +150,19 @@ export class AppCounterpartyDetail extends LitElement {
     const canCreateContract = store.canInAnyProject('finance:contract:create');
     const canViewContracts = store.can('finance:contract:view') || store.canInAnyProject('finance:contract:view');
     const canViewProjects = store.can('workspace:project:view') || store.canInAnyProject('workspace:project:view');
+    const canViewDocs =
+      store.can('knowledge:document:view') || store.canInAnyProject('knowledge:document:view');
+    const canCreateDoc =
+      store.can('knowledge:document:create') || store.canInAnyProject('knowledge:document:create');
+
+    const availableTabs: CounterpartyDetailTab[] = [];
+    if (canViewContracts) availableTabs.push('contracts');
+    if (canViewProjects) availableTabs.push('projects');
+    availableTabs.push('contacts', 'banks');
+    if (canViewDocs) availableTabs.push('documents');
+    const effectiveTab: CounterpartyDetailTab = availableTabs.includes(this.activeTab)
+      ? this.activeTab
+      : availableTabs[0];
 
     const cpContracts = store.contracts.filter(
       (c) =>
@@ -148,6 +176,14 @@ export class AppCounterpartyDetail extends LitElement {
         store.canAccessProject(p.id) &&
         (p.counterpartyId === cp.id || cpContracts.some((c) => c.projectId === p.id))
     );
+
+    const cpDocs = store.documents
+      .filter((d) => d.counterpartyId === cp.id)
+      .filter((d) =>
+        d.projectId
+          ? store.canInProject('knowledge:document:view', d.projectId)
+          : store.can('knowledge:document:view')
+      );
 
     const totalContractRub = cpContracts
       .filter((c) => c.status !== 'terminated')
@@ -286,6 +322,211 @@ export class AppCounterpartyDetail extends LitElement {
           ></app-meta-grid>
         </section>
 
+        <!-- Section Navigation Tabs -->
+        <div class="detail-tabs-bar">
+          <app-tabs
+            size="md"
+            .active="${effectiveTab}"
+            @tab-change="${(e: CustomEvent<TabsChangeDetail>) => {
+              this.activeTab = e.detail.value as CounterpartyDetailTab;
+            }}"
+          >
+            ${canViewContracts
+              ? html`
+                  <app-tab-item value="contracts">
+                    <span slot="start">${iconFileText(15)}</span>
+                    <span>${t.counterpartyDetail.contractsTitle}</span>
+                    <app-badge slot="end" variant="default" appearance="soft" size="sm">
+                      ${cpContracts.length}
+                    </app-badge>
+                  </app-tab-item>
+                `
+              : ''}
+
+            ${canViewProjects
+              ? html`
+                  <app-tab-item value="projects">
+                    <span slot="start">${iconFolder(15)}</span>
+                    <span>${t.counterpartyDetail.projectsTitle}</span>
+                    <app-badge slot="end" variant="default" appearance="soft" size="sm">
+                      ${cpProjects.length}
+                    </app-badge>
+                  </app-tab-item>
+                `
+              : ''}
+
+            <app-tab-item value="contacts">
+              <span slot="start">${iconUsers(15)}</span>
+              <span>${t.contactPersons.title}</span>
+              <app-badge slot="end" variant="default" appearance="soft" size="sm">
+                ${cpContacts.length}
+              </app-badge>
+            </app-tab-item>
+
+            <app-tab-item value="banks">
+              <span slot="start">${iconLandmark(15)}</span>
+              <span>${t.bankAccounts.title}</span>
+              <app-badge slot="end" variant="default" appearance="soft" size="sm">
+                ${(cp.bankAccounts || []).length}
+              </app-badge>
+            </app-tab-item>
+
+            ${canViewDocs
+              ? html`
+                  <app-tab-item value="documents">
+                    <span slot="start">${iconFolderOpen(15)}</span>
+                    <span>${t.viewTexts.counterpartyDetail.tabDocuments}</span>
+                    <app-badge slot="end" variant="default" appearance="soft" size="sm">
+                      ${cpDocs.length}
+                    </app-badge>
+                  </app-tab-item>
+                `
+              : ''}
+          </app-tabs>
+        </div>
+        ${effectiveTab === 'contracts'
+          ? html`
+              <div class="tab-panel">
+                <app-section-card caption="${t.counterpartyDetail.contractsTitle}" subtitle="(${cpContracts.length})">
+                  <span slot="icon">${iconFileText(18)}</span>
+                  ${canCreateContract
+                    ? html`
+                        <app-button
+                          slot="actions"
+                          size="sm"
+                          variant="secondary"
+                          @click="${() => this.openCreateContractModal(cp)}"
+                        >
+                          <span slot="icon-start">${iconPlus(14)}</span>
+                          <span>${t.counterpartyDetail.createContract}</span>
+                        </app-button>
+                      `
+                    : ''}
+
+                  ${cpContracts.length === 0
+                    ? html`<app-empty-state compact caption="${t.counterpartyDetail.noContracts}"></app-empty-state>`
+                    : html`
+                        <div class="rows-list">
+                          ${cpContracts.map((ctr) => {
+                            const company = store.companies.find((c) => c.id === ctr.companyId);
+                            const proj = ctr.projectId
+                              ? store.projects.find((p) => p.id === ctr.projectId)
+                              : undefined;
+                            return html`
+                              <div
+                                class="list-row clickable"
+                                @click="${() => store.openContractDetail(ctr.id)}"
+                              >
+                                <div class="row-main">
+                                  <div class="row-title">
+                                    <span class="row-key">${ctr.number}</span>
+                                    <span>${ctr.title}</span>
+                                  </div>
+                                  <div class="row-sub">
+                                    <span>${company?.name || '—'}</span>
+                                    ${proj ? html`<span>· [${proj.key}] ${proj.name}</span>` : ''}
+                                    <span class="mono">· ${ctr.startDate} → ${ctr.endDate}</span>
+                                  </div>
+                                </div>
+                                <div class="row-right">
+                                  <span class="mono" style="font-weight: 700;">
+                                    ${formatMoney(ctr.amount, ctr.currency)}
+                                  </span>
+                                  <app-badge
+                                    variant="${ctr.status === 'active'
+                                      ? 'success'
+                                      : ctr.status === 'on_approval'
+                                      ? 'warning'
+                                      : ctr.status === 'terminated'
+                                      ? 'danger'
+                                      : 'default'}"
+                                    appearance="soft"
+                                    size="sm"
+                                  >
+                                    ${ctr.status}
+                                  </app-badge>
+                                  ${iconChevronRight(15)}
+                                </div>
+                              </div>
+                            `;
+                          })}
+                        </div>
+                      `}
+                </app-section-card>
+
+                <app-entity-reminders entity-type="counterparty" .entityId="${cp.id}"></app-entity-reminders>
+              </div>
+            `
+          : ''}
+
+        ${effectiveTab === 'projects' && canViewProjects
+          ? html`
+              <div class="tab-panel">
+                     <app-section-card caption="${t.counterpartyDetail.projectsTitle}" subtitle="(${cpProjects.length})">
+                       <span slot="icon">${iconFolder(18)}</span>
+
+                       ${cpProjects.length === 0
+                         ? html`<app-empty-state compact caption="${t.counterpartyDetail.noProjects}"></app-empty-state>`
+                         : html`
+                             <div class="rows-list">
+                               ${cpProjects.map((proj) => {
+                                 const statusKey = proj.status || 'active';
+                                 const canSeeBudget =
+                                   store.canInProject('finance:contract:view', proj.id) ||
+                                   store.canInProject('finance:invoice:view', proj.id);
+                                 const canChat = store.canInProject('knowledge:chat:view', proj.id);
+                                 return html`
+                                   <div class="list-row clickable" @click="${() => store.openProjectDetail(proj.id)}">
+                                     <div class="row-main">
+                                       <div class="row-title">
+                                         <span class="color-dot" style="background: ${proj.color};"></span>
+                                         <span class="row-key">${proj.key}</span>
+                                         <span>${proj.name}</span>
+                                       </div>
+                                       <div class="row-sub">
+                                         <span>${t.projectStatuses[statusKey]}</span>
+                                         <span>· ${(proj.members || []).length} ${t.viewTexts.counterpartyDetail.membersSuffix}</span>
+                                         ${canSeeBudget && proj.budget
+                                           ? html`<span class="mono">· ${proj.budget.toLocaleString(t.common.locale)} ₽</span>`
+                                           : ''}
+                                       </div>
+                                     </div>
+                                     <div class="row-right" @click="${(e: Event) => e.stopPropagation()}">
+                                       <div class="mini-progress" title="${proj.progress}%">
+                                         <div
+                                           class="mini-progress-fill"
+                                           style="width: ${proj.progress}%; background: ${proj.color};"
+                                         ></div>
+                                       </div>
+                                       <span class="mono" style="font-size: 0.78rem; width: 34px; text-align: right;">
+                                         ${proj.progress}%
+                                       </span>
+                                       ${canChat
+                                         ? html`
+                                             <app-button
+                                               size="xs"
+                                               variant="icon"
+                                               title="${t.projectChat.title}"
+                                               @click="${() => store.openProjectChat(proj.id)}"
+                                             >
+                                               <span slot="start">${iconMessageSquare(14)}</span>
+                                             </app-button>
+                                           `
+                                         : ''}
+                                     </div>
+                                   </div>
+                                 `;
+                               })}
+                             </div>
+                           `}
+                     </app-section-card>
+              </div>
+            `
+          : ''}
+
+        ${effectiveTab === 'contacts'
+          ? html`
+              <div class="tab-panel">
         <!-- Contact Persons -->
         <app-section-card caption="${t.contactPersons.title}" subtitle="(${cpContacts.length})">
           <span slot="icon">${iconUsers(18)}</span>
@@ -311,7 +552,13 @@ export class AppCounterpartyDetail extends LitElement {
               this.handleContactsChange(cp, e.detail.contacts)}"
           ></app-counterparty-contacts>
         </app-section-card>
+              </div>
+            `
+          : ''}
 
+        ${effectiveTab === 'banks'
+          ? html`
+              <div class="tab-panel">
         <!-- Bank Requisites -->
         <app-section-card caption="${t.bankAccounts.title}" subtitle="(${(cp.bankAccounts || []).length})">
           <span slot="icon">${iconLandmark(18)}</span>
@@ -337,149 +584,50 @@ export class AppCounterpartyDetail extends LitElement {
               this.handleBankAccountsChange(cp, e.detail.accounts)}"
           ></app-bank-requisites>
         </app-section-card>
-
-        <!-- Contracts & Linked Projects -->
-        ${canViewContracts || canViewProjects
-          ? html`
-              <div class="two-col-grid">
-                ${canViewContracts
-                  ? html`
-                      <app-section-card caption="${t.counterpartyDetail.contractsTitle}" subtitle="(${cpContracts.length})">
-                        <span slot="icon">${iconFileText(18)}</span>
-                        ${canCreateContract
-                          ? html`
-                              <app-button
-                                slot="actions"
-                                size="sm"
-                                variant="secondary"
-                                @click="${() => this.openCreateContractModal(cp)}"
-                              >
-                                <span slot="icon-start">${iconPlus(14)}</span>
-                                <span>${t.counterpartyDetail.createContract}</span>
-                              </app-button>
-                            `
-                          : ''}
-
-                        ${cpContracts.length === 0
-                          ? html`<app-empty-state compact caption="${t.counterpartyDetail.noContracts}"></app-empty-state>`
-                          : html`
-                              <div class="rows-list">
-                                ${cpContracts.map((ctr) => {
-                                  const company = store.companies.find((c) => c.id === ctr.companyId);
-                                  const proj = ctr.projectId
-                                    ? store.projects.find((p) => p.id === ctr.projectId)
-                                    : undefined;
-                                  return html`
-                                    <div
-                                      class="list-row clickable"
-                                      @click="${() => store.openContractDetail(ctr.id)}"
-                                    >
-                                      <div class="row-main">
-                                        <div class="row-title">
-                                          <span class="row-key">${ctr.number}</span>
-                                          <span>${ctr.title}</span>
-                                        </div>
-                                        <div class="row-sub">
-                                          <span>${company?.name || '—'}</span>
-                                          ${proj ? html`<span>· [${proj.key}] ${proj.name}</span>` : ''}
-                                          <span class="mono">· ${ctr.startDate} → ${ctr.endDate}</span>
-                                        </div>
-                                      </div>
-                                      <div class="row-right">
-                                        <span class="mono" style="font-weight: 700;">
-                                          ${formatMoney(ctr.amount, ctr.currency)}
-                                        </span>
-                                        <app-badge
-                                          variant="${ctr.status === 'active'
-                                            ? 'success'
-                                            : ctr.status === 'on_approval'
-                                            ? 'warning'
-                                            : ctr.status === 'terminated'
-                                            ? 'danger'
-                                            : 'default'}"
-                                          appearance="soft"
-                                          size="sm"
-                                        >
-                                          ${ctr.status}
-                                        </app-badge>
-                                        ${iconChevronRight(15)}
-                                      </div>
-                                    </div>
-                                  `;
-                                })}
-                              </div>
-                            `}
-                      </app-section-card>
-                    `
-                  : ''}
-
-                ${canViewProjects
-                  ? html`
-                      <app-section-card caption="${t.counterpartyDetail.projectsTitle}" subtitle="(${cpProjects.length})">
-                        <span slot="icon">${iconFolder(18)}</span>
-
-                        ${cpProjects.length === 0
-                          ? html`<app-empty-state compact caption="${t.counterpartyDetail.noProjects}"></app-empty-state>`
-                          : html`
-                              <div class="rows-list">
-                                ${cpProjects.map((proj) => {
-                                  const statusKey = proj.status || 'active';
-                                  const canSeeBudget =
-                                    store.canInProject('finance:contract:view', proj.id) ||
-                                    store.canInProject('finance:invoice:view', proj.id);
-                                  const canChat = store.canInProject('knowledge:chat:view', proj.id);
-                                  return html`
-                                    <div class="list-row clickable" @click="${() => store.openProjectDetail(proj.id)}">
-                                      <div class="row-main">
-                                        <div class="row-title">
-                                          <span class="color-dot" style="background: ${proj.color};"></span>
-                                          <span class="row-key">${proj.key}</span>
-                                          <span>${proj.name}</span>
-                                        </div>
-                                        <div class="row-sub">
-                                          <span>${t.projectStatuses[statusKey]}</span>
-                                          <span>· ${(proj.members || []).length} ${t.viewTexts.counterpartyDetail.membersSuffix}</span>
-                                          ${canSeeBudget && proj.budget
-                                            ? html`<span class="mono">· ${proj.budget.toLocaleString(t.common.locale)} ₽</span>`
-                                            : ''}
-                                        </div>
-                                      </div>
-                                      <div class="row-right" @click="${(e: Event) => e.stopPropagation()}">
-                                        <div class="mini-progress" title="${proj.progress}%">
-                                          <div
-                                            class="mini-progress-fill"
-                                            style="width: ${proj.progress}%; background: ${proj.color};"
-                                          ></div>
-                                        </div>
-                                        <span class="mono" style="font-size: 0.78rem; width: 34px; text-align: right;">
-                                          ${proj.progress}%
-                                        </span>
-                                        ${canChat
-                                          ? html`
-                                              <app-button
-                                                size="xs"
-                                                variant="icon"
-                                                title="${t.projectChat.title}"
-                                                @click="${() => store.openProjectChat(proj.id)}"
-                                              >
-                                                <span slot="start">${iconMessageSquare(14)}</span>
-                                              </app-button>
-                                            `
-                                          : ''}
-                                      </div>
-                                    </div>
-                                  `;
-                                })}
-                              </div>
-                            `}
-                      </app-section-card>
-                    `
-                  : ''}
               </div>
             `
           : ''}
 
-        <app-entity-reminders entity-type="counterparty" .entityId="${cp.id}"></app-entity-reminders>
+        ${effectiveTab === 'documents' && canViewDocs
+          ? html`
+              <div class="tab-panel">
+                <app-section-card
+                  caption="${t.viewTexts.counterpartyDetail.documentsSectionTitle}"
+                  subtitle="(${cpDocs.length})"
+                >
+                  <span slot="icon">${iconFolderOpen(18)}</span>
+                  <div slot="actions" style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                    ${canCreateDoc
+                      ? html`
+                          <app-button
+                            size="sm"
+                            variant="primary"
+                            @click="${() => this.openLibraryUpload()}"
+                          >
+                            <span slot="icon-start">${iconUpload(14)}</span>
+                            <span>${t.viewTexts.counterpartyDetail.uploadDocumentButton}</span>
+                          </app-button>
+                        `
+                      : ''}
+                    <app-button
+                      size="sm"
+                      variant="outline"
+                      @click="${() => store.openDocuments({ scope: 'all' })}"
+                    >
+                      <span>${t.viewTexts.counterpartyDetail.openDocsLibraryButton}</span>
+                    </app-button>
+                  </div>
+
+                  <app-doc-library
+                    scope="counterparty"
+                    entity-id="${cp.id}"
+                    upload-label="${t.viewTexts.counterpartyDetail.uploadDocumentButton}"
+                    empty-label="${t.viewTexts.counterpartyDetail.emptyNoCounterpartyDocs}"
+                  ></app-doc-library>
+                </app-section-card>
+              </div>
+            `
+          : ''}
       </div>
 
       ${this.renderEditModal(t)}

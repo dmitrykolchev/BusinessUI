@@ -472,7 +472,6 @@ export function retrieveTaskContext(params: {
   companies: Company[];
   knowledgeArticles: KnowledgeArticle[];
   documents: DocumentItem[];
-  requirements?: ProjectRequirement[];
   maxAutoSelected?: number;
 }): {
   selectedItems: TaskAiContextItem[];
@@ -484,7 +483,6 @@ export function retrieveTaskContext(params: {
     companies,
     knowledgeArticles,
     documents,
-    requirements = [],
   } = params;
   const maxAuto = params.maxAutoSelected ?? 8;
   const project = projects.find((p) => p.id === task.projectId);
@@ -502,70 +500,9 @@ export function retrieveTaskContext(params: {
     )
   );
   const taskTagSet = new Set((task.tags || []).map((t) => t.toLowerCase()));
-  const linkedReqSet = new Set(task.requirementIds || []);
   const linkedKbSet = new Set(task.knowledgeArticleIds || []);
 
-  // Also collect knowledge articles linked by task's direct requirements
-  const reqLinkedKbSet = new Set<string>();
-  for (const req of requirements) {
-    if (linkedReqSet.has(req.id)) {
-      for (const kbId of req.linkedKnowledgeIds || []) {
-        reqLinkedKbSet.add(kbId);
-      }
-    }
-  }
-
   const candidates: TaskAiContextItem[] = [];
-
-  for (const req of requirements) {
-    let score = 0;
-    let reason: TaskContextMatchReason = 'keyword';
-
-    if (linkedReqSet.has(req.id) || (task.id && (req.linkedTaskIds || []).includes(task.id))) {
-      score += 160;
-      reason = 'direct';
-    } else if (task.projectId && req.projectId === task.projectId) {
-      score += 55;
-      reason = 'project';
-    }
-
-    const reqTokens = new Set(
-      tokenize(
-        `${req.code} ${req.title} ${req.description} ${req.category} ${(req.acceptanceCriteria || []).join(' ')}`
-      )
-    );
-    let tokenHits = 0;
-    for (const tok of taskTokens) {
-      if (reqTokens.has(tok)) tokenHits++;
-    }
-    score += Math.min(tokenHits * 8, 40);
-
-    const proj = projects.find((p) => p.id === req.projectId);
-    const typeTag = req.type === 'functional' ? 'FR' : 'NFR';
-    const subtitle = proj ? `[${proj.key}] ${typeTag} · ${req.category}` : `${typeTag} · ${req.category}`;
-    const snippetParts = [
-      `${req.code} (${typeTag}, ${req.priority}, ${req.status})`,
-      `Category: ${req.category}`,
-      req.description,
-      req.acceptanceCriteria?.length
-        ? `Acceptance Criteria:\n${req.acceptanceCriteria.map((c) => `- ${c}`).join('\n')}`
-        : '',
-    ].filter(Boolean);
-
-    candidates.push({
-      key: `requirement:${req.id}`,
-      kind: 'requirement',
-      id: req.id,
-      title: `${req.code}: ${req.title}`,
-      subtitle,
-      tags: [typeTag.toLowerCase(), req.category.toLowerCase()],
-      snippet: snippetParts.join('\n').slice(0, 1400),
-      score,
-      reason,
-      selected: false,
-      updatedAt: req.updatedAt,
-    });
-  }
 
   for (const art of knowledgeArticles) {
     let score = 0;
@@ -573,7 +510,6 @@ export function retrieveTaskContext(params: {
 
     if (
       linkedKbSet.has(art.id) ||
-      reqLinkedKbSet.has(art.id) ||
       (task.id && (art.linkedTaskIds || []).includes(task.id))
     ) {
       score += linkedKbSet.has(art.id) ? 140 : 120;

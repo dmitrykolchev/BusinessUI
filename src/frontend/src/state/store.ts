@@ -419,26 +419,16 @@ export class AppStore {
   public companies: Company[] = [];
   public counterparties: Counterparty[] = [];
   public contracts: Contract[] = [];
-  public calculations: Calculation[] = [];
-  public invoices: Invoice[] = [];
-  public payments: InvoicePayment[] = [];
-  public timeEntries: TimeEntry[] = [];
-  public expenses: Expense[] = [];
   public chatMessages: ProjectChatMessage[] = [];
   public chatChannels: ProjectChatChannel[] = [];
   public knowledgeArticles: KnowledgeArticle[] = [];
   public blogPosts: BlogPost[] = [];
   public documents: DocumentItem[] = [];
-  public requirements: ProjectRequirement[] = [];
   public directories: DirectoryDefinition[] = [];
   public reminders: Reminder[] = [];
   public absences: EmployeeAbsence[] = [];
   public productionCalendars: ProductionCalendar[] = [];
-  public timesheetWeeks: TimesheetWeekRecord[] = [];
   public exchangeRates: ExchangeRateEntry[] = [];
-  public sprints: Sprint[] = [];
-  public epics: ProjectEpic[] = [];
-  public features: ProjectFeature[] = [];
   public activeDirectoryId: string = 'activity_types';
   public selectedProjectId: string = 'all';
   public detailProjectId: string = '';
@@ -450,12 +440,6 @@ export class AppStore {
   public detailTaskId: string = '';
   public detailKnowledgeId: string = '';
   public detailBlogPostId: string = '';
-  public detailRequirementId: string = '';
-  public detailCalculationId: string = '';
-  public detailInvoiceId: string = '';
-  public detailTimeEntryId: string = '';
-  public detailExpenseId: string = '';
-  public detailPaymentId: string = '';
   public detailReminderId: string = '';
   public requirementFilterProjectId: string = 'all';
   public knowledgeFilterScope: 'all' | KnowledgeScope = 'all';
@@ -494,7 +478,6 @@ export class AppStore {
   public newTaskDefaultStatus: TaskStatus = 'todo';
   public newTaskDefaultDate: string = '';
   public newTaskDefaultSprintId: string = '';
-  public activeTimer: ActiveTimerState | null = null;
   public rbacPolicy: RbacPolicyState = createDefaultRbacPolicyState();
   public impersonatingFromUserId: string | null = null;
 
@@ -732,68 +715,6 @@ export class AppStore {
       const storedContracts = localStorage.getItem(STORAGE_KEY_CONTRACTS);
       this.contracts = storedContracts ? JSON.parse(storedContracts) : [...initialContracts];
 
-      const storedCalculations = localStorage.getItem(STORAGE_KEY_CALCULATIONS);
-      this.calculations = storedCalculations ? JSON.parse(storedCalculations) : [...initialCalculations];
-
-      const storedInvoices = localStorage.getItem(STORAGE_KEY_INVOICES);
-      this.invoices = storedInvoices ? JSON.parse(storedInvoices) : [...initialInvoices];
-
-      const storedPayments = localStorage.getItem(STORAGE_KEY_PAYMENTS);
-      if (storedPayments) {
-        const parsedPayments: Partial<InvoicePayment>[] = JSON.parse(storedPayments);
-        this.payments = parsedPayments.map((raw) => {
-          const fallback = initialPayments.find((p) => p.id === raw.id);
-          const direction: PaymentDirection =
-            raw.direction === 'incoming' || raw.direction === 'outgoing'
-              ? raw.direction
-              : fallback?.direction || this.inferPaymentDirection(raw.counterpartyId);
-          const companyId = raw.companyId || fallback?.companyId || this.companies[0]?.id || '';
-          const counterpartyId = raw.counterpartyId || fallback?.counterpartyId || '';
-          const currency = raw.currency || fallback?.currency || 'RUB';
-          const company = this.companies.find((c) => c.id === companyId);
-          const cp = this.counterparties.find((c) => c.id === counterpartyId);
-          const companyBankAccountId = this.resolveBankAccountId(
-            company?.bankAccounts,
-            raw.companyBankAccountId || fallback?.companyBankAccountId,
-            currency
-          );
-          const counterpartyBankAccountId = this.resolveBankAccountId(
-            cp?.bankAccounts,
-            raw.counterpartyBankAccountId || fallback?.counterpartyBankAccountId,
-            currency
-          );
-          return {
-            ...(raw as InvoicePayment),
-            direction,
-            invoiceId: raw.invoiceId ?? fallback?.invoiceId ?? '',
-            contractId: raw.contractId ?? fallback?.contractId ?? '',
-            companyId,
-            counterpartyId,
-            companyBankAccountId,
-            counterpartyBankAccountId,
-            currency,
-          };
-        });
-      } else {
-        this.payments = initialPayments.map((p) => ({ ...p }));
-      }
-
-      this.syncOverdueInvoices(false);
-
-      const storedTimeEntries = localStorage.getItem(STORAGE_KEY_TIME_ENTRIES);
-      const parsedTimeEntries: TimeEntry[] | null = storedTimeEntries
-        ? JSON.parse(storedTimeEntries)
-        : null;
-      const hadAnyTimeEntryAttachments = Boolean(
-        parsedTimeEntries?.some((te) => Array.isArray(te.documentIds))
-      );
-
-      const storedExpenses = localStorage.getItem(STORAGE_KEY_EXPENSES);
-      const parsedExpenses: Expense[] | null = storedExpenses ? JSON.parse(storedExpenses) : null;
-      const hadAnyExpenseAttachments = Boolean(
-        parsedExpenses?.some((ex) => Array.isArray(ex.documentIds))
-      );
-
       const storedChatChannels = localStorage.getItem(STORAGE_KEY_CHAT_CHANNELS);
       if (storedChatChannels) {
         this.chatChannels = JSON.parse(storedChatChannels);
@@ -891,14 +812,6 @@ export class AppStore {
           };
         });
         const existingDocIds = new Set(docsList.map((d) => d.id));
-        if (!hadAnyTimeEntryAttachments && !hadAnyExpenseAttachments) {
-          for (const seedDoc of initialDocuments) {
-            if ((seedDoc.timeEntryId || seedDoc.expenseId) && !existingDocIds.has(seedDoc.id)) {
-              docsList.push({ ...seedDoc });
-              existingDocIds.add(seedDoc.id);
-            }
-          }
-        }
         const reqSourceMigratedKey = 'businessui_migrated_req_sources_v1';
         if (!localStorage.getItem(reqSourceMigratedKey)) {
           for (const seedDoc of initialDocuments) {
@@ -913,38 +826,6 @@ export class AppStore {
       } else {
         this.documents = [...initialDocuments];
       }
-
-      const existingDocIdSet = new Set(this.documents.map((d) => d.id));
-      this.timeEntries = parsedTimeEntries
-        ? parsedTimeEntries.map((te) => {
-            const fallback = initialTimeEntries.find((ite) => ite.id === te.id);
-            const rawIds = Array.isArray(te.documentIds)
-              ? te.documentIds
-              : fallback?.documentIds || [];
-            return {
-              ...te,
-              documentIds: rawIds.filter((id) => existingDocIdSet.has(id)),
-            };
-          })
-        : [...initialTimeEntries];
-
-      this.expenses = parsedExpenses
-        ? parsedExpenses.map((ex) => {
-            const fallback = initialExpenses.find((iex) => iex.id === ex.id);
-            const rawIds = Array.isArray(ex.documentIds)
-              ? ex.documentIds
-              : fallback?.documentIds || [];
-            return {
-              ...ex,
-              documentIds: rawIds.filter((id) => existingDocIdSet.has(id)),
-            };
-          })
-        : [...initialExpenses];
-
-      const storedRequirements = localStorage.getItem(STORAGE_KEY_REQUIREMENTS);
-      this.requirements = storedRequirements
-        ? JSON.parse(storedRequirements)
-        : [...initialRequirements];
 
       const storedDirectories = localStorage.getItem(STORAGE_KEY_DIRECTORIES);
       const seedDirs = createInitialDirectories();
@@ -1067,54 +948,10 @@ export class AppStore {
         }));
       }
 
-      const storedTsWeeks = localStorage.getItem(STORAGE_KEY_TIMESHEET_WEEKS);
-      this.timesheetWeeks = storedTsWeeks
-        ? JSON.parse(storedTsWeeks)
-        : initialTimesheetWeeks.map((w) => ({
-            ...w,
-            pinnedTaskIds: w.pinnedTaskIds ? [...w.pinnedTaskIds] : [],
-          }));
-
       const storedFxRates = localStorage.getItem(STORAGE_KEY_EXCHANGE_RATES);
       this.exchangeRates = storedFxRates
         ? JSON.parse(storedFxRates)
         : initialExchangeRates.map((r) => ({ ...r }));
-
-      const storedSprints = localStorage.getItem(STORAGE_KEY_SPRINTS);
-      if (storedSprints) {
-        try {
-          const parsedSprints = JSON.parse(storedSprints);
-          this.sprints = Array.isArray(parsedSprints) ? parsedSprints : [];
-        } catch {
-          this.sprints = [];
-        }
-      } else {
-        this.sprints = [];
-      }
-
-      const storedEpics = localStorage.getItem(STORAGE_KEY_EPICS);
-      if (storedEpics) {
-        try {
-          const parsedEpics = JSON.parse(storedEpics);
-          this.epics = Array.isArray(parsedEpics) ? parsedEpics : [];
-        } catch {
-          this.epics = [];
-        }
-      } else {
-        this.epics = [];
-      }
-
-      const storedFeatures = localStorage.getItem(STORAGE_KEY_FEATURES);
-      if (storedFeatures) {
-        try {
-          const parsedFeatures = JSON.parse(storedFeatures);
-          this.features = Array.isArray(parsedFeatures) ? parsedFeatures : [];
-        } catch {
-          this.features = [];
-        }
-      } else {
-        this.features = [];
-      }
 
       const storedUsage = localStorage.getItem(STORAGE_KEY_USAGE);
       if (storedUsage) {
@@ -1170,18 +1007,6 @@ export class AppStore {
         ];
       }
 
-      const storedTimer = localStorage.getItem(STORAGE_KEY_ACTIVE_TIMER);
-      if (storedTimer) {
-        try {
-          const parsedTimer = JSON.parse(storedTimer) as ActiveTimerState;
-          if (parsedTimer && parsedTimer.taskId) {
-            this.activeTimer = parsedTimer;
-          }
-        } catch {
-          this.activeTimer = null;
-        }
-      }
-
       const storedRbac = localStorage.getItem(STORAGE_KEY_RBAC);
       if (storedRbac) {
         try {
@@ -1195,13 +1020,7 @@ export class AppStore {
       } else {
         this.rbacPolicy = createDefaultRbacPolicyState();
       }
-      this.syncInvariantBillingStates(false);
       this.syncRbacWithDirectories(false);
-      this.runContractBillingSchedules(undefined, {
-        silent: true,
-        onlyAutoOnLoad: true,
-        bypassAuth: true,
-      });
 
       this.initAuthState();
     } catch (e) {
@@ -1219,11 +1038,6 @@ export class AppStore {
       }));
       this.counterparties = [...initialCounterparties];
       this.contracts = [...initialContracts];
-      this.calculations = [...initialCalculations];
-      this.invoices = [...initialInvoices];
-      this.payments = [...initialPayments];
-      this.timeEntries = [...initialTimeEntries];
-      this.expenses = [...initialExpenses];
       this.chatChannels = initialChatChannels.map((c) => ({ ...c }));
       this.chatMessages = initialChatMessages.map((m) => ({ ...m }));
       this.knowledgeArticles = [...initialKnowledgeArticles];
@@ -1243,14 +1057,8 @@ export class AppStore {
         workDays: [...c.workDays],
         entries: c.entries.map((e) => ({ ...e })),
       }));
-      this.timesheetWeeks = initialTimesheetWeeks.map((w) => ({
-        ...w,
-        pinnedTaskIds: w.pinnedTaskIds ? [...w.pinnedTaskIds] : [],
-      }));
       this.exchangeRates = initialExchangeRates.map((r) => ({ ...r }));
-      this.sprints = [];
       this.rbacPolicy = createDefaultRbacPolicyState();
-      this.syncInvariantBillingStates(false);
       this.syncRbacWithDirectories(false);
       this.initAuthState();
     }
@@ -1304,57 +1112,17 @@ export class AppStore {
     }
   }
 
-  private saveCalculations(): void {
-    try {
-      localStorage.setItem(STORAGE_KEY_CALCULATIONS, JSON.stringify(this.calculations));
-    } catch (e) {
-      console.error(e);
-    }
-  }
 
-  private saveInvoices(): void {
-    try {
-      localStorage.setItem(STORAGE_KEY_INVOICES, JSON.stringify(this.invoices));
-    } catch (e) {
-      console.error(e);
-    }
-  }
 
-  private savePayments(): void {
-    try {
-      localStorage.setItem(STORAGE_KEY_PAYMENTS, JSON.stringify(this.payments));
-    } catch (e) {
-      console.error(e);
-    }
-  }
 
-  private saveTimeEntries(): void {
-    try {
-      localStorage.setItem(STORAGE_KEY_TIME_ENTRIES, JSON.stringify(this.timeEntries));
-    } catch (e) {
-      console.error(e);
-    }
-  }
 
-  private saveActiveTimer(): void {
-    try {
-      if (this.activeTimer) {
-        localStorage.setItem(STORAGE_KEY_ACTIVE_TIMER, JSON.stringify(this.activeTimer));
-      } else {
-        localStorage.removeItem(STORAGE_KEY_ACTIVE_TIMER);
-      }
-    } catch (e) {
-      console.error(e);
-    }
-  }
 
-  private saveExpenses(): void {
-    try {
-      localStorage.setItem(STORAGE_KEY_EXPENSES, JSON.stringify(this.expenses));
-    } catch (e) {
-      console.error(e);
-    }
-  }
+
+
+
+
+
+
 
   private saveChatMessages(): void {
     try {
@@ -1418,13 +1186,7 @@ export class AppStore {
     }
   }
 
-  private saveRequirements(): void {
-    try {
-      localStorage.setItem(STORAGE_KEY_REQUIREMENTS, JSON.stringify(this.requirements));
-    } catch (e) {
-      console.error(e);
-    }
-  }
+
 
   private saveDirectories(): void {
     try {
@@ -1458,13 +1220,7 @@ export class AppStore {
     }
   }
 
-  private saveTimesheetWeeks(): void {
-    try {
-      localStorage.setItem(STORAGE_KEY_TIMESHEET_WEEKS, JSON.stringify(this.timesheetWeeks));
-    } catch (e) {
-      console.error(e);
-    }
-  }
+
 
   private saveExchangeRates(): void {
     try {
@@ -1498,29 +1254,11 @@ export class AppStore {
     }
   }
 
-  private saveSprints(): void {
-    try {
-      localStorage.setItem(STORAGE_KEY_SPRINTS, JSON.stringify(this.sprints));
-    } catch (e) {
-      console.error(e);
-    }
-  }
 
-  private saveEpics(): void {
-    try {
-      localStorage.setItem(STORAGE_KEY_EPICS, JSON.stringify(this.epics));
-    } catch (e) {
-      console.error(e);
-    }
-  }
 
-  private saveFeatures(): void {
-    try {
-      localStorage.setItem(STORAGE_KEY_FEATURES, JSON.stringify(this.features));
-    } catch (e) {
-      console.error(e);
-    }
-  }
+
+
+
 
   public getEffectiveBaseColors(theme: ThemeMode = this.customization.theme): ThemeBaseColors {
     const base = { ...THEME_DEFAULT_BASE_COLORS[theme] };
@@ -2117,18 +1855,6 @@ export class AppStore {
         return this.detailEmployeeId || undefined;
       case 'task-detail':
         return this.detailTaskId || undefined;
-      case 'requirement-detail':
-        return this.detailRequirementId || undefined;
-      case 'calculation-detail':
-        return this.detailCalculationId || undefined;
-      case 'invoice-detail':
-        return this.detailInvoiceId || undefined;
-      case 'timeentry-detail':
-        return this.detailTimeEntryId || undefined;
-      case 'expense-detail':
-        return this.detailExpenseId || undefined;
-      case 'payment-detail':
-        return this.detailPaymentId || undefined;
       case 'reminder-detail':
         return this.detailReminderId || undefined;
       case 'project-chat':
@@ -2182,24 +1908,6 @@ export class AppStore {
     } else if (view === 'task-detail') {
       if (id && this.tasks.some((t) => t.id === id)) this.detailTaskId = id;
       else view = 'grid';
-    } else if (view === 'requirement-detail') {
-      if (id && this.requirements.some((r) => r.id === id)) this.detailRequirementId = id;
-      else view = 'requirements';
-    } else if (view === 'calculation-detail') {
-      if (id && this.calculations.some((c) => c.id === id)) this.detailCalculationId = id;
-      else view = 'calculations';
-    } else if (view === 'invoice-detail') {
-      if (id && this.invoices.some((i) => i.id === id)) this.detailInvoiceId = id;
-      else view = 'invoices';
-    } else if (view === 'timeentry-detail') {
-      if (id && this.timeEntries.some((t) => t.id === id)) this.detailTimeEntryId = id;
-      else view = 'time-tracking';
-    } else if (view === 'expense-detail') {
-      if (id && this.expenses.some((e) => e.id === id)) this.detailExpenseId = id;
-      else view = 'expenses';
-    } else if (view === 'payment-detail') {
-      if (id && this.payments.some((p) => p.id === id)) this.detailPaymentId = id;
-      else view = 'payments';
     } else if (view === 'reminder-detail') {
       if (id && this.reminders.some((r) => r.id === id)) this.detailReminderId = id;
       else view = 'reminders';
@@ -2276,9 +1984,7 @@ export class AppStore {
     this.setActiveView('project-detail');
   }
 
-  public openProjectSprintsTab(projectId: string): void {
-    this.openProjectDetail(projectId, 'sprints');
-  }
+
 
   public openProjectDecompositionTab(projectId: string): void {
     this.openProjectDetail(projectId, 'decomposition');
@@ -2310,17 +2016,9 @@ export class AppStore {
     this.setActiveView('task-detail');
   }
 
-  public openRequirements(projectId?: string): void {
-    if (projectId !== undefined) {
-      this.requirementFilterProjectId = projectId || 'all';
-    }
-    this.setActiveView('requirements');
-  }
 
-  public openRequirementDetail(requirementId: string): void {
-    this.detailRequirementId = requirementId;
-    this.setActiveView('requirement-detail');
-  }
+
+
 
   private resolveActiveChannelForProject(projectId: string, preferredChannelId?: string): string {
     const projectChannels = this.chatChannels.filter((c) => c.projectId === projectId);
@@ -2442,46 +2140,19 @@ export class AppStore {
     this.setActiveView('contract-detail');
   }
 
-  public openCalculationDetail(calculationId: string): void {
-    this.detailCalculationId = calculationId;
-    this.setActiveView('calculation-detail');
-  }
 
-  public openInvoiceDetail(invoiceId: string): void {
-    this.detailInvoiceId = invoiceId;
-    this.setActiveView('invoice-detail');
-  }
 
-  public openTimeEntryDetail(timeEntryId: string): void {
-    this.detailTimeEntryId = timeEntryId;
-    this.setActiveView('timeentry-detail');
-  }
 
-  public openExpenseDetail(expenseId: string): void {
-    this.detailExpenseId = expenseId;
-    this.setActiveView('expense-detail');
-  }
 
-  public openPaymentDetail(paymentId: string): void {
-    this.detailPaymentId = paymentId;
-    this.setActiveView('payment-detail');
-  }
 
-  public consumePendingInvoiceModal(contractId: string): boolean {
-    if (this.pendingInvoiceForContractId === contractId) {
-      this.pendingInvoiceForContractId = null;
-      return true;
-    }
-    return false;
-  }
 
-  public consumePendingCalculationModal(contractId: string): boolean {
-    if (this.pendingCalculationForContractId === contractId) {
-      this.pendingCalculationForContractId = null;
-      return true;
-    }
-    return false;
-  }
+
+
+
+
+
+
+
 
   public setSearchQuery(query: string): void {
     this.searchQuery = query;
@@ -3260,29 +2931,6 @@ export class AppStore {
 
     this.tasks = [newTask, ...this.tasks];
     this.saveTasks();
-    if (newTask.sprintId) {
-      const targetSp = this.sprints.find((s) => s.id === newTask.sprintId);
-      if (targetSp?.committedAt) {
-        const now = new Date().toISOString();
-        this.sprints = this.sprints.map((s) =>
-          s.id === targetSp.id
-            ? {
-                ...s,
-                scopeChanges: [
-                  ...(s.scopeChanges || []),
-                  {
-                    taskId: newTask.id,
-                    addedAt: now,
-                    estimatedHours: newTask.estimatedHours,
-                  },
-                ],
-                updatedAt: now,
-              }
-            : s
-        );
-        this.saveSprints();
-      }
-    }
     if (newTask.knowledgeArticleIds?.length) {
       this.syncKnowledgeLinkedTasks(newTask.id, newTask.knowledgeArticleIds);
     }
@@ -3858,158 +3506,22 @@ export class AppStore {
     this.notify();
   }
 
-  // --- Invariant Billing State Helpers ---
-  private syncInvariantBillingStates(persist: boolean = false): void {
-    const lockedCalcBySourceId = new Map<string, string>();
-    for (const calc of this.calculations) {
-      if (calc.status === 'approved' || calc.status === 'invoiced') {
-        for (const item of calc.items || []) {
-          if (item.sourceId && !lockedCalcBySourceId.has(item.sourceId)) {
-            lockedCalcBySourceId.set(item.sourceId, calc.id);
-          }
-        }
-      }
-    }
-
-    let timeChanged = false;
-    this.timeEntries = this.timeEntries.map((te) => {
-      const calcId = lockedCalcBySourceId.get(te.id);
-      if (calcId) {
-        if (te.status !== 'locked' || te.lockedByCalculationId !== calcId) {
-          timeChanged = true;
-          return { ...te, status: 'locked', lockedByCalculationId: calcId };
-        }
-        return te;
-      }
-      if (te.status === 'locked' || te.lockedByCalculationId) {
-        timeChanged = true;
-        return {
-          ...te,
-          status: te.status === 'locked' ? 'approved' : te.status,
-          lockedByCalculationId: undefined,
-        };
-      }
-      return te;
-    });
-
-    let expenseChanged = false;
-    this.expenses = this.expenses.map((ex) => {
-      const calcId = lockedCalcBySourceId.get(ex.id);
-      if (calcId) {
-        if (ex.status !== 'locked' || ex.lockedByCalculationId !== calcId) {
-          expenseChanged = true;
-          return { ...ex, status: 'locked', lockedByCalculationId: calcId };
-        }
-        return ex;
-      }
-      if (ex.status === 'locked' || ex.lockedByCalculationId) {
-        expenseChanged = true;
-        return {
-          ...ex,
-          status: ex.status === 'locked' ? 'approved' : ex.status,
-          lockedByCalculationId: undefined,
-        };
-      }
-      return ex;
-    });
-
-    if (persist) {
-      if (timeChanged) this.saveTimeEntries();
-      if (expenseChanged) this.saveExpenses();
-    }
+  public formatBankRequisiteShort(acc: BankRequisite): string {
+    const clean = acc.accountNumber.replace(/\s+/g, '');
+    const tail = clean.length >= 4 ? `•••• ${clean.slice(-4)}` : clean;
+    return `${acc.bankName} · ${acc.currency} · ${tail}`;
   }
 
-  public getTimeEntryLockInfo(entry: TimeEntry): {
-    locked: boolean;
-    calculation?: Calculation;
-    reason?: 'calculation' | 'approved';
-  } {
-    const calc = entry.lockedByCalculationId
-      ? this.calculations.find((c) => c.id === entry.lockedByCalculationId)
-      : this.calculations.find(
-          (c) =>
-            (c.status === 'approved' || c.status === 'invoiced') &&
-            (c.items || []).some((i) => i.sourceId === entry.id)
-        );
-    if (entry.status === 'locked' || calc) {
-      return { locked: true, calculation: calc, reason: 'calculation' };
-    }
-    if (entry.status === 'approved' && !this.canInProject('time_expenses:time_entry:approve', entry.projectId)) {
-      return { locked: true, reason: 'approved' };
-    }
-    return { locked: false };
-  }
 
-  public getExpenseLockInfo(exp: Expense): {
-    locked: boolean;
-    calculation?: Calculation;
-    reason?: 'calculation' | 'reimbursed';
-  } {
-    const calc = exp.lockedByCalculationId
-      ? this.calculations.find((c) => c.id === exp.lockedByCalculationId)
-      : this.calculations.find(
-          (c) =>
-            (c.status === 'approved' || c.status === 'invoiced') &&
-            (c.items || []).some((i) => i.sourceId === exp.id)
-        );
-    if (exp.status === 'locked' || calc) {
-      return { locked: true, calculation: calc, reason: 'calculation' };
-    }
-    if (exp.status === 'reimbursed') {
-      return { locked: true, reason: 'reimbursed' };
-    }
-    return { locked: false };
-  }
 
-  public canEditTimeEntry(entry: TimeEntry): boolean {
-    if (this.getTimeEntryLockInfo(entry).locked) return false;
-    return this.canInProject('time_expenses:time_entry:edit', entry.projectId, {
-      ownerId: entry.userId,
-    });
-  }
 
-  public canDeleteTimeEntry(entry: TimeEntry): boolean {
-    if (this.getTimeEntryLockInfo(entry).locked) return false;
-    return this.canInProject('time_expenses:time_entry:delete', entry.projectId, {
-      ownerId: entry.userId,
-    });
-  }
 
-  public canEditExpense(exp: Expense): boolean {
-    if (this.getExpenseLockInfo(exp).locked) return false;
-    return this.canInProject('time_expenses:expense:edit', exp.projectId, {
-      ownerId: exp.userId,
-    });
-  }
 
-  public canDeleteExpense(exp: Expense): boolean {
-    if (this.getExpenseLockInfo(exp).locked) return false;
-    return this.canInProject('time_expenses:expense:delete', exp.projectId, {
-      ownerId: exp.userId,
-    });
-  }
 
-  public isCalculationLocked(calc: Calculation): boolean {
-    return (
-      calc.status === 'invoiced' ||
-      Boolean(calc.invoiceId && this.invoices.some((inv) => inv.id === calc.invoiceId))
-    );
-  }
 
-  public canEditCalculationBody(calc: Calculation): boolean {
-    return calc.status !== 'invoiced' && calc.status !== 'approved';
-  }
 
-  public isInvoiceLocked(inv: Invoice): boolean {
-    return inv.status === 'paid' || inv.status === 'cancelled';
-  }
 
-  private notifyLockedState(message: string): void {
-    const rbacT = this.texts().rbac;
-    this.addNotification('warning', rbacT.lockedTitle, message);
-  }
 
-  // --- Contract CRUD ---
   public addContract(data: Omit<Contract, 'id'>): Contract | null {
     if (!this.requirePerm('finance:contract:create', { projectId: data.projectId })) return null;
     const contract: Contract = {
@@ -4052,1129 +3564,6 @@ export class AppStore {
     this.addNotification('warning', this.texts().titleDeleted, this.texts().contracts.deletedMessage(target.number));
     this.notify();
   }
-
-  // --- Calculation CRUD ---
-  public addCalculation(data: Omit<Calculation, 'id' | 'createdAt'>): Calculation | null {
-    if (!this.requirePerm('finance:calculation:create', { projectId: data.projectId })) return null;
-    const calc: Calculation = {
-      ...data,
-      id: `calc-${Date.now()}-${Math.random().toString(36).substring(2, 5)}`,
-      createdAt: new Date().toISOString(),
-    };
-    this.calculations = [calc, ...this.calculations];
-    this.saveCalculations();
-    this.syncInvariantBillingStates(true);
-    const sym = this.getCurrencySymbol(calc.currency);
-    this.logActivity(
-      'create',
-      'calculation',
-      calc.number,
-      this.texts().calculations.createdActivity(calc.periodStart, calc.periodEnd, `${calc.billableAmount.toLocaleString(getTranslation(this.customization.language).common.locale)} ${sym}`)
-    );
-    this.addNotification('success', this.texts().calculations.createdTitle, calc.number);
-    this.notify();
-    return calc;
-  }
-
-  public updateCalculation(updated: Calculation): void {
-    const old = this.calculations.find((c) => c.id === updated.id);
-    if (old && !this.canEditCalculationBody(old)) {
-      this.notifyLockedState(this.texts().rbac.lockedCalculationInvoiced(old.number));
-      return;
-    }
-    if (!this.requirePerm('finance:calculation:edit', { projectId: old?.projectId || updated.projectId })) return;
-    this.calculations = this.calculations.map((c) => (c.id === updated.id ? { ...updated } : c));
-    this.saveCalculations();
-    this.syncInvariantBillingStates(true);
-    const sym = this.getCurrencySymbol(updated.currency);
-    this.logActivity(
-      'update',
-      'calculation',
-      updated.number,
-      this.texts().calculations.updatedActivity(updated.status, `${updated.billableAmount.toLocaleString(getTranslation(this.customization.language).common.locale)} ${sym}`)
-    );
-    this.addNotification('info', this.texts().calculations.updatedTitle, updated.number);
-    this.notify();
-  }
-
-  public updateCalculationStatus(id: string, status: CalculationStatus): void {
-    const existing = this.calculations.find((c) => c.id === id);
-    if (!existing) return;
-    if (this.isCalculationLocked(existing)) {
-      this.notifyLockedState(this.texts().rbac.lockedCalculationInvoiced(existing.number));
-      return;
-    }
-    const reqPerm: PermissionKey =
-      status === 'approved' || status === 'rejected'
-        ? 'finance:calculation:approve'
-        : 'finance:calculation:edit';
-    if (!this.requirePerm(reqPerm, { projectId: existing.projectId })) return;
-    const approvedDate =
-      status === 'approved'
-        ? existing.approvedDate || new Date().toISOString().slice(0, 10)
-        : status === 'draft' || status === 'rejected'
-        ? undefined
-        : existing.approvedDate;
-    const updated: Calculation = { ...existing, status, approvedDate };
-    this.calculations = this.calculations.map((c) => (c.id === id ? updated : c));
-    this.saveCalculations();
-    this.syncInvariantBillingStates(true);
-    this.logActivity(
-      'status_change',
-      'calculation',
-      updated.number,
-      this.texts().calculations.statusTo(status)
-    );
-    this.addNotification(
-      status === 'approved' ? 'success' : status === 'rejected' ? 'warning' : 'info',
-      this.texts().calculations.statusUpdatedTitle,
-      `${updated.number} → ${status}`
-    );
-    this.notify();
-  }
-
-  public deleteCalculation(id: string): void {
-    const target = this.calculations.find((c) => c.id === id);
-    if (!target) return;
-    if (target.status === 'invoiced' || target.status === 'approved' || this.isCalculationLocked(target)) {
-      this.notifyLockedState(this.texts().rbac.lockedCalculationInvoiced(target.number));
-      return;
-    }
-    if (!this.requirePerm('finance:calculation:delete', { projectId: target.projectId })) return;
-    this.calculations = this.calculations.filter((c) => c.id !== id);
-    this.saveCalculations();
-    this.syncInvariantBillingStates(true);
-    this.logActivity('delete', 'calculation', target.number, this.texts().calculations.deletedText);
-    this.addNotification('warning', this.texts().calculations.deletedText, target.number);
-    this.notify();
-  }
-
-  // --- Invoice CRUD ---
-  public addInvoice(data: Omit<Invoice, 'id' | 'createdAt'>): Invoice | null {
-    if (!this.requirePerm('finance:invoice:create', { projectId: data.projectId })) return null;
-    const invoice: Invoice = {
-      ...data,
-      id: `inv-${Date.now()}-${Math.random().toString(36).substring(2, 5)}`,
-      createdAt: new Date().toISOString(),
-    };
-    this.invoices = [invoice, ...this.invoices];
-    this.saveInvoices();
-
-    if (invoice.calculationId) {
-      let linkedChanged = false;
-      this.calculations = this.calculations.map((c) => {
-        if (c.id !== invoice.calculationId) return c;
-        linkedChanged = true;
-        return {
-          ...c,
-          status: 'invoiced',
-          invoiceId: invoice.id,
-          approvedDate: c.approvedDate || new Date().toISOString().slice(0, 10),
-        };
-      });
-      if (linkedChanged) {
-        this.saveCalculations();
-        this.syncInvariantBillingStates(true);
-      }
-    }
-
-    const sym = this.getCurrencySymbol(invoice.currency);
-    this.logActivity(
-      'create',
-      'invoice',
-      `${invoice.number}`,
-      this.texts().invoices.issuedActivity(`${invoice.totalAmount.toLocaleString(getTranslation(this.customization.language).common.locale)} ${sym}`)
-    );
-    this.addNotification(
-      'success',
-      this.texts().invoices.createdTitle,
-      this.texts().invoices.onAmount(invoice.number, `${invoice.totalAmount.toLocaleString(getTranslation(this.customization.language).common.locale)} ${sym}`)
-    );
-    this.notify();
-    return invoice;
-  }
-
-  public duplicateInvoice(sourceId: string): Invoice | null {
-    const source = this.invoices.find((inv) => inv.id === sourceId);
-    if (!source) return null;
-    const today = new Date();
-    const due = new Date(today);
-    due.setDate(due.getDate() + 14);
-
-    const existingNumbers = new Set(this.invoices.map((i) => i.number.toLowerCase()));
-    let suffix = 1;
-    let candidate = `${source.number}-COPY`;
-    while (existingNumbers.has(candidate.toLowerCase())) {
-      suffix += 1;
-      candidate = `${source.number}-COPY-${suffix}`;
-    }
-
-    const items = source.items.map((item, idx) => ({
-      ...item,
-      id: `ili-dup-${Date.now()}-${idx}`,
-    }));
-
-    return this.addInvoice({
-      number: candidate,
-      contractId: source.contractId,
-      calculationId: undefined,
-      projectId: source.projectId,
-      companyId: source.companyId,
-      counterpartyId: source.counterpartyId,
-      issueDate: today.toISOString().slice(0, 10),
-      dueDate: due.toISOString().slice(0, 10),
-      paidDate: undefined,
-      currency: source.currency,
-      vatRate: source.vatRate,
-      subtotal: source.subtotal,
-      vatAmount: source.vatAmount,
-      totalAmount: source.totalAmount,
-      status: 'draft',
-      items,
-      notes: source.notes,
-    });
-  }
-
-  public updateInvoice(updated: Invoice): void {
-    const old = this.invoices.find((inv) => inv.id === updated.id);
-    if (old && this.isInvoiceLocked(old)) {
-      this.notifyLockedState(this.texts().rbac.lockedInvoiceFinal(old.number));
-      return;
-    }
-    if (!this.requirePerm('finance:invoice:edit', { projectId: old?.projectId || updated.projectId })) return;
-    this.invoices = this.invoices.map((inv) => (inv.id === updated.id ? { ...updated } : inv));
-    this.saveInvoices();
-    if (updated.calculationId) {
-      let linkedChanged = false;
-      this.calculations = this.calculations.map((c) => {
-        if (c.id !== updated.calculationId) return c;
-        linkedChanged = true;
-        return { ...c, status: 'invoiced', invoiceId: updated.id };
-      });
-      if (linkedChanged) {
-        this.saveCalculations();
-        this.syncInvariantBillingStates(true);
-      }
-    }
-    const sym = this.getCurrencySymbol(updated.currency);
-    this.logActivity(
-      'update',
-      'invoice',
-      updated.number,
-      this.texts().invoices.updatedActivity(updated.status, `${updated.totalAmount.toLocaleString(getTranslation(this.customization.language).common.locale)} ${sym}`)
-    );
-    this.addNotification('info', this.texts().invoices.updatedTitle, updated.number);
-    this.notify();
-  }
-
-  public updateInvoiceStatus(id: string, status: InvoiceStatus): void {
-    const existing = this.invoices.find((inv) => inv.id === id);
-    if (!existing) return;
-    if (this.isInvoiceLocked(existing) && existing.status !== status) {
-      this.notifyLockedState(this.texts().rbac.lockedInvoiceFinal(existing.number));
-      return;
-    }
-    const reqPerm: PermissionKey =
-      status === 'paid' ? 'finance:payment:record_payment' : 'finance:invoice:issue';
-    if (!this.requirePerm(reqPerm, { projectId: existing.projectId })) return;
-    const today = new Date().toISOString().slice(0, 10);
-
-    if (status === 'paid') {
-      const remaining = this.getInvoiceRemainingAmount(existing);
-      if (remaining > 0) {
-        const direction = this.inferPaymentDirection(existing.counterpartyId);
-        const company = this.companies.find((c) => c.id === existing.companyId);
-        const cp = this.counterparties.find((c) => c.id === existing.counterpartyId);
-        this.addInvoicePayment({
-          direction,
-          invoiceId: existing.id,
-          contractId: existing.contractId,
-          companyId: existing.companyId,
-          counterpartyId: existing.counterpartyId,
-          companyBankAccountId: this.resolveBankAccountId(
-            company?.bankAccounts,
-            undefined,
-            existing.currency
-          ),
-          counterpartyBankAccountId: this.resolveBankAccountId(
-            cp?.bankAccounts,
-            undefined,
-            existing.currency
-          ),
-          amount: remaining,
-          currency: existing.currency,
-          paymentDate: today,
-          method: 'bank_transfer',
-          documentNumber: `${this.texts().payments.docCodeOutgoing}-${today.slice(0, 4)}/AUTO-${existing.number.slice(-3)}`,
-          notes: this.texts().payments.fullInvoicePaymentNote(existing.number),
-        });
-        return;
-      }
-    }
-
-    const paidDate =
-      status === 'paid'
-        ? existing.paidDate || today
-        : status === 'cancelled' || status === 'draft'
-        ? undefined
-        : existing.paidDate;
-    const updated: Invoice = { ...existing, status, paidDate };
-    this.invoices = this.invoices.map((inv) => (inv.id === id ? updated : inv));
-    this.saveInvoices();
-    this.logActivity('status_change', 'invoice', updated.number, this.texts().invoices.statusTo(status));
-    this.addNotification(
-      status === 'paid' ? 'success' : 'info',
-      this.texts().invoices.statusUpdatedTitle,
-      `${updated.number} → ${status}`
-    );
-    this.notify();
-  }
-
-  public deleteInvoice(id: string): void {
-    const target = this.invoices.find((inv) => inv.id === id);
-    if (!target) return;
-    if (this.isInvoiceLocked(target)) {
-      this.notifyLockedState(this.texts().rbac.lockedInvoiceFinal(target.number));
-      return;
-    }
-    if (!this.requirePerm('finance:invoice:delete', { projectId: target.projectId })) return;
-    this.invoices = this.invoices.filter((inv) => inv.id !== id);
-    this.saveInvoices();
-
-    const hadPayments = this.payments.some((p) => p.invoiceId === id);
-    if (hadPayments) {
-      this.payments = this.payments.filter((p) => p.invoiceId !== id);
-      this.savePayments();
-    }
-
-    if (target.calculationId) {
-      let linkedChanged = false;
-      this.calculations = this.calculations.map((c) => {
-        if (c.id !== target.calculationId) return c;
-        linkedChanged = true;
-        return {
-          ...c,
-          invoiceId: undefined,
-          status: c.status === 'invoiced' ? 'approved' : c.status,
-        };
-      });
-      if (linkedChanged) {
-        this.saveCalculations();
-        this.syncInvariantBillingStates(true);
-      }
-    }
-
-    this.logActivity('delete', 'invoice', target.number, this.texts().invoices.deletedText);
-    this.addNotification('warning', this.texts().invoices.deletedText, target.number);
-    this.notify();
-  }
-
-  // --- Invoice Payments & Due-Date Control ---
-  public getInvoicePayments(invoiceId: string): InvoicePayment[] {
-    return this.payments
-      .filter((p) => p.invoiceId === invoiceId)
-      .sort((a, b) => (b.paymentDate + b.createdAt).localeCompare(a.paymentDate + a.createdAt));
-  }
-
-  public getInvoicePaidAmount(invoiceId: string): number {
-    const sum = this.payments
-      .filter((p) => p.invoiceId === invoiceId)
-      .reduce((acc, p) => acc + (Number(p.amount) || 0), 0);
-    return Math.round(sum * 100) / 100;
-  }
-
-  public getInvoiceRemainingAmount(invoice: Invoice): number {
-    if (invoice.status === 'cancelled') return 0;
-    const paid = this.getInvoicePaidAmount(invoice.id);
-    return Math.max(0, Math.round((invoice.totalAmount - paid) * 100) / 100);
-  }
-
-  public getInvoiceDueControl(invoice: Invoice): {
-    state: 'paid' | 'overdue' | 'due_soon' | 'on_track' | 'draft' | 'cancelled';
-    daysDelta: number;
-  } {
-    if (invoice.status === 'cancelled') return { state: 'cancelled', daysDelta: 0 };
-    if (invoice.status === 'draft') return { state: 'draft', daysDelta: 0 };
-
-    const toDayMs = (iso: string): number | null => {
-      if (!iso) return null;
-      const parts = iso.split('-').map(Number);
-      if (parts.length !== 3 || parts.some(isNaN)) return null;
-      return Date.UTC(parts[0], parts[1] - 1, parts[2]);
-    };
-
-    const dueMs = toDayMs(invoice.dueDate);
-    const paid = this.getInvoicePaidAmount(invoice.id);
-    if (invoice.status === 'paid' || (invoice.totalAmount > 0 && paid >= invoice.totalAmount)) {
-      const paidMs = toDayMs(invoice.paidDate || '');
-      const delta = dueMs !== null && paidMs !== null ? Math.round((dueMs - paidMs) / 86400000) : 0;
-      return { state: 'paid', daysDelta: delta };
-    }
-
-    const now = new Date();
-    const todayMs = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
-    if (dueMs === null) return { state: 'on_track', daysDelta: 0 };
-
-    const daysLeft = Math.round((dueMs - todayMs) / 86400000);
-    if (daysLeft < 0) return { state: 'overdue', daysDelta: Math.abs(daysLeft) };
-    if (daysLeft <= 5) return { state: 'due_soon', daysDelta: daysLeft };
-    return { state: 'on_track', daysDelta: daysLeft };
-  }
-
-  public syncOverdueInvoices(shouldNotify = true): number {
-    const today = new Date().toISOString().slice(0, 10);
-    let count = 0;
-    this.invoices = this.invoices.map((inv) => {
-      if (inv.status !== 'issued' && inv.status !== 'sent') return inv;
-      const remaining = this.getInvoiceRemainingAmount(inv);
-      if (inv.dueDate && inv.dueDate < today && remaining > 0) {
-        count += 1;
-        return { ...inv, status: 'overdue' as InvoiceStatus };
-      }
-      return inv;
-    });
-    if (count > 0) {
-      this.saveInvoices();
-      if (shouldNotify) {
-        this.notify();
-      }
-    }
-    return count;
-  }
-
-  private reconcileInvoiceAfterPayments(
-    invoiceId: string,
-    preferredStatusOnZero: InvoiceStatus = 'sent'
-  ): void {
-    const inv = this.invoices.find((i) => i.id === invoiceId);
-    if (!inv || inv.status === 'cancelled') return;
-
-    const invPayments = this.getInvoicePayments(invoiceId);
-    const paid = this.getInvoicePaidAmount(invoiceId);
-    const today = new Date().toISOString().slice(0, 10);
-
-    let nextStatus: InvoiceStatus = inv.status;
-    let nextPaidDate: string | undefined = inv.paidDate;
-
-    if (inv.totalAmount > 0 && paid >= inv.totalAmount) {
-      nextStatus = 'paid';
-      nextPaidDate = invPayments[0]?.paymentDate || inv.paidDate || today;
-    } else if (paid > 0) {
-      nextStatus = 'partially_paid';
-      nextPaidDate = undefined;
-    } else {
-      nextPaidDate = undefined;
-      if (inv.status === 'paid' || inv.status === 'partially_paid') {
-        nextStatus = inv.dueDate && inv.dueDate < today ? 'overdue' : preferredStatusOnZero;
-      }
-    }
-
-    if (nextStatus !== inv.status || nextPaidDate !== inv.paidDate) {
-      this.invoices = this.invoices.map((i) =>
-        i.id === invoiceId ? { ...i, status: nextStatus, paidDate: nextPaidDate } : i
-      );
-      this.saveInvoices();
-    }
-  }
-
-  public inferPaymentDirection(counterpartyId?: string): PaymentDirection {
-    if (!counterpartyId) return 'incoming';
-    const cp = this.counterparties.find((c) => c.id === counterpartyId);
-    if (cp && (cp.type === 'vendor' || cp.type === 'contractor')) {
-      return 'outgoing';
-    }
-    return 'incoming';
-  }
-
-  public resolveBankAccountId(
-    accounts: BankRequisite[] | undefined,
-    preferredId?: string,
-    currency?: string
-  ): string | undefined {
-    if (!accounts || accounts.length === 0) return undefined;
-    if (preferredId && accounts.some((a) => a.id === preferredId)) {
-      return preferredId;
-    }
-    if (currency) {
-      const defaultMatching = accounts.find((a) => a.isDefault && a.currency === currency);
-      if (defaultMatching) return defaultMatching.id;
-      const anyMatching = accounts.find((a) => a.currency === currency);
-      if (anyMatching) return anyMatching.id;
-    }
-    return accounts.find((a) => a.isDefault)?.id || accounts[0].id;
-  }
-
-  public formatBankRequisiteShort(acc: BankRequisite): string {
-    const clean = acc.accountNumber.replace(/\s+/g, '');
-    const tail = clean.length >= 4 ? `•••• ${clean.slice(-4)}` : clean;
-    return `${acc.bankName} · ${acc.currency} · ${tail}`;
-  }
-
-  public getPaymentCompanyAccount(payment: InvoicePayment): BankRequisite | undefined {
-    const company = this.companies.find((c) => c.id === payment.companyId);
-    if (!company?.bankAccounts || company.bankAccounts.length === 0) return undefined;
-    if (payment.companyBankAccountId) {
-      const exact = company.bankAccounts.find((a) => a.id === payment.companyBankAccountId);
-      if (exact) return exact;
-    }
-    return undefined;
-  }
-
-  public getPaymentCounterpartyAccount(payment: InvoicePayment): BankRequisite | undefined {
-    const cp = this.counterparties.find((c) => c.id === payment.counterpartyId);
-    if (!cp?.bankAccounts || cp.bankAccounts.length === 0) return undefined;
-    if (payment.counterpartyBankAccountId) {
-      const exact = cp.bankAccounts.find((a) => a.id === payment.counterpartyBankAccountId);
-      if (exact) return exact;
-    }
-    return undefined;
-  }
-
-  public getPaymentCompanyRequisitesLabel(payment: InvoicePayment): string {
-    const acc = this.getPaymentCompanyAccount(payment);
-    if (acc) return this.formatBankRequisiteShort(acc);
-    return payment.companyBankSnapshot || '';
-  }
-
-  public getPaymentCounterpartyRequisitesLabel(payment: InvoicePayment): string {
-    const acc = this.getPaymentCounterpartyAccount(payment);
-    if (acc) return this.formatBankRequisiteShort(acc);
-    return payment.counterpartyBankSnapshot || '';
-  }
-
-  public addInvoicePayment(
-    data: Omit<InvoicePayment, 'id' | 'createdAt' | 'direction'> & { direction?: PaymentDirection }
-  ): InvoicePayment | null {
-    const linkedProjectId =
-      this.invoices.find((i) => i.id === data.invoiceId)?.projectId ||
-      this.contracts.find((c) => c.id === data.contractId)?.projectId;
-    if (!this.requirePerm('finance:payment:record_payment', { projectId: linkedProjectId })) {
-      return null;
-    }
-    const amount = Math.max(0.01, Math.round((Number(data.amount) || 0) * 100) / 100);
-    const direction: PaymentDirection =
-      data.direction || this.inferPaymentDirection(data.counterpartyId);
-    const company = this.companies.find((c) => c.id === data.companyId);
-    const cp = this.counterparties.find((c) => c.id === data.counterpartyId);
-    const companyBankAccountId = this.resolveBankAccountId(
-      company?.bankAccounts,
-      data.companyBankAccountId,
-      data.currency
-    );
-    const counterpartyBankAccountId = this.resolveBankAccountId(
-      cp?.bankAccounts,
-      data.counterpartyBankAccountId,
-      data.currency
-    );
-    const compAcc = company?.bankAccounts?.find((a) => a.id === companyBankAccountId);
-    const cpAcc = cp?.bankAccounts?.find((a) => a.id === counterpartyBankAccountId);
-
-    const payment: InvoicePayment = {
-      ...data,
-      direction,
-      companyBankAccountId,
-      counterpartyBankAccountId,
-      companyBankSnapshot:
-        data.companyBankSnapshot || (compAcc ? this.formatBankRequisiteShort(compAcc) : undefined),
-      counterpartyBankSnapshot:
-        data.counterpartyBankSnapshot || (cpAcc ? this.formatBankRequisiteShort(cpAcc) : undefined),
-      amount,
-      documentNumber: data.documentNumber.trim(),
-      notes: data.notes.trim(),
-      id: `pay-${Date.now()}-${Math.random().toString(36).substring(2, 5)}`,
-      createdAt: new Date().toISOString(),
-    };
-    this.payments = [payment, ...this.payments];
-    this.savePayments();
-    if (payment.invoiceId) {
-      this.reconcileInvoiceAfterPayments(payment.invoiceId);
-    }
-
-    const inv = payment.invoiceId ? this.invoices.find((i) => i.id === payment.invoiceId) : undefined;
-    const sym = this.getCurrencySymbol(payment.currency);
-    const isFull = inv ? inv.status === 'paid' : false;
-    const dirPrefix = direction === 'outgoing' ? this.texts().payments.outgoingPrefix : this.texts().payments.incomingPrefix;
-    const targetName = inv
-      ? `${inv.number}${payment.documentNumber ? ` · ${payment.documentNumber}` : ''}`
-      : payment.documentNumber || company?.name || payment.id;
-    this.logActivity(
-      'create',
-      'payment',
-      targetName,
-      this.texts().payments.paidLine(dirPrefix, compAcc ? ` (${compAcc.bankName})` : '', `${payment.amount.toLocaleString(getTranslation(this.customization.language).common.locale)} ${sym}`),
-      payment.id
-    );
-    this.addNotification(
-      'success',
-      isFull ? this.texts().payments.invoicePaidFull : this.texts().payments.recorded(dirPrefix),
-      this.texts().payments.paymentLine(inv?.number || company?.name || '', `${payment.amount.toLocaleString(getTranslation(this.customization.language).common.locale)} ${sym}`),
-      { targetType: 'payment', targetId: payment.id }
-    );
-    this.notify();
-    return payment;
-  }
-
-  public reconcileBankStatementLines(
-    matches: Array<{
-      invoiceId: string;
-      amount: number;
-      currency: BankCurrency;
-      paymentDate: string;
-      documentNumber: string;
-      direction: PaymentDirection;
-      companyBankAccountId?: string;
-      counterpartyId?: string;
-      companyId?: string;
-      contractId?: string;
-      purpose?: string;
-    }>
-  ): { createdCount: number; skippedCount: number } {
-    if (!this.requirePerm('finance:payment:record_payment')) {
-      return { createdCount: 0, skippedCount: matches.length };
-    }
-
-    let createdCount = 0;
-    let skippedCount = 0;
-    const touchedInvoiceIds = new Set<string>();
-    const createdPayments: InvoicePayment[] = [];
-
-    for (const m of matches) {
-      const inv = this.invoices.find((i) => i.id === m.invoiceId);
-      const amount = Math.round((Number(m.amount) || 0) * 100) / 100;
-      if (!inv || amount <= 0) {
-        skippedCount += 1;
-        continue;
-      }
-
-      const companyId = m.companyId || inv.companyId;
-      const counterpartyId = m.counterpartyId || inv.counterpartyId;
-      const contractId = m.contractId || inv.contractId;
-      const company = this.companies.find((c) => c.id === companyId);
-      const cp = this.counterparties.find((c) => c.id === counterpartyId);
-      const companyBankAccountId = this.resolveBankAccountId(
-        company?.bankAccounts,
-        m.companyBankAccountId,
-        m.currency
-      );
-      const counterpartyBankAccountId = this.resolveBankAccountId(
-        cp?.bankAccounts,
-        undefined,
-        m.currency
-      );
-      const compAcc = company?.bankAccounts?.find((a) => a.id === companyBankAccountId);
-      const cpAcc = cp?.bankAccounts?.find((a) => a.id === counterpartyBankAccountId);
-
-      const payment: InvoicePayment = {
-        id: `pay-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
-        direction: m.direction || 'incoming',
-        invoiceId: inv.id,
-        contractId,
-        companyId,
-        counterpartyId,
-        companyBankAccountId,
-        counterpartyBankAccountId,
-        companyBankSnapshot: compAcc ? this.formatBankRequisiteShort(compAcc) : undefined,
-        counterpartyBankSnapshot: cpAcc ? this.formatBankRequisiteShort(cpAcc) : undefined,
-        amount,
-        currency: m.currency || inv.currency,
-        paymentDate: m.paymentDate,
-        method: 'bank_transfer',
-        documentNumber: (m.documentNumber || '').trim(),
-        notes: (m.purpose || '').trim(),
-        createdAt: new Date().toISOString(),
-      };
-
-      createdPayments.push(payment);
-      touchedInvoiceIds.add(inv.id);
-      createdCount += 1;
-    }
-
-    if (createdPayments.length > 0) {
-      this.payments = [...createdPayments, ...this.payments];
-      this.savePayments();
-      for (const invId of touchedInvoiceIds) {
-        this.reconcileInvoiceAfterPayments(invId);
-      }
-
-      const t = getTranslation(this.customization.language);
-      this.logActivity(
-        'create',
-        'payment',
-        t.payments.bankImportTitle,
-        t.payments.bankImportSummary(createdCount, skippedCount)
-      );
-      this.addNotification(
-        'success',
-        t.payments.bankImportTitle,
-        t.payments.bankImportSummary(createdCount, skippedCount),
-        { targetType: 'payment' }
-      );
-      this.notify();
-    }
-
-    return { createdCount, skippedCount };
-  }
-
-  public getDueContractBillingOccurrences(
-    contractId?: string,
-    asOfDate: string = new Date().toISOString().slice(0, 10)
-  ): Array<{ contract: Contract; occurrenceDate: string }> {
-    const list: Array<{ contract: Contract; occurrenceDate: string }> = [];
-    const scope = contractId
-      ? this.contracts.filter((c) => c.id === contractId)
-      : this.contracts;
-    for (const c of scope) {
-      if (c.status === 'terminated' || c.status === 'draft') continue;
-      if (!c.billingSchedule?.enabled) continue;
-      const dueDates = getDueContractOccurrences(c, asOfDate);
-      for (const occ of dueDates) {
-        list.push({ contract: c, occurrenceDate: occ });
-      }
-    }
-    return list;
-  }
-
-  public runContractBillingSchedules(
-    contractId?: string,
-    options: {
-      asOfDate?: string;
-      forceNext?: boolean;
-      silent?: boolean;
-      onlyAutoOnLoad?: boolean;
-      bypassAuth?: boolean;
-    } = {}
-  ): { createdCount: number; createdNumbers: string[] } {
-    const asOfDate = options.asOfDate || new Date().toISOString().slice(0, 10);
-    const scope = contractId
-      ? this.contracts.filter((c) => c.id === contractId)
-      : this.contracts;
-
-    let createdCount = 0;
-    const createdNumbers: string[] = [];
-    let contractsChanged = false;
-    let calcsChanged = false;
-    let invoicesChanged = false;
-
-    const updatedContracts = this.contracts.map((contract) => {
-      if (!scope.some((s) => s.id === contract.id)) return contract;
-      const schedule = contract.billingSchedule;
-      if (!schedule || !schedule.enabled) return contract;
-      if (contract.status === 'terminated' || contract.status === 'draft') return contract;
-      if (options.onlyAutoOnLoad && !schedule.autoGenerateOnLoad) return contract;
-
-      if (!options.bypassAuth) {
-        const perm: PermissionKey =
-          schedule.target === 'invoice_draft'
-            ? 'finance:invoice:create'
-            : 'finance:calculation:create';
-        if (!this.canInProject(perm, contract.projectId)) return contract;
-      }
-
-      let occurrences = getDueContractOccurrences(contract, asOfDate);
-      if (occurrences.length === 0 && options.forceNext) {
-        const upcoming = getUpcomingContractOccurrences(contract, asOfDate, 1);
-        if (upcoming.length > 0) {
-          occurrences = [upcoming[0]];
-        } else {
-          const already = new Set(
-            (schedule.generatedPeriods || []).map((g) => g.occurrenceDate.slice(0, 10))
-          );
-          if (!already.has(asOfDate)) {
-            occurrences = [asOfDate];
-          }
-        }
-      }
-
-      if (occurrences.length === 0) return contract;
-
-      const generatedRecords: ContractBillingGeneratedRecord[] = [
-        ...(schedule.generatedPeriods || []),
-      ];
-      const freq = inferFrequencyFromRRule(
-        schedule.rrule,
-        contract.billingFrequency || 'monthly'
-      );
-
-      for (const occDate of occurrences) {
-        const { periodStart, periodEnd } = computeBillingPeriodWindow(
-          occDate,
-          freq,
-          schedule.rrule
-        );
-        const nowIso = new Date().toISOString();
-        const t = getTranslation(this.customization.language);
-        const defaultTitle =
-          schedule.lineTitle?.trim() ||
-          t.contracts.billingLineFallback(contract.title, periodStart, periodEnd);
-
-        const calcItems: CalculationItem[] = [];
-        let totalHours = 0;
-        let billableHours = 0;
-        let nonBillableHours = 0;
-        let subtotalAmount = 0;
-
-        if (schedule.billingMode === 'unbilled_time_expenses' && contract.projectId) {
-          const lockedSourceIds = new Set<string>();
-          for (const c of this.calculations) {
-            for (const item of c.items || []) {
-              if (item.sourceId) lockedSourceIds.add(item.sourceId);
-            }
-          }
-
-          const entries = this.timeEntries.filter(
-            (te) =>
-              te.projectId === contract.projectId &&
-              te.date >= periodStart &&
-              te.date <= periodEnd &&
-              te.status !== 'locked' &&
-              !lockedSourceIds.has(te.id)
-          );
-          for (const te of entries) {
-            const user = this.users.find((u) => u.id === te.userId);
-            const task = this.tasks.find((tk) => tk.id === te.taskId);
-            const rubRate = this.getEffectiveHourlyRateRub(user, te.category);
-            const unitRate =
-              contract.currency === 'RUB'
-                ? rubRate
-                : Math.round(
-                    this.convertCurrency(rubRate, 'RUB', contract.currency, false, te.date) *
-                      100
-                  ) / 100;
-            const amt = te.billable ? Math.round(te.hours * unitRate * 100) / 100 : 0;
-            totalHours += te.hours;
-            if (te.billable) billableHours += te.hours;
-            else nonBillableHours += te.hours;
-            subtotalAmount += amt;
-            calcItems.push({
-              id: `ci-ret-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
-              itemType: 'time_entry',
-              sourceId: te.id,
-              date: te.date,
-              taskId: te.taskId,
-              userId: te.userId,
-              title: task ? `${task.id} · ${te.description || task.title}` : te.description,
-              quantity: te.hours,
-              unit: 'ч',
-              billable: te.billable,
-              baseRate: unitRate,
-              unitPrice: te.billable ? unitRate : 0,
-              amount: amt,
-            });
-          }
-
-          const exps = this.expenses.filter(
-            (ex) =>
-              ex.projectId === contract.projectId &&
-              ex.date >= periodStart &&
-              ex.date <= periodEnd &&
-              ex.status !== 'locked' &&
-              ex.status !== 'rejected' &&
-              ex.billable &&
-              !lockedSourceIds.has(ex.id)
-          );
-          for (const ex of exps) {
-            const unitAmt =
-              ex.currency === contract.currency
-                ? ex.amount
-                : Math.round(
-                    this.convertCurrency(
-                      ex.amount,
-                      ex.currency,
-                      contract.currency,
-                      false,
-                      ex.date
-                    ) * 100
-                  ) / 100;
-            subtotalAmount += unitAmt;
-            calcItems.push({
-              id: `ci-ret-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
-              itemType: 'expense',
-              sourceId: ex.id,
-              date: ex.date,
-              taskId: ex.taskId,
-              userId: ex.userId,
-              title: ex.title,
-              quantity: 1,
-              unit: 'усл.',
-              billable: true,
-              baseRate: unitAmt,
-              unitPrice: unitAmt,
-              amount: unitAmt,
-            });
-          }
-        }
-
-        if (calcItems.length === 0) {
-          const baseAmt = Math.max(0, Number(schedule.retainerAmount) || contract.amount || 0);
-          subtotalAmount = baseAmt;
-          calcItems.push({
-            id: `ci-ret-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
-            itemType: 'manual',
-            date: occDate,
-            title: defaultTitle,
-            quantity: 1,
-            unit: 'мес.',
-            billable: true,
-            baseRate: baseAmt,
-            unitPrice: baseAmt,
-            amount: baseAmt,
-          });
-        }
-
-        subtotalAmount = Math.round(subtotalAmount * 100) / 100;
-
-        if (schedule.target === 'invoice_draft') {
-          const vatRate: 0 | 10 | 20 =
-            schedule.vatRate === 0 || schedule.vatRate === 10 || schedule.vatRate === 20
-              ? schedule.vatRate
-              : 20;
-          const vatAmount = Math.round(subtotalAmount * (vatRate / 100) * 100) / 100;
-          const totalAmount = Math.round((subtotalAmount + vatAmount) * 100) / 100;
-          const seq = this.invoices.length + 1;
-          const invNumber = `${t.contracts.billingInvoicePrefix}-${occDate.slice(0, 4)}/${String(seq).padStart(3, '0')}`;
-          const termDays = Math.max(1, Number(schedule.paymentTermDays) || 14);
-          const [oy, om, od] = occDate.split('-').map(Number);
-          const dueDt = new Date(oy, (om || 1) - 1, (od || 1) + termDays);
-          const dueDate = `${dueDt.getFullYear()}-${String(dueDt.getMonth() + 1).padStart(2, '0')}-${String(dueDt.getDate()).padStart(2, '0')}`;
-
-          const lineItems: InvoiceLineItem[] = calcItems.map((ci) => ({
-            id: `ili-ret-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
-            title: ci.title,
-            quantity: ci.quantity,
-            unit: ci.unit,
-            unitPrice: ci.unitPrice,
-            amount: ci.amount,
-            sourceType: ci.itemType,
-            sourceId: ci.sourceId,
-          }));
-
-          const newInv: Invoice = {
-            id: `inv-${Date.now()}-${Math.random().toString(36).substring(2, 5)}`,
-            number: invNumber,
-            contractId: contract.id,
-            projectId: contract.projectId,
-            companyId: contract.companyId,
-            counterpartyId: contract.counterpartyId,
-            issueDate: occDate,
-            dueDate,
-            currency: contract.currency,
-            vatRate,
-            subtotal: subtotalAmount,
-            vatAmount,
-            totalAmount,
-            status: 'draft',
-            items: lineItems,
-            notes: `${contract.number} · ${periodStart} — ${periodEnd}`,
-            createdAt: nowIso,
-          };
-
-          this.invoices = [newInv, ...this.invoices];
-          invoicesChanged = true;
-          createdCount += 1;
-          createdNumbers.push(newInv.number);
-          generatedRecords.unshift({
-            occurrenceDate: occDate,
-            periodStart,
-            periodEnd,
-            target: 'invoice_draft',
-            entityId: newInv.id,
-            entityNumber: newInv.number,
-            amount: newInv.totalAmount,
-            generatedAt: nowIso,
-            autoGenerated: Boolean(options.onlyAutoOnLoad),
-          });
-        } else {
-          const seq = this.calculations.length + 1;
-          const calcNumber = `${t.contracts.billingCalcPrefix}-${occDate.slice(0, 4)}/${String(seq).padStart(3, '0')}`;
-          const newCalc: Calculation = {
-            id: `calc-${Date.now()}-${Math.random().toString(36).substring(2, 5)}`,
-            number: calcNumber,
-            contractId: contract.id,
-            projectId: contract.projectId,
-            companyId: contract.companyId,
-            counterpartyId: contract.counterpartyId,
-            frequency: freq,
-            periodStart,
-            periodEnd,
-            includePriorUnaccounted: true,
-            currency: contract.currency,
-            status: 'draft',
-            totalHours: Math.round(totalHours * 100) / 100,
-            billableHours: Math.round(billableHours * 100) / 100,
-            nonBillableHours: Math.round(nonBillableHours * 100) / 100,
-            billableAmount: subtotalAmount,
-            items: calcItems,
-            notes: `${contract.number} · ${periodStart} — ${periodEnd}`,
-            createdAt: nowIso,
-          };
-
-          this.calculations = [newCalc, ...this.calculations];
-          calcsChanged = true;
-          createdCount += 1;
-          createdNumbers.push(newCalc.number);
-          generatedRecords.unshift({
-            occurrenceDate: occDate,
-            periodStart,
-            periodEnd,
-            target: 'calculation_draft',
-            entityId: newCalc.id,
-            entityNumber: newCalc.number,
-            amount: newCalc.billableAmount,
-            generatedAt: nowIso,
-            autoGenerated: Boolean(options.onlyAutoOnLoad),
-          });
-        }
-      }
-
-      contractsChanged = true;
-      return {
-        ...contract,
-        billingSchedule: {
-          ...schedule,
-          lastRunAt: new Date().toISOString(),
-          generatedPeriods: generatedRecords,
-        },
-      };
-    });
-
-    if (contractsChanged) {
-      this.contracts = updatedContracts;
-      this.saveContracts();
-      if (calcsChanged) this.saveCalculations();
-      if (invoicesChanged) this.saveInvoices();
-      this.syncInvariantBillingStates(!options.silent);
-
-      if (!options.silent && createdCount > 0) {
-        const t = getTranslation(this.customization.language);
-        this.logActivity(
-          'create',
-          'contract',
-          createdNumbers.join(', '),
-          t.contracts.billingGeneratedSummary(createdCount, createdNumbers.join(', '))
-        );
-        this.addNotification(
-          'success',
-          t.contracts.billingGeneratedTitle,
-          t.contracts.billingGeneratedSummary(createdCount, createdNumbers.join(', ')),
-          { targetType: 'contract' }
-        );
-      }
-      if (!options.silent) {
-        this.notify();
-      }
-    }
-
-    return { createdCount, createdNumbers };
-  }
-
-  public updateInvoicePayment(updated: InvoicePayment): void {
-    const prev = this.payments.find((p) => p.id === updated.id);
-    if (!prev) return;
-    const linkedProjectId =
-      this.invoices.find((i) => i.id === updated.invoiceId)?.projectId ||
-      this.contracts.find((c) => c.id === updated.contractId)?.projectId;
-    if (!this.requirePerm('finance:payment:record_payment', { projectId: linkedProjectId })) return;
-    const amount = Math.max(0.01, Math.round((Number(updated.amount) || 0) * 100) / 100);
-    const company = this.companies.find((c) => c.id === updated.companyId);
-    const cp = this.counterparties.find((c) => c.id === updated.counterpartyId);
-    const companyBankAccountId = this.resolveBankAccountId(
-      company?.bankAccounts,
-      updated.companyBankAccountId,
-      updated.currency
-    );
-    const counterpartyBankAccountId = this.resolveBankAccountId(
-      cp?.bankAccounts,
-      updated.counterpartyBankAccountId,
-      updated.currency
-    );
-    const compAcc = company?.bankAccounts?.find((a) => a.id === companyBankAccountId);
-    const cpAcc = cp?.bankAccounts?.find((a) => a.id === counterpartyBankAccountId);
-
-    const nextPayment: InvoicePayment = {
-      ...prev,
-      ...updated,
-      amount,
-      companyBankAccountId,
-      counterpartyBankAccountId,
-      companyBankSnapshot: compAcc
-        ? this.formatBankRequisiteShort(compAcc)
-        : updated.companyBankSnapshot,
-      counterpartyBankSnapshot: cpAcc
-        ? this.formatBankRequisiteShort(cpAcc)
-        : updated.counterpartyBankSnapshot,
-      documentNumber: updated.documentNumber.trim(),
-      notes: updated.notes.trim(),
-    };
-
-    this.payments = this.payments.map((p) => (p.id === nextPayment.id ? nextPayment : p));
-    this.savePayments();
-
-    if (prev.invoiceId && prev.invoiceId !== nextPayment.invoiceId) {
-      this.reconcileInvoiceAfterPayments(prev.invoiceId, 'sent');
-    }
-    if (nextPayment.invoiceId) {
-      this.reconcileInvoiceAfterPayments(nextPayment.invoiceId, 'sent');
-    }
-
-    const inv = nextPayment.invoiceId
-      ? this.invoices.find((i) => i.id === nextPayment.invoiceId)
-      : undefined;
-    const targetName = inv
-      ? `${inv.number}${nextPayment.documentNumber ? ` · ${nextPayment.documentNumber}` : ''}`
-      : nextPayment.documentNumber || company?.name || nextPayment.id;
-    const sym = this.getCurrencySymbol(nextPayment.currency);
-    this.logActivity(
-      'update',
-      'payment',
-      targetName,
-      `${nextPayment.amount.toLocaleString(getTranslation(this.customization.language).common.locale)} ${sym}`,
-      nextPayment.id
-    );
-    this.addNotification(
-      'info',
-      targetName,
-      `${nextPayment.amount.toLocaleString(getTranslation(this.customization.language).common.locale)} ${sym}`,
-      { targetType: 'payment', targetId: nextPayment.id }
-    );
-    this.notify();
-  }
-
-  public deleteInvoicePayment(paymentId: string): void {
-    const target = this.payments.find((p) => p.id === paymentId);
-    if (!target) return;
-    const linkedProjectId =
-      this.invoices.find((i) => i.id === target.invoiceId)?.projectId ||
-      this.contracts.find((c) => c.id === target.contractId)?.projectId;
-    if (!this.requirePerm('finance:payment:delete', { projectId: linkedProjectId })) return;
-    this.payments = this.payments.filter((p) => p.id !== paymentId);
-    if (this.detailPaymentId === paymentId) {
-      this.detailPaymentId = this.payments[0]?.id || '';
-      if (this.activeView === 'payment-detail') {
-        this.activeView = 'payments';
-        this.syncHistory(true);
-      }
-    }
-    this.savePayments();
-    if (target.invoiceId) {
-      this.reconcileInvoiceAfterPayments(target.invoiceId, 'sent');
-    }
-
-    const inv = target.invoiceId ? this.invoices.find((i) => i.id === target.invoiceId) : undefined;
-    const sym = this.getCurrencySymbol(target.currency);
-    this.logActivity(
-      'delete',
-      'payment',
-      inv
-        ? `${inv.number}${target.documentNumber ? ` · ${target.documentNumber}` : ''}`
-        : target.documentNumber || target.id,
-      this.texts().payments.deletedMessage(`${target.amount.toLocaleString(getTranslation(this.customization.language).common.locale)} ${sym}`),
-      target.id
-    );
-    this.addNotification('warning', this.texts().payments.deletedTitle, `${target.amount.toLocaleString(getTranslation(this.customization.language).common.locale)} ${sym}`);
-    this.notify();
-  }
-
-  // --- Project & Project Members CRUD ---
   public addProject(data: Omit<Project, 'id'>): Project | null {
     if (!this.requirePerm('workspace:project:create')) return null;
     const members = data.members ? [...data.members] : [];
@@ -5278,26 +3667,6 @@ export class AppStore {
     if (this.chatMessages.length !== prevMsgLen) {
       this.saveChatMessages();
     }
-    const prevReqLen = this.requirements.length;
-    this.requirements = this.requirements.filter((r) => r.projectId !== id);
-    if (this.requirements.length !== prevReqLen) {
-      this.saveRequirements();
-    }
-    const prevSprintLen = this.sprints.length;
-    this.sprints = this.sprints.filter((s) => s.projectId !== id);
-    if (this.sprints.length !== prevSprintLen) {
-      this.saveSprints();
-    }
-    const prevEpicLen = this.epics.length;
-    this.epics = this.epics.filter((ep) => ep.projectId !== id);
-    if (this.epics.length !== prevEpicLen) {
-      this.saveEpics();
-    }
-    const prevFeatureLen = this.features.length;
-    this.features = this.features.filter((ft) => ft.projectId !== id);
-    if (this.features.length !== prevFeatureLen) {
-      this.saveFeatures();
-    }
     this.saveProjects();
     this.logActivity('delete', 'project', target.name, this.texts().projects.deletedActivity);
     this.addNotification('warning', this.texts().titleDeleted, this.texts().projects.deletedMessage(target.name));
@@ -5305,193 +3674,19 @@ export class AppStore {
   }
 
   // --- Sprint Planning CRUD & Lifecycle ---
-  public getProjectSprints(projectId: string): Sprint[] {
-    return this.sprints
-      .filter((s) => s.projectId === projectId)
-      .sort((a, b) => a.number - b.number || a.startDate.localeCompare(b.startDate));
-  }
 
-  public getActiveSprint(projectId: string): Sprint | undefined {
-    return this.sprints.find((s) => s.projectId === projectId && s.status === 'active');
-  }
 
-  public getSprintCapacityHours(projectId: string, startDate: string, endDate: string): number {
-    const project = this.projects.find((p) => p.id === projectId);
-    const breakdown = computeSprintCapacity(
-      project,
-      startDate,
-      endDate,
-      this.users,
-      this.absences,
-      this.productionCalendars,
-      this.customization.productionCalendarId
-    );
-    return breakdown.totalHours;
-  }
 
-  public addSprint(data: {
-    projectId: string;
-    name?: string;
-    goal: string;
-    startDate: string;
-    endDate?: string;
-    durationWeeks?: number;
-  }): Sprint | null {
-    if (!this.requirePerm('tasks:sprint:create', { projectId: data.projectId })) return null;
-    const project = this.projects.find((p) => p.id === data.projectId);
-    if (!project) return null;
 
-    const existing = this.getProjectSprints(data.projectId);
-    const nextNumber = existing.reduce((max, s) => Math.max(max, s.number || 0), 0) + 1;
-    const durationWeeks =
-      data.durationWeeks || resolveSprintDurationWeeks(project, this.customization);
-    const startDate = data.startDate || getNextMondayYmd();
-    const endDate = data.endDate || computeSprintEndDate(startDate, durationWeeks);
-    const name = (data.name || '').trim() || `Sprint ${nextNumber}`;
-    const goal = data.goal.trim();
-    const capacityHours = this.getSprintCapacityHours(project.id, startDate, endDate);
-    const now = new Date().toISOString();
 
-    const sprint: Sprint = {
-      id: `sp-${Date.now()}-${Math.random().toString(36).substring(2, 5)}`,
-      projectId: project.id,
-      number: nextNumber,
-      name,
-      goal,
-      startDate,
-      endDate,
-      status: 'planning',
-      capacityHours,
-      scopeChanges: [],
-      createdAt: now,
-      updatedAt: now,
-    };
 
-    this.sprints = [...this.sprints, sprint];
-    this.saveSprints();
-    this.logActivity(
-      'create',
-      'sprint',
-      `${project.key} · ${sprint.name}`,
-      this.texts().sprints.createdActivity(sprint.name, sprint.startDate, sprint.endDate),
-      sprint.id
-    );
-    this.addNotification('success', this.texts().sprints.createdTitle, `${project.key} · ${sprint.name}`);
-    this.notify();
-    return sprint;
-  }
 
-  public updateSprint(updated: Sprint): void {
-    const prev = this.sprints.find((s) => s.id === updated.id);
-    if (!prev) return;
-    if (!this.requirePerm('tasks:sprint:edit', { projectId: prev.projectId })) return;
 
-    const capacityHours = this.getSprintCapacityHours(
-      prev.projectId,
-      updated.startDate,
-      updated.endDate
-    );
-    const next: Sprint = {
-      ...prev,
-      ...updated,
-      name: updated.name.trim() || prev.name,
-      goal: updated.goal.trim(),
-      capacityHours,
-      updatedAt: new Date().toISOString(),
-    };
-    this.sprints = this.sprints.map((s) => (s.id === next.id ? next : s));
-    this.saveSprints();
-    this.logActivity('update', 'sprint', next.name, this.texts().sprints.updatedActivity, next.id);
-    this.addNotification('info', this.texts().sprints.updatedTitle, next.name);
-    this.notify();
-  }
 
-  public deleteSprint(sprintId: string): void {
-    const sp = this.sprints.find((s) => s.id === sprintId);
-    if (!sp) return;
-    if (!this.requirePerm('tasks:sprint:delete', { projectId: sp.projectId })) return;
 
-    this.sprints = this.sprints.filter((s) => s.id !== sprintId);
-    let tasksChanged = false;
-    this.tasks = this.tasks.map((tk) => {
-      if (tk.sprintId === sprintId) {
-        tasksChanged = true;
-        return { ...tk, sprintId: undefined, updatedAt: new Date().toISOString() };
-      }
-      return tk;
-    });
-    this.saveSprints();
-    if (tasksChanged) this.saveTasks();
-    this.logActivity('delete', 'sprint', sp.name, this.texts().sprints.deletedActivity, sp.id);
-    this.addNotification('warning', this.texts().sprints.deletedTitle, sp.name);
-    this.notify();
-  }
 
-  public assignTaskToSprint(taskId: string, targetSprintId: string | undefined): void {
-    const task = this.tasks.find((t) => t.id === taskId);
-    if (!task) return;
-    if (!this.requirePerm('tasks:sprint:plan', { projectId: task.projectId })) return;
 
-    const prevSprintId = task.sprintId || undefined;
-    const nextSprintId = targetSprintId || undefined;
-    if (prevSprintId === nextSprintId) return;
 
-    const now = new Date().toISOString();
-    let sprintsChanged = false;
-
-    const updatedSprints = this.sprints.map((sp) => {
-      if (sp.id === prevSprintId && sp.committedAt) {
-        sprintsChanged = true;
-        const changes: SprintScopeChange[] = [...(sp.scopeChanges || [])];
-        const openIdx = changes.findIndex((c) => c.taskId === taskId && !c.removedAt);
-        if (openIdx >= 0) {
-          changes[openIdx] = { ...changes[openIdx], removedAt: now };
-        } else {
-          changes.push({
-            taskId,
-            addedAt: sp.committedAt,
-            removedAt: now,
-            estimatedHours: task.estimatedHours,
-          });
-        }
-        return { ...sp, scopeChanges: changes, updatedAt: now };
-      }
-      if (sp.id === nextSprintId && sp.committedAt) {
-        sprintsChanged = true;
-        const changes: SprintScopeChange[] = [
-          ...(sp.scopeChanges || []),
-          {
-            taskId,
-            addedAt: now,
-            estimatedHours: task.estimatedHours,
-          },
-        ];
-        return { ...sp, scopeChanges: changes, updatedAt: now };
-      }
-      return sp;
-    });
-
-    this.tasks = this.tasks.map((t) =>
-      t.id === taskId ? { ...t, sprintId: nextSprintId, updatedAt: now } : t
-    );
-    this.saveTasks();
-    if (sprintsChanged) {
-      this.sprints = updatedSprints;
-      this.saveSprints();
-    }
-
-    const nextSprint = nextSprintId ? this.sprints.find((s) => s.id === nextSprintId) : undefined;
-    this.logActivity(
-      'update',
-      'task',
-      task.title,
-      nextSprint
-        ? this.texts().sprints.taskMovedToSprint(nextSprint.name)
-        : this.texts().sprints.taskMovedToBacklog,
-      task.id
-    );
-    this.notify();
-  }
 
   public reorderBacklogTasks(projectId: string, orderedTaskIds: string[]): void {
     if (!this.requirePerm('tasks:sprint:plan', { projectId })) return;
@@ -5506,358 +3701,32 @@ export class AppStore {
     this.notify();
   }
 
-  public startSprint(sprintId: string): void {
-    const sp = this.sprints.find((s) => s.id === sprintId);
-    if (!sp || sp.status !== 'planning') return;
-    if (!this.requirePerm('tasks:sprint:plan', { projectId: sp.projectId })) return;
 
-    const now = new Date().toISOString();
-    const spTasks = this.tasks.filter((t) => t.sprintId === sprintId);
-    const committedHours =
-      Math.round(spTasks.reduce((sum, t) => sum + (Number(t.estimatedHours) || 0), 0) * 10) / 10;
-    const capacityHours = this.getSprintCapacityHours(sp.projectId, sp.startDate, sp.endDate);
 
-    // Promote any 'backlog' status tasks inside the sprint into 'todo' cleanly
-    let tasksChanged = false;
-    this.tasks = this.tasks.map((t) => {
-      if (t.sprintId === sprintId && t.status === 'backlog') {
-        tasksChanged = true;
-        return { ...t, status: 'todo', updatedAt: now };
-      }
-      return t;
-    });
 
-    this.sprints = this.sprints.map((s) =>
-      s.id === sprintId
-        ? {
-            ...s,
-            status: 'active' as SprintStatus,
-            committedAt: now,
-            committedHours,
-            capacityHours,
-            updatedAt: now,
-          }
-        : s
-    );
 
-    if (tasksChanged) this.saveTasks();
-    this.saveSprints();
-    this.logActivity(
-      'status_change',
-      'sprint',
-      sp.name,
-      this.texts().sprints.startedActivity(committedHours),
-      sp.id
-    );
-    this.addNotification('success', this.texts().sprints.startedTitle, sp.name);
-    this.notify();
-  }
 
-  public closeSprint(
-    sprintId: string,
-    options: {
-      reviewNotes?: string;
-      unfinishedAction: 'backlog' | 'existing_sprint' | 'new_sprint';
-      targetSprintId?: string;
-    }
-  ): Sprint | null {
-    const sp = this.sprints.find((s) => s.id === sprintId);
-    if (!sp || sp.status === 'closed') return null;
-    if (!this.requirePerm('tasks:sprint:close', { projectId: sp.projectId })) return null;
-
-    const project = this.projects.find((p) => p.id === sp.projectId);
-    const now = new Date().toISOString();
-    const spTasks = this.tasks.filter((t) => t.sprintId === sprintId);
-    const doneCount = spTasks.filter((t) => t.status === 'done').length;
-    const unfinishedIds = new Set(spTasks.filter((t) => t.status !== 'done').map((t) => t.id));
-
-    let carryTargetId: string | undefined;
-    if (options.unfinishedAction === 'existing_sprint' && options.targetSprintId) {
-      carryTargetId = options.targetSprintId;
-    } else if (options.unfinishedAction === 'new_sprint' && project) {
-      const nextNum =
-        this.getProjectSprints(project.id).reduce((max, s) => Math.max(max, s.number || 0), 0) + 1;
-      const durationWeeks = resolveSprintDurationWeeks(project, this.customization);
-      const nextStart = addDaysYmd(sp.endDate, 1);
-      const nextEnd = computeSprintEndDate(nextStart, durationWeeks);
-      const createdNext: Sprint = {
-        id: `sp-${Date.now()}-${Math.random().toString(36).substring(2, 5)}`,
-        projectId: project.id,
-        number: nextNum,
-        name: `Sprint ${nextNum}`,
-        goal: sp.goal,
-        startDate: nextStart,
-        endDate: nextEnd,
-        status: 'planning',
-        capacityHours: this.getSprintCapacityHours(project.id, nextStart, nextEnd),
-        scopeChanges: [],
-        createdAt: now,
-        updatedAt: now,
-      };
-      this.sprints = [...this.sprints, createdNext];
-      carryTargetId = createdNext.id;
-    }
-
-    if (unfinishedIds.size > 0) {
-      this.tasks = this.tasks.map((t) =>
-        unfinishedIds.has(t.id) ? { ...t, sprintId: carryTargetId, updatedAt: now } : t
-      );
-      this.saveTasks();
-    }
-
-    const closedSprint: Sprint = {
-      ...sp,
-      status: 'closed',
-      closedAt: now,
-      reviewNotes: (options.reviewNotes || '').trim() || undefined,
-      updatedAt: now,
-    };
-    this.sprints = this.sprints.map((s) => (s.id === sprintId ? closedSprint : s));
-    this.saveSprints();
-
-    this.logActivity(
-      'status_change',
-      'sprint',
-      closedSprint.name,
-      this.texts().sprints.closedActivity(doneCount, spTasks.length),
-      closedSprint.id
-    );
-    this.addNotification('success', this.texts().sprints.closedTitle, closedSprint.name);
-    this.notify();
-    return closedSprint;
-  }
-
-  public disableProjectSprints(projectId: string): void {
-    if (!this.requirePerm('workspace:project:edit', { projectId })) return;
-    const proj = this.projects.find((p) => p.id === projectId);
-    if (!proj) return;
-    const now = new Date().toISOString();
-
-    this.projects = this.projects.map((p) =>
-      p.id === projectId ? { ...p, sprintMode: 'none' as SprintMode } : p
-    );
-    let tasksChanged = false;
-    this.tasks = this.tasks.map((tk) => {
-      if (tk.projectId === projectId && tk.sprintId) {
-        tasksChanged = true;
-        return { ...tk, sprintId: undefined, updatedAt: now };
-      }
-      return tk;
-    });
-
-    this.saveProjects();
-    if (tasksChanged) this.saveTasks();
-    this.logActivity('update', 'project', proj.name, this.texts().projects.sprintsDisabledMsg(proj.name), proj.id);
-    this.addNotification('info', this.texts().projects.sprintsDisabledTitle, this.texts().projects.sprintsDisabledMsg(proj.name));
-    this.notify();
-  }
 
   // --- Epics & Features (Project Decomposition at Requirements Level) ---
-  public getProjectEpics(projectId: string): ProjectEpic[] {
-    return this.epics
-      .filter((ep) => ep.projectId === projectId)
-      .sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || a.code.localeCompare(b.code));
-  }
 
-  public getProjectFeatures(projectId: string): ProjectFeature[] {
-    return this.features
-      .filter((ft) => ft.projectId === projectId)
-      .sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || a.code.localeCompare(b.code));
-  }
 
-  public addEpic(
-    data: Omit<ProjectEpic, 'id' | 'createdAt' | 'updatedAt'>
-  ): ProjectEpic | null {
-    if (!this.requirePerm('tasks:requirement:create', { projectId: data.projectId })) return null;
-    const now = new Date().toISOString();
-    const epic: ProjectEpic = {
-      ...data,
-      id: `epic-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 5)}`,
-      createdAt: now,
-      updatedAt: now,
-    };
-    this.epics = [...this.epics, epic];
-    this.saveEpics();
-    this.logActivity('create', 'epic', `${epic.code} — ${epic.title}`, epic.status, epic.id);
-    this.addNotification('success', this.texts().decomposition.epicCreatedTitle, `${epic.code} · ${epic.title}`);
-    this.notify();
-    return epic;
-  }
 
-  public updateEpic(updated: ProjectEpic): void {
-    const old = this.epics.find((e) => e.id === updated.id);
-    if (!old) return;
-    if (!this.requirePerm('tasks:requirement:edit', { projectId: old.projectId })) return;
-    const next: ProjectEpic = {
-      ...updated,
-      updatedAt: new Date().toISOString(),
-    };
-    this.epics = this.epics.map((e) => (e.id === next.id ? next : e));
-    this.saveEpics();
-    this.logActivity('update', 'epic', `${next.code} — ${next.title}`, next.status, next.id);
-    this.addNotification('info', this.texts().decomposition.epicUpdatedTitle, `${next.code} · ${next.title}`);
-    this.notify();
-  }
 
-  public deleteEpic(id: string): void {
-    const target = this.epics.find((e) => e.id === id);
-    if (!target) return;
-    if (!this.requirePerm('tasks:requirement:delete', { projectId: target.projectId })) return;
-    const now = new Date().toISOString();
-    this.epics = this.epics.filter((e) => e.id !== id);
-    let featuresChanged = false;
-    this.features = this.features.map((ft) => {
-      if (ft.epicId === id) {
-        featuresChanged = true;
-        return { ...ft, epicId: undefined, updatedAt: now };
-      }
-      return ft;
-    });
-    let reqsChanged = false;
-    this.requirements = this.requirements.map((r) => {
-      if (r.epicId === id) {
-        reqsChanged = true;
-        return { ...r, epicId: undefined, updatedAt: now };
-      }
-      return r;
-    });
-    this.saveEpics();
-    if (featuresChanged) this.saveFeatures();
-    if (reqsChanged) this.saveRequirements();
-    this.logActivity('delete', 'epic', `${target.code} — ${target.title}`, this.texts().decomposition.epicDeletedActivity, target.id);
-    this.addNotification('warning', this.texts().decomposition.epicDeletedTitle, `${target.code} · ${target.title}`);
-    this.notify();
-  }
 
-  public addFeature(
-    data: Omit<ProjectFeature, 'id' | 'createdAt' | 'updatedAt'>
-  ): ProjectFeature | null {
-    if (!this.requirePerm('tasks:requirement:create', { projectId: data.projectId })) return null;
-    const now = new Date().toISOString();
-    const feature: ProjectFeature = {
-      ...data,
-      epicId: data.epicId || undefined,
-      id: `feat-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 5)}`,
-      createdAt: now,
-      updatedAt: now,
-    };
-    this.features = [...this.features, feature];
-    this.saveFeatures();
-    this.logActivity('create', 'feature', `${feature.code} — ${feature.title}`, feature.status, feature.id);
-    this.addNotification('success', this.texts().decomposition.featureCreatedTitle, `${feature.code} · ${feature.title}`);
-    this.notify();
-    return feature;
-  }
 
-  public updateFeature(updated: ProjectFeature): void {
-    const old = this.features.find((f) => f.id === updated.id);
-    if (!old) return;
-    if (!this.requirePerm('tasks:requirement:edit', { projectId: old.projectId })) return;
-    const now = new Date().toISOString();
-    const next: ProjectFeature = {
-      ...updated,
-      epicId: updated.epicId || undefined,
-      updatedAt: now,
-    };
-    this.features = this.features.map((f) => (f.id === next.id ? next : f));
-    let reqsChanged = false;
-    if (old.epicId !== next.epicId) {
-      this.requirements = this.requirements.map((r) => {
-        if (r.featureId === next.id) {
-          reqsChanged = true;
-          return { ...r, epicId: next.epicId, updatedAt: now };
-        }
-        return r;
-      });
-    }
-    this.saveFeatures();
-    if (reqsChanged) this.saveRequirements();
-    this.logActivity('update', 'feature', `${next.code} — ${next.title}`, next.status, next.id);
-    this.addNotification('info', this.texts().decomposition.featureUpdatedTitle, `${next.code} · ${next.title}`);
-    this.notify();
-  }
 
-  public deleteFeature(id: string): void {
-    const target = this.features.find((f) => f.id === id);
-    if (!target) return;
-    if (!this.requirePerm('tasks:requirement:delete', { projectId: target.projectId })) return;
-    const now = new Date().toISOString();
-    this.features = this.features.filter((f) => f.id !== id);
-    let reqsChanged = false;
-    this.requirements = this.requirements.map((r) => {
-      if (r.featureId === id) {
-        reqsChanged = true;
-        return { ...r, featureId: undefined, updatedAt: now };
-      }
-      return r;
-    });
-    this.saveFeatures();
-    if (reqsChanged) this.saveRequirements();
-    this.logActivity('delete', 'feature', `${target.code} — ${target.title}`, this.texts().decomposition.featureDeletedActivity, target.id);
-    this.addNotification('warning', this.texts().decomposition.featureDeletedTitle, `${target.code} · ${target.title}`);
-    this.notify();
-  }
 
-  public disableProjectEpics(projectId: string): void {
-    if (!this.requirePerm('workspace:project:edit', { projectId })) return;
-    const proj = this.projects.find((p) => p.id === projectId);
-    if (!proj) return;
-    const now = new Date().toISOString();
-    this.projects = this.projects.map((p) =>
-      p.id === projectId ? { ...p, useEpics: false } : p
-    );
-    const prevEpics = this.epics.length;
-    this.epics = this.epics.filter((ep) => ep.projectId !== projectId);
-    let featuresChanged = false;
-    this.features = this.features.map((ft) => {
-      if (ft.projectId === projectId && ft.epicId) {
-        featuresChanged = true;
-        return { ...ft, epicId: undefined, updatedAt: now };
-      }
-      return ft;
-    });
-    let reqsChanged = false;
-    this.requirements = this.requirements.map((r) => {
-      if (r.projectId === projectId && r.epicId) {
-        reqsChanged = true;
-        return { ...r, epicId: undefined, updatedAt: now };
-      }
-      return r;
-    });
-    this.saveProjects();
-    if (this.epics.length !== prevEpics) this.saveEpics();
-    if (featuresChanged) this.saveFeatures();
-    if (reqsChanged) this.saveRequirements();
-    this.logActivity('update', 'project', proj.name, this.texts().projects.epicsDisabledMsg(proj.name), proj.id);
-    this.addNotification('info', this.texts().projects.epicsDisabledTitle, this.texts().projects.epicsDisabledMsg(proj.name));
-    this.notify();
-  }
 
-  public disableProjectFeatures(projectId: string): void {
-    if (!this.requirePerm('workspace:project:edit', { projectId })) return;
-    const proj = this.projects.find((p) => p.id === projectId);
-    if (!proj) return;
-    const now = new Date().toISOString();
-    this.projects = this.projects.map((p) =>
-      p.id === projectId ? { ...p, useFeatures: false } : p
-    );
-    const prevFeatures = this.features.length;
-    this.features = this.features.filter((ft) => ft.projectId !== projectId);
-    let reqsChanged = false;
-    this.requirements = this.requirements.map((r) => {
-      if (r.projectId === projectId && r.featureId) {
-        reqsChanged = true;
-        return { ...r, featureId: undefined, updatedAt: now };
-      }
-      return r;
-    });
-    this.saveProjects();
-    if (this.features.length !== prevFeatures) this.saveFeatures();
-    if (reqsChanged) this.saveRequirements();
-    this.logActivity('update', 'project', proj.name, this.texts().projects.featuresDisabledMsg(proj.name), proj.id);
-    this.addNotification('info', this.texts().projects.featuresDisabledTitle, this.texts().projects.featuresDisabledMsg(proj.name));
-    this.notify();
-  }
+
+
+
+
+
+
+
+
+
+
 
   public addProjectMember(projectId: string, member: ProjectMember): void {
     if (!this.requirePerm('workspace:project_member:manage', { projectId })) return;
@@ -5999,377 +3868,32 @@ export class AppStore {
     return cleanIds;
   }
 
-  public addTimeEntry(data: Omit<TimeEntry, 'id' | 'createdAt'>): TimeEntry | null {
-    if (!this.requirePerm('time_expenses:time_entry:create', { projectId: data.projectId })) {
-      return null;
-    }
-    // logged hours follow the accounting policy of the project (user setting when the
-    // project has no own quantum)
-    const policy = resolveTimePolicy(
-      this.projects.find((p) => p.id === data.projectId),
-      this.customization
-    );
-    const hours = roundToQuantum(Number(data.hours) || 0, policy.quantumMin, policy.rounding);
-    const id = `te-${Date.now()}-${Math.random().toString(36).substring(2, 5)}`;
-    const documentIds = this.syncEntryDocuments({
-      projectId: data.projectId,
-      taskId: data.taskId,
-      timeEntryId: id,
-      documentIds: data.documentIds,
-    });
-    const entry: TimeEntry = {
-      ...data,
-      documentIds,
-      hours,
-      id,
-      createdAt: new Date().toISOString(),
-    };
-    this.timeEntries = [entry, ...this.timeEntries];
-    this.saveTimeEntries();
-    this.adjustTaskLoggedHours(entry.taskId, entry.hours);
 
-    const task = this.tasks.find((t) => t.id === entry.taskId);
-    const user = this.users.find((u) => u.id === entry.userId);
-    const targetTitle = task ? `${task.id} · ${task.title}` : entry.taskId;
-    this.logActivity(
-      'create',
-      'time_entry',
-      targetTitle,
-      this.texts().timeEntries.writtenActivity(entry.hours, user?.name || entry.userId),
-      entry.id
-    );
-    this.addNotification('success', this.texts().timeEntries.writtenTitle, this.texts().timeEntries.writtenMessage(entry.hours, entry.taskId), {
-      targetType: 'time_entry',
-      targetId: entry.id,
-    });
-    this.notify();
-    return entry;
-  }
 
-  public updateTimeEntry(updated: TimeEntry): void {
-    const old = this.timeEntries.find((e) => e.id === updated.id);
-    if (old) {
-      const lock = this.getTimeEntryLockInfo(old);
-      if (lock.locked) {
-        this.notifyLockedState(
-          lock.calculation
-            ? this.texts().rbac.lockedByCalculation(lock.calculation.number)
-            : this.texts().rbac.lockedApprovedTime
-        );
-        return;
-      }
-    }
-    const reqPerm: PermissionKey =
-      old && old.status !== updated.status && updated.status === 'approved'
-        ? 'time_expenses:time_entry:approve'
-        : 'time_expenses:time_entry:edit';
-    if (
-      !this.requirePerm(reqPerm, {
-        projectId: old?.projectId || updated.projectId,
-        ownerId: old?.userId || updated.userId,
-      })
-    ) {
-      return;
-    }
-    // no legacy quarter-hour floor: the accounting policy quantizes at the write points
-    const nextHours = Math.max(0, Math.round((Number(updated.hours) || 0) * 1e6) / 1e6);
-    const documentIds = this.syncEntryDocuments({
-      projectId: updated.projectId,
-      taskId: updated.taskId,
-      timeEntryId: updated.id,
-      documentIds: updated.documentIds,
-    });
-    const normalized: TimeEntry = { ...updated, hours: nextHours, documentIds };
 
-    this.timeEntries = this.timeEntries.map((e) => (e.id === normalized.id ? normalized : e));
-    this.saveTimeEntries();
 
-    if (old) {
-      if (old.taskId === normalized.taskId) {
-        const delta = normalized.hours - old.hours;
-        if (delta !== 0) {
-          this.adjustTaskLoggedHours(normalized.taskId, delta);
-        }
-      } else {
-        this.adjustTaskLoggedHours(old.taskId, -old.hours);
-        this.adjustTaskLoggedHours(normalized.taskId, normalized.hours);
-      }
-    }
 
-    const task = this.tasks.find((t) => t.id === normalized.taskId);
-    this.logActivity(
-      'update',
-      'time_entry',
-      task ? `${task.id} · ${task.title}` : normalized.taskId,
-      this.texts().timeEntries.updatedActivity(normalized.hours, normalized.status),
-      normalized.id
-    );
-    this.addNotification('info', this.texts().timeEntries.updatedTitle, this.texts().timeEntries.updatedMessage(normalized.hours, normalized.taskId), {
-      targetType: 'time_entry',
-      targetId: normalized.id,
-    });
-    this.notify();
-  }
-
-  public deleteTimeEntry(id: string): void {
-    const target = this.timeEntries.find((e) => e.id === id);
-    if (!target) return;
-    const lock = this.getTimeEntryLockInfo(target);
-    if (lock.locked) {
-      this.notifyLockedState(
-        lock.calculation
-          ? this.texts().rbac.lockedByCalculation(lock.calculation.number)
-          : this.texts().rbac.lockedApprovedTime
-      );
-      return;
-    }
-    if (
-      !this.requirePerm('time_expenses:time_entry:delete', {
-        projectId: target.projectId,
-        ownerId: target.userId,
-      })
-    ) {
-      return;
-    }
-    this.syncEntryDocuments({
-      projectId: target.projectId,
-      timeEntryId: id,
-      documentIds: [],
-    });
-    this.timeEntries = this.timeEntries.filter((e) => e.id !== id);
-    if (this.detailTimeEntryId === id) {
-      this.detailTimeEntryId = this.timeEntries[0]?.id || '';
-      if (this.activeView === 'timeentry-detail') {
-        this.activeView = 'time-tracking';
-        this.syncHistory(true);
-      }
-    }
-    this.saveTimeEntries();
-    this.adjustTaskLoggedHours(target.taskId, -target.hours);
-
-    const task = this.tasks.find((t) => t.id === target.taskId);
-    this.logActivity(
-      'delete',
-      'time_entry',
-      task ? `${task.id} · ${task.title}` : target.taskId,
-      this.texts().timeEntries.deletedActivity(target.hours),
-      target.id
-    );
-    this.addNotification('warning', this.texts().timeEntries.deletedTitle, this.texts().timeEntries.deletedMessage(target.hours, target.taskId));
-    this.notify();
-  }
 
   // --- Live Timer & Weekly Timesheet ---
 
-  public getTimerElapsedMs(nowMs: number = Date.now()): number {
-    if (!this.activeTimer) return 0;
-    const base = this.activeTimer.accumulatedMs || 0;
-    if (this.activeTimer.running && this.activeTimer.startedAtMs) {
-      return Math.max(0, base + (nowMs - this.activeTimer.startedAtMs));
-    }
-    return Math.max(0, base);
-  }
 
-  public startTimer(opts: {
-    taskId: string;
-    projectId?: string;
-    userId?: string;
-    category?: TimeEntryCategory;
-    billable?: boolean;
-    description?: string;
-  }): ActiveTimerState | null {
-    const task = this.tasks.find((t) => t.id === opts.taskId);
-    const projectId = opts.projectId || task?.projectId || this.projects[0]?.id || '';
-    if (!opts.taskId || !projectId) return null;
-    if (!this.requirePerm('time_expenses:time_entry:create', { projectId })) return null;
 
-    this.activeTimer = {
-      id: `tmr-${Date.now()}`,
-      taskId: opts.taskId,
-      projectId,
-      userId: opts.userId || this.currentUserId || 'user-1',
-      category: opts.category || 'development',
-      billable: opts.billable !== undefined ? opts.billable : true,
-      description: opts.description || '',
-      running: true,
-      startedAtMs: Date.now(),
-      accumulatedMs: 0,
-    };
-    this.saveActiveTimer();
-    this.notify();
-    return this.activeTimer;
-  }
 
-  public pauseTimer(): void {
-    if (!this.activeTimer || !this.activeTimer.running) return;
-    const elapsed = this.getTimerElapsedMs(Date.now());
-    this.activeTimer = {
-      ...this.activeTimer,
-      running: false,
-      startedAtMs: null,
-      accumulatedMs: elapsed,
-    };
-    this.saveActiveTimer();
-    this.notify();
-  }
 
-  public resumeTimer(): void {
-    if (!this.activeTimer || this.activeTimer.running) return;
-    this.activeTimer = {
-      ...this.activeTimer,
-      running: true,
-      startedAtMs: Date.now(),
-    };
-    this.saveActiveTimer();
-    this.notify();
-  }
 
-  public updateTimerMeta(
-    patch: Partial<Pick<ActiveTimerState, 'taskId' | 'projectId' | 'category' | 'billable' | 'description'>>
-  ): void {
-    if (!this.activeTimer) return;
-    const nextTask = patch.taskId ? this.tasks.find((t) => t.id === patch.taskId) : undefined;
-    this.activeTimer = {
-      ...this.activeTimer,
-      ...patch,
-      projectId: patch.projectId || nextTask?.projectId || this.activeTimer.projectId,
-    };
-    this.saveActiveTimer();
-    this.notify();
-  }
 
-  public discardTimer(): void {
-    if (!this.activeTimer) return;
-    this.activeTimer = null;
-    this.saveActiveTimer();
-    this.notify();
-  }
 
-  public stopAndLogTimer(): TimeEntry | null {
-    if (!this.activeTimer) return null;
-    const snap = this.activeTimer;
-    const elapsedMs = this.getTimerElapsedMs(Date.now());
-    const rawHours = elapsedMs / 3600000;
-    // the accounting policy of the project decides the quantum and the rounding mode
-    const policy = resolveTimePolicy(
-      this.projects.find((p) => p.id === snap.projectId),
-      this.customization
-    );
-    const roundedHours = roundToQuantum(rawHours, policy.quantumMin, policy.rounding);
-    const today = new Date().toISOString().slice(0, 10);
 
-    this.activeTimer = null;
-    this.saveActiveTimer();
 
-    return this.addTimeEntry({
-      taskId: snap.taskId,
-      projectId: snap.projectId,
-      userId: snap.userId,
-      date: today,
-      hours: roundedHours,
-      billable: snap.billable,
-      category: snap.category,
-      status: 'logged',
-      description: snap.description.trim() || snap.taskId,
-    });
-  }
+
+
+
+
 
   /**
    * Adjusts logged hours on (taskId, userId, date) so the total matches targetHours.
    */
-  public upsertWeeklyTimesheetHours(opts: {
-    taskId: string;
-    userId: string;
-    date: string;
-    targetHours: number;
-    billable?: boolean;
-    category?: TimeEntryCategory;
-    description?: string;
-  }): void {
-    const task = this.tasks.find((t) => t.id === opts.taskId);
-    if (!task) return;
-    const policy = resolveTimePolicy(
-      this.projects.find((p) => p.id === task.projectId),
-      this.customization
-    );
-    const rawTarget = Number(opts.targetHours) || 0;
-    // a zero target clears the entries; a positive one is quantized by the policy
-    const cleanTarget = rawTarget <= 0 ? 0 : roundToQuantum(rawTarget, policy.quantumMin, policy.rounding);
 
-    const matching = this.timeEntries.filter(
-      (e) => e.taskId === opts.taskId && e.userId === opts.userId && e.date === opts.date
-    );
-    const currentSum = matching.reduce((s, e) => s + e.hours, 0);
-    const delta = Math.round((cleanTarget - currentSum) * 1e6) / 1e6;
-    if (delta === 0) return;
-
-    const lockedMatch = matching.find((m) => this.getTimeEntryLockInfo(m).locked);
-    if (lockedMatch) {
-      const lock = this.getTimeEntryLockInfo(lockedMatch);
-      this.notifyLockedState(
-        lock.calculation
-          ? this.texts().rbac.lockedByCalculation(lock.calculation.number)
-          : this.texts().rbac.lockedApprovedTime
-      );
-      return;
-    }
-
-    if (cleanTarget === 0 && matching.length > 0) {
-      const canDelAll = matching.every((m) => this.canDeleteTimeEntry(m));
-      if (!canDelAll) {
-        this.notifyRbacDenied('time_expenses:time_entry:delete');
-        return;
-      }
-      const removeIds = new Set(matching.map((m) => m.id));
-      const removedSum = matching.reduce((s, m) => s + m.hours, 0);
-      this.timeEntries = this.timeEntries.filter((e) => !removeIds.has(e.id));
-      this.saveTimeEntries();
-      this.adjustTaskLoggedHours(opts.taskId, -removedSum);
-      this.notify();
-      return;
-    }
-
-    if (matching.length > 0) {
-      const targetEntry = matching[0];
-      const nextPrimaryHours = Math.max(0, Math.round((targetEntry.hours + delta) * 1e6) / 1e6);
-      if (nextPrimaryHours <= 0 && matching.length === 1) {
-        this.deleteTimeEntry(targetEntry.id);
-        return;
-      }
-      if (nextPrimaryHours <= 0) {
-        if (!this.canEditTimeEntry(targetEntry)) {
-          this.notifyRbacDenied('time_expenses:time_entry:edit');
-          return;
-        }
-        // Rebalance across remaining entries by keeping one consolidated entry
-        const removeIds = new Set(matching.map((m) => m.id));
-        this.timeEntries = this.timeEntries.filter((e) => !removeIds.has(e.id));
-        const consolidated: TimeEntry = {
-          ...targetEntry,
-          hours: cleanTarget,
-        };
-        this.timeEntries = [consolidated, ...this.timeEntries];
-        this.saveTimeEntries();
-        this.adjustTaskLoggedHours(opts.taskId, delta);
-        this.notify();
-        return;
-      }
-      this.updateTimeEntry({ ...targetEntry, hours: nextPrimaryHours });
-      return;
-    }
-
-    this.addTimeEntry({
-      taskId: opts.taskId,
-      projectId: task.projectId,
-      userId: opts.userId,
-      date: opts.date,
-      hours: cleanTarget,
-      billable: opts.billable !== undefined ? opts.billable : true,
-      category: opts.category || 'development',
-      status: 'logged',
-      description: opts.description || `${task.id} · ${task.title}`,
-    });
-  }
 
   private getWeekEndDateIso(weekStart: string): string {
     const [y, m, d] = weekStart.slice(0, 10).split('-').map(Number);
@@ -6381,482 +3905,6 @@ export class AppStore {
     const [y, m, d] = weekStart.slice(0, 10).split('-').map(Number);
     const dt = new Date(y, (m || 1) - 1, (d || 1) - 7);
     return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
-  }
-
-  public getTimesheetWeekRecord(userId: string, weekStart: string): TimesheetWeekRecord {
-    const id = `${userId}__${weekStart}`;
-    const existing = this.timesheetWeeks.find(
-      (w) => w.id === id || (w.userId === userId && w.weekStart === weekStart)
-    );
-    if (existing) return existing;
-
-    const weekEnd = this.getWeekEndDateIso(weekStart);
-    const entries = this.timeEntries.filter(
-      (e) => e.userId === userId && e.date >= weekStart && e.date <= weekEnd
-    );
-    let status: TimesheetWeekStatus = 'draft';
-    if (entries.length > 0) {
-      if (entries.every((e) => e.status === 'approved' || e.status === 'locked')) {
-        status = 'approved';
-      } else if (entries.some((e) => e.status === 'submitted')) {
-        status = 'submitted';
-      }
-    }
-
-    return {
-      id,
-      userId,
-      weekStart,
-      status,
-      pinnedTaskIds: [],
-      updatedAt: '',
-    };
-  }
-
-  public getPendingTimesheetWeeks(): TimesheetWeekRecord[] {
-    return this.timesheetWeeks
-      .filter((w) => w.status === 'submitted')
-      .filter((w) => {
-        const weekEnd = this.getWeekEndDateIso(w.weekStart);
-        const entries = this.timeEntries.filter(
-          (e) => e.userId === w.userId && e.date >= w.weekStart && e.date <= weekEnd
-        );
-        if (entries.length === 0) {
-          return this.can('time_expenses:time_entry:approve');
-        }
-        return entries.some((e) => this.canInProject('time_expenses:time_entry:approve', e.projectId));
-      })
-      .sort((a, b) => (b.submittedAt || b.updatedAt).localeCompare(a.submittedAt || a.updatedAt));
-  }
-
-  private upsertTimesheetWeekRecord(next: TimesheetWeekRecord): void {
-    const idx = this.timesheetWeeks.findIndex(
-      (w) => w.id === next.id || (w.userId === next.userId && w.weekStart === next.weekStart)
-    );
-    if (idx >= 0) {
-      this.timesheetWeeks = this.timesheetWeeks.map((w, i) => (i === idx ? next : w));
-    } else {
-      this.timesheetWeeks = [next, ...this.timesheetWeeks];
-    }
-    this.saveTimesheetWeeks();
-  }
-
-  public pinTaskToTimesheetWeek(userId: string, weekStart: string, taskId: string): void {
-    if (!taskId) return;
-    const task = this.tasks.find((tk) => tk.id === taskId);
-    if (
-      !this.can('time_expenses:timesheet:edit', userId, userId === this.currentUserId) ||
-      (task && !this.canInProject('time_expenses:time_entry:create', task.projectId))
-    ) {
-      this.notifyRbacDenied('time_expenses:timesheet:edit');
-      return;
-    }
-    const current = this.getTimesheetWeekRecord(userId, weekStart);
-    const existingPinned = new Set(current.pinnedTaskIds || []);
-    if (existingPinned.has(taskId)) return;
-    existingPinned.add(taskId);
-    this.upsertTimesheetWeekRecord({
-      ...current,
-      pinnedTaskIds: Array.from(existingPinned),
-      updatedAt: new Date().toISOString(),
-    });
-    this.notify();
-  }
-
-  public copyPreviousWeekTimesheetTasks(
-    userId: string,
-    targetWeekStart: string
-  ): { addedTaskIds: string[]; totalPrevTasks: number } {
-    if (
-      !this.can('time_expenses:timesheet:edit', userId, userId === this.currentUserId)
-    ) {
-      this.notifyRbacDenied('time_expenses:timesheet:edit');
-      return { addedTaskIds: [], totalPrevTasks: 0 };
-    }
-    const prevStart = this.getPreviousWeekStartIso(targetWeekStart);
-    const prevEnd = this.getWeekEndDateIso(prevStart);
-    const targetEnd = this.getWeekEndDateIso(targetWeekStart);
-
-    const prevRecord = this.getTimesheetWeekRecord(userId, prevStart);
-    const prevEntryTaskIds = this.timeEntries
-      .filter((e) => e.userId === userId && e.date >= prevStart && e.date <= prevEnd)
-      .map((e) => e.taskId);
-
-    const prevTaskPool = Array.from(
-      new Set([...(prevRecord.pinnedTaskIds || []), ...prevEntryTaskIds])
-    );
-
-    const currentRecord = this.getTimesheetWeekRecord(userId, targetWeekStart);
-    const currentTaskSet = new Set<string>([
-      ...(currentRecord.pinnedTaskIds || []),
-      ...this.timeEntries
-        .filter((e) => e.userId === userId && e.date >= targetStartOrWeek(targetWeekStart) && e.date <= targetEnd)
-        .map((e) => e.taskId),
-    ]);
-
-    function targetStartOrWeek(s: string): string {
-      return s;
-    }
-
-    const addedTaskIds: string[] = [];
-    for (const tid of prevTaskPool) {
-      const task = this.tasks.find((tk) => tk.id === tid);
-      if (!task) continue;
-      if (!this.canInProject('time_expenses:time_entry:create', task.projectId)) continue;
-      if (!currentTaskSet.has(tid)) {
-        currentTaskSet.add(tid);
-        addedTaskIds.push(tid);
-      }
-    }
-
-    const nextPinned = Array.from(
-      new Set([...(currentRecord.pinnedTaskIds || []), ...addedTaskIds])
-    );
-    if (addedTaskIds.length > 0) {
-      this.upsertTimesheetWeekRecord({
-        ...currentRecord,
-        pinnedTaskIds: nextPinned,
-        updatedAt: new Date().toISOString(),
-      });
-    }
-
-    const t = getTranslation(this.customization.language);
-    if (addedTaskIds.length > 0) {
-      this.addNotification(
-        'success',
-        t.timeTracking.copyPrevWeekBtn,
-        t.timeTracking.copyPrevWeekDone(addedTaskIds.length),
-        { targetType: 'timesheet' }
-      );
-    } else {
-      this.addNotification(
-        'info',
-        t.timeTracking.copyPrevWeekBtn,
-        t.timeTracking.copyPrevWeekEmpty,
-        { targetType: 'timesheet' }
-      );
-    }
-    this.notify();
-    return { addedTaskIds, totalPrevTasks: prevTaskPool.length };
-  }
-
-  public submitTimesheetWeek(userId: string, weekStart: string): boolean {
-    const weekEnd = this.getWeekEndDateIso(weekStart);
-    const weekEntries = this.timeEntries.filter(
-      (e) => e.userId === userId && e.date >= weekStart && e.date <= weekEnd
-    );
-    const t = getTranslation(this.customization.language);
-    if (weekEntries.length === 0) {
-      this.addNotification('warning', t.timeTracking.weekWorkflowTitle, t.timeTracking.weekNoEntries);
-      return false;
-    }
-
-    if (!this.can('time_expenses:timesheet:edit', userId, userId === this.currentUserId)) {
-      this.notifyRbacDenied('time_expenses:timesheet:edit');
-      return false;
-    }
-
-    const canSubmit = weekEntries.some((e) =>
-      this.canInProject('time_expenses:time_entry:edit', e.projectId, { ownerId: e.userId }) ||
-      this.canInProject('time_expenses:time_entry:create', e.projectId)
-    );
-    if (!canSubmit) {
-      this.notifyRbacDenied('time_expenses:time_entry:edit');
-      return false;
-    }
-
-    const entryIds = new Set(weekEntries.filter((e) => e.status === 'logged').map((e) => e.id));
-    if (entryIds.size > 0) {
-      this.timeEntries = this.timeEntries.map((e) =>
-        entryIds.has(e.id) ? { ...e, status: 'submitted' } : e
-      );
-      this.saveTimeEntries();
-    }
-
-    const current = this.getTimesheetWeekRecord(userId, weekStart);
-    const nowIso = new Date().toISOString();
-    this.upsertTimesheetWeekRecord({
-      ...current,
-      status: 'submitted',
-      submittedAt: nowIso,
-      submittedById: this.currentUserId,
-      reviewComment: undefined,
-      updatedAt: nowIso,
-    });
-
-    const emp = this.users.find((u) => u.id === userId);
-    this.logActivity(
-      'status_change',
-      'timesheet',
-      `${emp?.name || userId} · ${weekStart}`,
-      t.timeTracking.weekSubmittedToast
-    );
-    this.addNotification('info', t.timeTracking.weekWorkflowTitle, t.timeTracking.weekSubmittedToast, {
-      targetType: 'timesheet',
-    });
-    this.notify();
-    return true;
-  }
-
-  public reopenTimesheetWeek(userId: string, weekStart: string): boolean {
-    const weekEnd = this.getWeekEndDateIso(weekStart);
-    const weekEntries = this.timeEntries.filter(
-      (e) => e.userId === userId && e.date >= weekStart && e.date <= weekEnd
-    );
-    const current = this.getTimesheetWeekRecord(userId, weekStart);
-    const canReopen =
-      this.can('time_expenses:timesheet:edit', userId, userId === this.currentUserId) ||
-      weekEntries.some((e) => this.canInProject('time_expenses:time_entry:approve', e.projectId)) ||
-      this.can('time_expenses:time_entry:approve');
-    if (!canReopen) {
-      this.notifyRbacDenied('time_expenses:time_entry:edit');
-      return false;
-    }
-
-    const entryIds = new Set(
-      weekEntries
-        .filter((e) => e.status === 'submitted' && !this.getTimeEntryLockInfo(e).locked)
-        .map((e) => e.id)
-    );
-    if (entryIds.size > 0) {
-      this.timeEntries = this.timeEntries.map((e) =>
-        entryIds.has(e.id) ? { ...e, status: 'logged' } : e
-      );
-      this.saveTimeEntries();
-    }
-
-    this.upsertTimesheetWeekRecord({
-      ...current,
-      status: 'draft',
-      updatedAt: new Date().toISOString(),
-    });
-
-    const t = getTranslation(this.customization.language);
-    this.addNotification('info', t.timeTracking.weekWorkflowTitle, t.timeTracking.weekReopenedToast, {
-      targetType: 'timesheet',
-    });
-    this.notify();
-    return true;
-  }
-
-  public approveTimesheetWeek(userId: string, weekStart: string, comment?: string): boolean {
-    const weekEnd = this.getWeekEndDateIso(weekStart);
-    const weekEntries = this.timeEntries.filter(
-      (e) => e.userId === userId && e.date >= weekStart && e.date <= weekEnd
-    );
-
-    const hasPerm =
-      weekEntries.length === 0
-        ? this.requirePerm('time_expenses:time_entry:approve')
-        : weekEntries.every((e) =>
-            this.canInProject('time_expenses:time_entry:approve', e.projectId)
-          );
-    if (!hasPerm) {
-      this.notifyRbacDenied('time_expenses:time_entry:approve');
-      return false;
-    }
-
-    const approveIds = new Set(
-      weekEntries
-        .filter((e) => e.status === 'logged' || e.status === 'submitted')
-        .map((e) => e.id)
-    );
-    if (approveIds.size > 0) {
-      this.timeEntries = this.timeEntries.map((e) =>
-        approveIds.has(e.id) ? { ...e, status: 'approved' } : e
-      );
-      this.saveTimeEntries();
-    }
-
-    const current = this.getTimesheetWeekRecord(userId, weekStart);
-    const nowIso = new Date().toISOString();
-    this.upsertTimesheetWeekRecord({
-      ...current,
-      status: 'approved',
-      reviewedAt: nowIso,
-      reviewedById: this.currentUserId,
-      reviewComment: comment?.trim() || undefined,
-      updatedAt: nowIso,
-    });
-
-    const t = getTranslation(this.customization.language);
-    const emp = this.users.find((u) => u.id === userId);
-    this.logActivity(
-      'status_change',
-      'timesheet',
-      `${emp?.name || userId} · ${weekStart}`,
-      t.timeTracking.weekApprovedToast(approveIds.size)
-    );
-    this.addNotification(
-      'success',
-      t.timeTracking.weekWorkflowTitle,
-      t.timeTracking.weekApprovedToast(approveIds.size),
-      { targetType: 'timesheet' }
-    );
-    this.notify();
-    return true;
-  }
-
-  public rejectTimesheetWeek(userId: string, weekStart: string, comment: string): boolean {
-    const weekEnd = this.getWeekEndDateIso(weekStart);
-    const weekEntries = this.timeEntries.filter(
-      (e) => e.userId === userId && e.date >= weekStart && e.date <= weekEnd
-    );
-    const hasPerm =
-      weekEntries.length === 0
-        ? this.requirePerm('time_expenses:time_entry:approve')
-        : weekEntries.some((e) =>
-            this.canInProject('time_expenses:time_entry:approve', e.projectId)
-          );
-    if (!hasPerm) {
-      this.notifyRbacDenied('time_expenses:time_entry:approve');
-      return false;
-    }
-
-    const revertIds = new Set(
-      weekEntries
-        .filter(
-          (e) =>
-            (e.status === 'submitted' || e.status === 'approved') &&
-            this.getTimeEntryLockInfo(e).reason !== 'calculation'
-        )
-        .map((e) => e.id)
-    );
-    if (revertIds.size > 0) {
-      this.timeEntries = this.timeEntries.map((e) =>
-        revertIds.has(e.id) ? { ...e, status: 'logged' } : e
-      );
-      this.saveTimeEntries();
-    }
-
-    const current = this.getTimesheetWeekRecord(userId, weekStart);
-    const nowIso = new Date().toISOString();
-    this.upsertTimesheetWeekRecord({
-      ...current,
-      status: 'rejected',
-      reviewedAt: nowIso,
-      reviewedById: this.currentUserId,
-      reviewComment: comment.trim(),
-      updatedAt: nowIso,
-    });
-
-    const t = getTranslation(this.customization.language);
-    const emp = this.users.find((u) => u.id === userId);
-    this.logActivity(
-      'status_change',
-      'timesheet',
-      `${emp?.name || userId} · ${weekStart}`,
-      comment.trim() || t.timeTracking.weekRejectedToast
-    );
-    this.addNotification('warning', t.timeTracking.weekWorkflowTitle, t.timeTracking.weekRejectedToast, {
-      targetType: 'timesheet',
-    });
-    this.notify();
-    return true;
-  }
-
-  public batchReviewTimeEntries(
-    ids: string[],
-    decision: 'approved' | 'logged'
-  ): { updated: number; skippedLocked: number; skippedUnauthorized: number } {
-    const idSet = new Set(ids);
-    let updated = 0;
-    let skippedLocked = 0;
-    let skippedUnauthorized = 0;
-
-    this.timeEntries = this.timeEntries.map((entry) => {
-      if (!idSet.has(entry.id)) return entry;
-      const lock = this.getTimeEntryLockInfo(entry);
-      if (lock.reason === 'calculation') {
-        skippedLocked += 1;
-        return entry;
-      }
-      if (!this.canInProject('time_expenses:time_entry:approve', entry.projectId)) {
-        skippedUnauthorized += 1;
-        return entry;
-      }
-      if (entry.status === decision) return entry;
-      updated += 1;
-      return { ...entry, status: decision };
-    });
-
-    const t = getTranslation(this.customization.language);
-    if (updated > 0) {
-      this.saveTimeEntries();
-      this.logActivity(
-        'status_change',
-        'time_entry',
-        t.timeTracking.batchReviewTitle,
-        t.timeTracking.batchReviewSummary(updated, skippedLocked + skippedUnauthorized)
-      );
-      this.addNotification(
-        decision === 'approved' ? 'success' : 'info',
-        t.timeTracking.batchReviewTitle,
-        t.timeTracking.batchReviewSummary(updated, skippedLocked + skippedUnauthorized),
-        { targetType: 'time_entry' }
-      );
-      this.notify();
-    } else if (skippedLocked > 0 || skippedUnauthorized > 0) {
-      this.addNotification(
-        'warning',
-        t.timeTracking.batchReviewTitle,
-        t.timeTracking.batchReviewSummary(0, skippedLocked + skippedUnauthorized)
-      );
-    }
-
-    return { updated, skippedLocked, skippedUnauthorized };
-  }
-
-  public batchReviewExpenses(
-    ids: string[],
-    decision: 'approved' | 'rejected' | 'pending'
-  ): { updated: number; skippedLocked: number; skippedUnauthorized: number } {
-    const idSet = new Set(ids);
-    let updated = 0;
-    let skippedLocked = 0;
-    let skippedUnauthorized = 0;
-
-    this.expenses = this.expenses.map((exp) => {
-      if (!idSet.has(exp.id)) return exp;
-      const lock = this.getExpenseLockInfo(exp);
-      if (lock.locked) {
-        skippedLocked += 1;
-        return exp;
-      }
-      if (!this.canInProject('time_expenses:expense:approve', exp.projectId)) {
-        skippedUnauthorized += 1;
-        return exp;
-      }
-      if (exp.status === decision) return exp;
-      updated += 1;
-      return { ...exp, status: decision };
-    });
-
-    const t = getTranslation(this.customization.language);
-    if (updated > 0) {
-      this.saveExpenses();
-      this.logActivity(
-        'status_change',
-        'expense',
-        t.expenses.batchReviewTitle,
-        t.expenses.batchReviewSummary(updated, skippedLocked + skippedUnauthorized)
-      );
-      this.addNotification(
-        decision === 'approved' ? 'success' : decision === 'rejected' ? 'warning' : 'info',
-        t.expenses.batchReviewTitle,
-        t.expenses.batchReviewSummary(updated, skippedLocked + skippedUnauthorized),
-        { targetType: 'expense' }
-      );
-      this.notify();
-    } else if (skippedLocked > 0 || skippedUnauthorized > 0) {
-      this.addNotification(
-        'warning',
-        t.expenses.batchReviewTitle,
-        t.expenses.batchReviewSummary(0, skippedLocked + skippedUnauthorized)
-      );
-    }
-
-    return { updated, skippedLocked, skippedUnauthorized };
   }
 
   public wouldCreateTaskDependencyCycle(taskId: string, candidatePredecessorId: string): boolean {
@@ -6885,136 +3933,11 @@ export class AppStore {
   }
 
   // --- Expenses CRUD ---
-  public addExpense(data: Omit<Expense, 'id' | 'createdAt'>): Expense | null {
-    if (!this.requirePerm('time_expenses:expense:create', { projectId: data.projectId })) {
-      return null;
-    }
-    const amount = Math.max(0, Math.round((Number(data.amount) || 0) * 100) / 100);
-    const id = `exp-${Date.now()}-${Math.random().toString(36).substring(2, 5)}`;
-    const documentIds = this.syncEntryDocuments({
-      projectId: data.projectId,
-      taskId: data.taskId,
-      expenseId: id,
-      documentIds: data.documentIds,
-    });
-    const expense: Expense = {
-      ...data,
-      documentIds,
-      amount,
-      id,
-      createdAt: new Date().toISOString(),
-    };
-    this.expenses = [expense, ...this.expenses];
-    this.saveExpenses();
 
-    const proj = this.projects.find((p) => p.id === expense.projectId);
-    const symbol = this.getCurrencySymbol(expense.currency);
-    this.logActivity(
-      'create',
-      'expense',
-      expense.title,
-      `${expense.amount.toLocaleString(getTranslation(this.customization.language).common.locale)} ${symbol} · ${proj?.key || expense.projectId}${
-        expense.taskId ? ` (${expense.taskId})` : ''
-      }`,
-      expense.id
-    );
-    this.addNotification('success', this.texts().expenses.addedTitle, this.texts().expenses.lineWithAmount(expense.title, `${expense.amount.toLocaleString(getTranslation(this.customization.language).common.locale)} ${symbol}`), {
-      targetType: 'expense',
-      targetId: expense.id,
-    });
-    this.notify();
-    return expense;
-  }
 
-  public updateExpense(updated: Expense): void {
-    const old = this.expenses.find((e) => e.id === updated.id);
-    if (old) {
-      const lock = this.getExpenseLockInfo(old);
-      if (lock.locked) {
-        this.notifyLockedState(
-          lock.calculation
-            ? this.texts().rbac.lockedByCalculation(lock.calculation.number)
-            : this.texts().rbac.lockedReimbursedExpense
-        );
-        return;
-      }
-    }
-    const reqPerm: PermissionKey =
-      old && old.status !== updated.status && (updated.status === 'approved' || updated.status === 'rejected' || updated.status === 'reimbursed')
-        ? 'time_expenses:expense:approve'
-        : 'time_expenses:expense:edit';
-    if (
-      !this.requirePerm(reqPerm, {
-        projectId: old?.projectId || updated.projectId,
-        ownerId: old?.userId || updated.userId,
-      })
-    ) {
-      return;
-    }
-    const amount = Math.max(0, Math.round((Number(updated.amount) || 0) * 100) / 100);
-    const documentIds = this.syncEntryDocuments({
-      projectId: updated.projectId,
-      taskId: updated.taskId,
-      expenseId: updated.id,
-      documentIds: updated.documentIds,
-    });
-    const normalized: Expense = { ...updated, amount, documentIds };
-    this.expenses = this.expenses.map((e) => (e.id === normalized.id ? normalized : e));
-    this.saveExpenses();
 
-    const symbol = this.getCurrencySymbol(normalized.currency);
-    this.logActivity(
-      'update',
-      'expense',
-      normalized.title,
-      this.texts().expenses.statusAmount(normalized.status, `${normalized.amount.toLocaleString(getTranslation(this.customization.language).common.locale)} ${symbol}`),
-      normalized.id
-    );
-    this.addNotification('info', this.texts().expenses.updatedTitle, normalized.title, {
-      targetType: 'expense',
-      targetId: normalized.id,
-    });
-    this.notify();
-  }
 
-  public deleteExpense(id: string): void {
-    const target = this.expenses.find((e) => e.id === id);
-    if (!target) return;
-    const lock = this.getExpenseLockInfo(target);
-    if (lock.locked) {
-      this.notifyLockedState(
-        lock.calculation
-          ? this.texts().rbac.lockedByCalculation(lock.calculation.number)
-          : this.texts().rbac.lockedReimbursedExpense
-      );
-      return;
-    }
-    if (
-      !this.requirePerm('time_expenses:expense:delete', {
-        projectId: target.projectId,
-        ownerId: target.userId,
-      })
-    ) {
-      return;
-    }
-    this.syncEntryDocuments({
-      projectId: target.projectId,
-      expenseId: id,
-      documentIds: [],
-    });
-    this.expenses = this.expenses.filter((e) => e.id !== id);
-    if (this.detailExpenseId === id) {
-      this.detailExpenseId = this.expenses[0]?.id || '';
-      if (this.activeView === 'expense-detail') {
-        this.activeView = 'expenses';
-        this.syncHistory(true);
-      }
-    }
-    this.saveExpenses();
-    this.logActivity('delete', 'expense', target.title, this.texts().expenses.deletedActivity, target.id);
-    this.addNotification('warning', this.texts().expenses.deletedTitle, target.title);
-    this.notify();
-  }
+
 
   // --- Project Chat Channels & Messages CRUD ---
   public isUserProjectMember(projectId: string, userId = this.currentUserId): boolean {
@@ -7913,22 +4836,6 @@ export class AppStore {
     this.documents = this.documents.filter((d) => d.id !== id);
     this.saveDocuments();
 
-    let timeChanged = false;
-    this.timeEntries = this.timeEntries.map((te) => {
-      if (!te.documentIds?.includes(id)) return te;
-      timeChanged = true;
-      return { ...te, documentIds: te.documentIds.filter((docId) => docId !== id) };
-    });
-    if (timeChanged) this.saveTimeEntries();
-
-    let expenseChanged = false;
-    this.expenses = this.expenses.map((ex) => {
-      if (!ex.documentIds?.includes(id)) return ex;
-      expenseChanged = true;
-      return { ...ex, documentIds: ex.documentIds.filter((docId) => docId !== id) };
-    });
-    if (expenseChanged) this.saveExpenses();
-
     this.logActivity('delete', 'document', target.title, this.texts().documents.fileDeleted(target.fileName), target.id);
     this.addNotification('warning', this.texts().documents.deletedTitle, target.title);
     this.notify();
@@ -7999,130 +4906,14 @@ export class AppStore {
     return created;
   }
 
-  private normalizeRequirementDecompositionLinks<
-    T extends { projectId: string; epicId?: string; featureId?: string }
-  >(data: T): T {
-    const proj = this.projects.find((p) => p.id === data.projectId);
-    const useEpics = Boolean(proj?.useEpics);
-    const useFeatures = Boolean(proj?.useFeatures);
-    let featureId = useFeatures && data.featureId ? data.featureId : undefined;
-    let epicId = useEpics && data.epicId ? data.epicId : undefined;
-    if (featureId) {
-      const feat = this.features.find((f) => f.id === featureId && f.projectId === data.projectId);
-      if (!feat) {
-        featureId = undefined;
-      } else if (useEpics && feat.epicId) {
-        epicId = feat.epicId;
-      }
-    }
-    if (epicId) {
-      const hasEpic = this.epics.some((e) => e.id === epicId && e.projectId === data.projectId);
-      if (!hasEpic) epicId = undefined;
-    }
-    return { ...data, epicId, featureId };
-  }
 
-  public addRequirement(
-    data: Omit<ProjectRequirement, 'id' | 'createdAt' | 'updatedAt'>
-  ): ProjectRequirement | null {
-    if (!this.requirePerm('tasks:requirement:create', { projectId: data.projectId })) return null;
-    const now = new Date().toISOString();
-    const normalized = this.normalizeRequirementDecompositionLinks(data);
-    const req: ProjectRequirement = {
-      ...normalized,
-      createdById: data.createdById || this.currentUserId,
-      id: `req-${Date.now().toString().slice(-6)}-${Math.random().toString(36).slice(2, 5)}`,
-      createdAt: now,
-      updatedAt: now,
-    };
-    this.requirements = [req, ...this.requirements];
-    this.saveRequirements();
-    this.logActivity('create', 'requirement', `${req.code} — ${req.title}`, req.type, req.id);
-    this.addNotification('success', `${req.code}`, req.title);
-    this.notify();
-    return req;
-  }
 
-  public addRequirementsBulk(
-    items: Array<Omit<ProjectRequirement, 'id' | 'createdAt' | 'updatedAt'>>
-  ): ProjectRequirement[] {
-    if (items.length === 0) return [];
-    const allowedItems = items.filter((item) =>
-      this.canInProject('tasks:requirement:create', item.projectId)
-    );
-    if (allowedItems.length === 0) {
-      this.notifyRbacDenied('tasks:requirement:create');
-      return [];
-    }
-    const now = new Date().toISOString();
-    const created: ProjectRequirement[] = allowedItems.map((data, idx) => ({
-      ...this.normalizeRequirementDecompositionLinks(data),
-      createdById: data.createdById || this.currentUserId,
-      id: `req-${Date.now().toString().slice(-6)}-${idx}-${Math.random().toString(36).slice(2, 5)}`,
-      createdAt: now,
-      updatedAt: now,
-    }));
-    this.requirements = [...created, ...this.requirements];
-    this.saveRequirements();
-    this.logActivity(
-      'create',
-      'requirement',
-      this.texts().requirements.count(created.length),
-      this.texts().requirements.importedFromSpec
-    );
-    this.notify();
-    return created;
-  }
 
-  public updateRequirement(updated: ProjectRequirement): void {
-    const old = this.requirements.find((r) => r.id === updated.id);
-    const reqPerm: PermissionKey =
-      old && old.status !== updated.status && updated.status === 'approved'
-        ? 'tasks:requirement:approve'
-        : 'tasks:requirement:edit';
-    const ownerId = old?.createdById ?? updated.createdById;
-    if (
-      !this.requirePerm(reqPerm, {
-        projectId: old?.projectId || updated.projectId,
-        ...(reqPerm === 'tasks:requirement:edit' ? { ownerId } : {}),
-      })
-    ) {
-      return;
-    }
-    const normalized = this.normalizeRequirementDecompositionLinks(updated);
-    const next: ProjectRequirement = {
-      ...normalized,
-      createdById: ownerId,
-      updatedAt: new Date().toISOString(),
-    };
-    this.requirements = this.requirements.map((r) => (r.id === next.id ? next : r));
-    this.saveRequirements();
-    this.logActivity('update', 'requirement', `${next.code} — ${next.title}`, next.status, next.id);
-    this.notify();
-  }
 
-  public deleteRequirement(id: string): void {
-    const target = this.requirements.find((r) => r.id === id);
-    if (!target) return;
-    if (
-      !this.requirePerm('tasks:requirement:delete', {
-        projectId: target.projectId,
-        ownerId: target.createdById,
-      })
-    ) {
-      return;
-    }
-    this.requirements = this.requirements.filter((r) => r.id !== id);
-    this.tasks = this.tasks.map((tk) =>
-      tk.requirementIds?.includes(id)
-        ? { ...tk, requirementIds: tk.requirementIds.filter((rid) => rid !== id) }
-        : tk
-    );
-    this.saveRequirements();
-    this.saveTasks();
-    this.logActivity('delete', 'requirement', `${target.code} — ${target.title}`, this.texts().requirements.deletedActivity, target.id);
-    this.notify();
-  }
+
+
+
+
 
   // --- Reference Directories & Classifiers ---
   public setActiveDirectory(directoryId: string): void {
@@ -8486,16 +5277,7 @@ export class AppStore {
       counterparties: this.counterparties.length,
       employees: this.users.length,
       contracts: this.contracts.length,
-      calculations: this.calculations.length,
-      invoices: this.invoices.length,
-      payments: this.payments.length,
-      timeEntries: this.timeEntries.length,
-      expenses: this.expenses.length,
       documents: this.documents.length,
-      requirements: this.requirements.length,
-      epics: this.epics.length,
-      features: this.features.length,
-      sprints: this.sprints.length,
       directories: this.directories.length,
       reminders: this.reminders.length,
       blogPosts: this.blogPosts.length,
@@ -8516,27 +5298,15 @@ export class AppStore {
         customization: { ...this.customization },
         tasks: this.tasks.map((t) => ({ ...t })),
         projects: this.projects.map((p) => ({ ...p })),
-        epics: this.epics.map((ep) => ({ ...ep })),
-        features: this.features.map((ft) => ({ ...ft })),
-        sprints: this.sprints.map((s) => ({
-          ...s,
-          scopeChanges: s.scopeChanges ? s.scopeChanges.map((c) => ({ ...c })) : [],
-        })),
         companies: this.companies.map((c) => ({ ...c })),
         employees: this.users.map((u) => ({ ...u })),
         counterparties: this.counterparties.map((c) => ({ ...c })),
         contracts: this.contracts.map((c) => ({ ...c })),
-        calculations: this.calculations.map((c) => ({ ...c })),
-        invoices: this.invoices.map((i) => ({ ...i })),
-        payments: this.payments.map((p) => ({ ...p })),
-        timeEntries: this.timeEntries.map((te) => ({ ...te })),
-        expenses: this.expenses.map((ex) => ({ ...ex })),
         chatChannels: this.chatChannels.map((ch) => ({ ...ch })),
         chatMessages: this.chatMessages.map((m) => ({ ...m })),
         knowledgeArticles: this.knowledgeArticles.map((k) => ({ ...k })),
         blogPosts: this.blogPosts.map((b) => ({ ...b })),
         documents: this.documents.map((d) => ({ ...d })),
-        requirements: this.requirements.map((r) => ({ ...r })),
         directories: this.directories.map((dir) => ({
           ...dir,
           fields: dir.fields.map((f) => ({ ...f })),
@@ -8552,14 +5322,9 @@ export class AppStore {
           workDays: [...c.workDays],
           entries: c.entries.map((e) => ({ ...e })),
         })),
-        timesheetWeeks: this.timesheetWeeks.map((w) => ({
-          ...w,
-          pinnedTaskIds: w.pinnedTaskIds ? [...w.pinnedTaskIds] : [],
-        })),
         exchangeRates: this.exchangeRates.map((r) => ({ ...r })),
         activityLog: this.activityLog.map((a) => ({ ...a })),
         aiUsage: this.aiUsage.map((u) => ({ ...u })),
-        activeTimer: this.activeTimer ? { ...this.activeTimer } : null,
         rbacPolicy: {
           schemaVersion: this.rbacPolicy.schemaVersion,
           applicationRoles: this.rbacPolicy.applicationRoles.map((r) => ({
@@ -8610,11 +5375,6 @@ export class AppStore {
       'employees',
       'counterparties',
       'contracts',
-      'calculations',
-      'invoices',
-      'payments',
-      'timeEntries',
-      'expenses',
     ];
     const hasCoreStructure = requiredArrays.some((k) => Array.isArray(d[k]));
     if (!hasCoreStructure) {
@@ -8636,42 +5396,26 @@ export class AppStore {
             : undefined,
         tasks: arr<Task>('tasks'),
         projects: arr<Project>('projects'),
-        epics: Array.isArray(d.epics) ? (d.epics as ProjectEpic[]) : undefined,
-        features: Array.isArray(d.features) ? (d.features as ProjectFeature[]) : undefined,
-        sprints: Array.isArray(d.sprints) ? (d.sprints as Sprint[]) : undefined,
         companies: arr<Company>('companies'),
         employees: arr<User>('employees'),
         counterparties: arr<Counterparty>('counterparties'),
         contracts: arr<Contract>('contracts'),
-        calculations: arr<Calculation>('calculations'),
-        invoices: arr<Invoice>('invoices'),
-        payments: arr<InvoicePayment>('payments'),
-        timeEntries: arr<TimeEntry>('timeEntries'),
-        expenses: arr<Expense>('expenses'),
         chatChannels: arr<ProjectChatChannel>('chatChannels'),
         chatMessages: arr<ProjectChatMessage>('chatMessages'),
         knowledgeArticles: arr<KnowledgeArticle>('knowledgeArticles'),
         blogPosts: arr<BlogPost>('blogPosts'),
         documents: arr<DocumentItem>('documents'),
-        requirements: arr<ProjectRequirement>('requirements'),
         directories: arr<DirectoryDefinition>('directories'),
         reminders: arr<Reminder>('reminders'),
         absences: Array.isArray(d.absences) ? (d.absences as EmployeeAbsence[]) : undefined,
         productionCalendars: Array.isArray(d.productionCalendars)
           ? (d.productionCalendars as ProductionCalendar[])
           : undefined,
-        timesheetWeeks: Array.isArray(d.timesheetWeeks)
-          ? (d.timesheetWeeks as TimesheetWeekRecord[])
-          : undefined,
         exchangeRates: Array.isArray(d.exchangeRates)
           ? (d.exchangeRates as ExchangeRateEntry[])
           : undefined,
         activityLog: Array.isArray(d.activityLog) ? (d.activityLog as ActivityLogItem[]) : undefined,
         aiUsage: Array.isArray(d.aiUsage) ? (d.aiUsage as AiUsageDay[]) : undefined,
-        activeTimer:
-          d.activeTimer && typeof d.activeTimer === 'object'
-            ? (d.activeTimer as ActiveTimerState)
-            : null,
         rbacPolicy:
           d.rbacPolicy && typeof d.rbacPolicy === 'object'
             ? (d.rbacPolicy as RbacPolicyState)
@@ -8686,16 +5430,7 @@ export class AppStore {
       counterparties: payload.data.counterparties.length,
       employees: payload.data.employees.length,
       contracts: payload.data.contracts.length,
-      calculations: payload.data.calculations.length,
-      invoices: payload.data.invoices.length,
-      payments: payload.data.payments.length,
-      timeEntries: payload.data.timeEntries.length,
-      expenses: payload.data.expenses.length,
       documents: payload.data.documents.length,
-      requirements: payload.data.requirements.length,
-      epics: payload.data.epics ? payload.data.epics.length : 0,
-      features: payload.data.features ? payload.data.features.length : 0,
-      sprints: payload.data.sprints ? payload.data.sprints.length : 0,
       directories: payload.data.directories.length,
       reminders: payload.data.reminders.length,
       blogPosts: payload.data.blogPosts.length,
@@ -8753,9 +5488,6 @@ export class AppStore {
       ...p,
       projectType: p.projectType || 'commercial',
     }));
-    this.epics = Array.isArray(data.epics) ? data.epics : [];
-    this.features = Array.isArray(data.features) ? data.features : [];
-    this.sprints = Array.isArray(data.sprints) ? data.sprints : [];
     this.companies = data.companies;
     this.users = (data.employees.length > 0 ? data.employees : this.users).map((u) => ({
       ...u,
@@ -8763,17 +5495,11 @@ export class AppStore {
     }));
     this.counterparties = data.counterparties;
     this.contracts = data.contracts;
-    this.calculations = data.calculations;
-    this.invoices = data.invoices;
-    this.payments = data.payments;
-    this.timeEntries = data.timeEntries;
-    this.expenses = data.expenses;
     this.chatChannels = data.chatChannels;
     this.chatMessages = data.chatMessages;
     this.knowledgeArticles = data.knowledgeArticles;
     this.blogPosts = data.blogPosts;
     this.documents = data.documents;
-    this.requirements = data.requirements;
     this.directories =
       data.directories.length > 0 ? data.directories : createInitialDirectories();
     this.reminders = data.reminders;
@@ -8781,17 +5507,14 @@ export class AppStore {
     if (data.productionCalendars && data.productionCalendars.length > 0) {
       this.productionCalendars = data.productionCalendars;
     }
-    if (data.timesheetWeeks) this.timesheetWeeks = data.timesheetWeeks;
     if (data.exchangeRates && data.exchangeRates.length > 0) {
       this.exchangeRates = data.exchangeRates;
     }
     if (data.activityLog) this.activityLog = data.activityLog;
     if (data.aiUsage) this.aiUsage = data.aiUsage;
-    this.activeTimer = data.activeTimer ?? null;
     if (data.rbacPolicy) {
       this.rbacPolicy = data.rbacPolicy;
     }
-    this.syncInvariantBillingStates(false);
     this.syncRbacWithDirectories(true);
 
     // Reset stale detail IDs to existing items cleanly
@@ -8800,13 +5523,7 @@ export class AppStore {
     this.detailCompanyId = this.companies[0]?.id || '';
     this.detailCounterpartyId = this.counterparties[0]?.id || '';
     this.detailContractId = this.contracts[0]?.id || '';
-    this.detailInvoiceId = this.invoices[0]?.id || '';
-    this.detailCalculationId = this.calculations[0]?.id || '';
-    this.detailPaymentId = this.payments[0]?.id || '';
-    this.detailExpenseId = this.expenses[0]?.id || '';
-    this.detailTimeEntryId = this.timeEntries[0]?.id || '';
     this.detailEmployeeId = this.users[0]?.id || '';
-    this.detailRequirementId = this.requirements[0]?.id || '';
     this.detailReminderId = this.reminders[0]?.id || '';
     this.activeDirectoryId = this.directories[0]?.id || '';
     if (!this.users.some((u) => u.id === this.currentUserId)) {
@@ -8815,36 +5532,24 @@ export class AppStore {
 
     this.saveTasks();
     this.saveProjects();
-    this.saveEpics();
-    this.saveFeatures();
-    this.saveSprints();
     this.saveCompanies();
     this.saveEmployees();
     this.saveCounterparties();
     this.saveContracts();
-    this.saveCalculations();
-    this.saveInvoices();
-    this.savePayments();
-    this.saveTimeEntries();
-    this.saveExpenses();
     this.saveChatChannels();
     this.saveChatMessages();
     this.saveKnowledgeArticles();
     this.saveBlogPosts();
     this.saveDocuments();
-    this.saveRequirements();
     this.saveDirectories();
     this.saveReminders();
     this.saveAbsences();
     this.saveProductionCalendars();
-    this.saveTimesheetWeeks();
     this.saveExchangeRates();
     this.saveLogs();
     this.saveUsage();
-    this.saveActiveTimer();
 
     this.applyThemeAndCustomization();
-    this.syncOverdueInvoices(false);
     this.notify();
 
     return {
@@ -9368,33 +6073,6 @@ export class AppStore {
           label: u.name,
           subtitle: `${u.role} · ${u.email}`,
         }));
-      case 'invoice':
-        return this.invoices.map((i) => {
-          const cp = this.counterparties.find((c) => c.id === i.counterpartyId);
-          return {
-            value: i.id,
-            label: `${i.number} · ${i.totalAmount.toLocaleString()} ${i.currency}`,
-            subtitle: cp ? `${cp.name} (${i.dueDate})` : i.dueDate,
-          };
-        });
-      case 'calculation':
-        return this.calculations.map((calc) => {
-          const cp = this.counterparties.find((c) => c.id === calc.counterpartyId);
-          return {
-            value: calc.id,
-            label: `${calc.number} · ${calc.billableAmount.toLocaleString()} ${calc.currency}`,
-            subtitle: cp ? `${cp.name} (${calc.periodStart}..${calc.periodEnd})` : `${calc.periodStart}..${calc.periodEnd}`,
-          };
-        });
-      case 'payment':
-        return this.payments.map((p) => {
-          const cp = this.counterparties.find((c) => c.id === p.counterpartyId);
-          return {
-            value: p.id,
-            label: `${p.documentNumber || p.id} · ${p.amount.toLocaleString()} ${p.currency}`,
-            subtitle: cp ? `${cp.name} (${p.paymentDate})` : p.paymentDate,
-          };
-        });
       case 'project':
         return this.projects.map((p) => ({
           value: p.id,
@@ -9412,27 +6090,6 @@ export class AppStore {
           value: doc.id,
           label: doc.title,
           subtitle: doc.fileName,
-        }));
-      case 'requirement':
-        return this.requirements.map((req) => ({
-          value: req.id,
-          label: `${req.code} · ${req.title}`,
-          subtitle: req.category,
-        }));
-      case 'sprint':
-        return this.sprints.map((sp) => {
-          const proj = this.projects.find((p) => p.id === sp.projectId);
-          return {
-            value: sp.id,
-            label: `${proj ? `${proj.key} · ` : ''}${sp.name}`,
-            subtitle: `${sp.startDate} — ${sp.endDate}`,
-          };
-        });
-      case 'expense':
-        return this.expenses.map((ex) => ({
-          value: ex.id,
-          label: `${ex.title} (${ex.amount.toLocaleString()} ${ex.currency})`,
-          subtitle: `${ex.vendor || ''} ${ex.date}`.trim(),
         }));
       case 'none':
       default:
@@ -9501,35 +6158,6 @@ export class AppStore {
           navigable: Boolean(u),
         };
       }
-      case 'invoice': {
-        const inv = this.invoices.find((x) => x.id === id);
-        const cp = inv ? this.counterparties.find((c) => c.id === inv.counterpartyId) : undefined;
-        return {
-          typeLabel,
-          label: inv ? `${inv.number} · ${inv.totalAmount.toLocaleString(t.common.locale)} ${inv.currency}` : id,
-          subtitle: inv ? `${cp ? `${cp.name} · ` : ''}${inv.dueDate}` : undefined,
-          navigable: Boolean(inv),
-        };
-      }
-      case 'calculation': {
-        const calc = this.calculations.find((x) => x.id === id);
-        return {
-          typeLabel,
-          label: calc ? `${calc.number} · ${calc.billableAmount.toLocaleString(t.common.locale)} ${calc.currency}` : id,
-          subtitle: calc ? `${calc.periodStart} — ${calc.periodEnd}` : undefined,
-          navigable: Boolean(calc),
-        };
-      }
-      case 'payment': {
-        const p = this.payments.find((x) => x.id === id);
-        const cp = p ? this.counterparties.find((c) => c.id === p.counterpartyId) : undefined;
-        return {
-          typeLabel,
-          label: p ? `${p.documentNumber || p.id} · ${p.amount.toLocaleString(t.common.locale)} ${p.currency}` : id,
-          subtitle: cp?.name || p?.paymentDate,
-          navigable: Boolean(p),
-        };
-      }
       case 'project': {
         const p = this.projects.find((x) => x.id === id);
         return {
@@ -9553,34 +6181,6 @@ export class AppStore {
           label: d?.title || id,
           subtitle: d?.fileName,
           navigable: Boolean(d),
-        };
-      }
-      case 'requirement': {
-        const r = this.requirements.find((x) => x.id === id);
-        return {
-          typeLabel,
-          label: r ? `${r.code} · ${r.title}` : id,
-          subtitle: r?.category,
-          navigable: Boolean(r),
-        };
-      }
-      case 'sprint': {
-        const sp = this.sprints.find((x) => x.id === id);
-        const proj = sp ? this.projects.find((p) => p.id === sp.projectId) : undefined;
-        return {
-          typeLabel,
-          label: sp ? `${proj ? `${proj.key} · ` : ''}${sp.name}` : id,
-          subtitle: sp ? `${sp.startDate} — ${sp.endDate}` : undefined,
-          navigable: Boolean(sp && proj && proj.sprintMode === 'sprints'),
-        };
-      }
-      case 'expense': {
-        const e = this.expenses.find((x) => x.id === id);
-        return {
-          typeLabel,
-          label: e ? `${e.title} (${e.amount.toLocaleString(t.common.locale)} ${e.currency})` : id,
-          subtitle: e?.vendor,
-          navigable: Boolean(e),
         };
       }
     }
@@ -9633,28 +6233,8 @@ export class AppStore {
             })
         );
       }
-      case 'calculation': {
-        const calc = this.calculations.find((c) => c.id === targetId);
-        return Boolean(calc && this.canInProject('finance:calculation:view', calc.projectId));
-      }
       case 'employee':
         return this.can('crm:employee:view') && this.users.some((u) => u.id === targetId);
-      case 'requirement': {
-        const req = this.requirements.find((r) => r.id === targetId);
-        return Boolean(req && this.canInProject('tasks:requirement:view', req.projectId));
-      }
-      case 'epic': {
-        const ep = this.epics.find((e) => e.id === targetId);
-        return Boolean(ep && this.canInProject('tasks:requirement:view', ep.projectId));
-      }
-      case 'feature': {
-        const ft = this.features.find((f) => f.id === targetId);
-        return Boolean(ft && this.canInProject('tasks:requirement:view', ft.projectId));
-      }
-      case 'sprint': {
-        const sp = this.sprints.find((s) => s.id === targetId);
-        return Boolean(sp && this.canInProject('tasks:sprint:view', sp.projectId));
-      }
       case 'knowledge': {
         const art = this.knowledgeArticles.find((k) => k.id === targetId);
         if (!art) return false;
@@ -9670,37 +6250,6 @@ export class AppStore {
         return doc.projectId
           ? this.canInProject('knowledge:document:view', doc.projectId)
           : this.can('knowledge:document:view');
-      }
-      case 'invoice': {
-        const inv = this.invoices.find((i) => i.id === targetId);
-        return Boolean(inv && this.canInProject('finance:invoice:view', inv.projectId));
-      }
-      case 'payment': {
-        const pay = this.payments.find((p) => p.id === targetId);
-        if (!pay) return false;
-        const inv = pay.invoiceId ? this.invoices.find((i) => i.id === pay.invoiceId) : undefined;
-        const ctr = pay.contractId ? this.contracts.find((c) => c.id === pay.contractId) : undefined;
-        return this.canInProject('finance:payment:view', inv?.projectId || ctr?.projectId);
-      }
-      case 'time_entry': {
-        const te = this.timeEntries.find((t) => t.id === targetId);
-        if (te) {
-          return this.canInProject('time_expenses:time_entry:view', te.projectId, {
-            ownerId: te.userId,
-          });
-        }
-        const tk = this.tasks.find((t) => t.id === targetId);
-        return Boolean(tk && this.canInProject('tasks:task:view', tk.projectId));
-      }
-      case 'expense': {
-        const ex = this.expenses.find((e) => e.id === targetId);
-        if (ex) {
-          return this.canInProject('time_expenses:expense:view', ex.projectId, {
-            ownerId: ex.userId,
-          });
-        }
-        const tk = this.tasks.find((t) => t.id === targetId);
-        return Boolean(tk && this.canInProject('tasks:task:view', tk.projectId));
       }
       case 'directory':
         return this.can('system:directory:view') && this.directories.some((d) => d.id === targetId);
@@ -9757,30 +6306,9 @@ export class AppStore {
       case 'contract':
         this.openContractDetail(targetId);
         break;
-      case 'calculation':
-        this.openCalculationDetail(targetId);
-        break;
       case 'employee':
         this.openEmployeeDetail(targetId);
         break;
-      case 'requirement':
-        this.openRequirementDetail(targetId);
-        break;
-      case 'epic': {
-        const ep = this.epics.find((e) => e.id === targetId);
-        if (ep) this.openProjectDecompositionTab(ep.projectId);
-        break;
-      }
-      case 'feature': {
-        const ft = this.features.find((f) => f.id === targetId);
-        if (ft) this.openProjectDecompositionTab(ft.projectId);
-        break;
-      }
-      case 'sprint': {
-        const sp = this.sprints.find((s) => s.id === targetId);
-        if (sp) this.openProjectSprintsTab(sp.projectId);
-        break;
-      }
       case 'knowledge':
         this.openKnowledgeBase({ articleId: targetId });
         break;
@@ -9789,29 +6317,6 @@ export class AppStore {
         break;
       case 'document':
         this.openDocuments();
-        break;
-      case 'invoice': {
-        const inv = this.invoices.find((i) => i.id === targetId);
-        if (inv) this.openInvoiceDetail(targetId);
-        else this.setActiveView('invoices');
-        break;
-      }
-      case 'payment':
-        this.openPaymentDetail(targetId);
-        break;
-      case 'time_entry':
-        if (this.timeEntries.some((te) => te.id === targetId)) {
-          this.openTimeEntryDetail(targetId);
-        } else {
-          this.openTaskDetail(targetId);
-        }
-        break;
-      case 'expense':
-        if (this.expenses.some((e) => e.id === targetId)) {
-          this.openExpenseDetail(targetId);
-        } else {
-          this.openTaskDetail(targetId);
-        }
         break;
       case 'directory':
         this.openDirectory(targetId);
@@ -9881,37 +6386,6 @@ export class AppStore {
           }
           break;
         }
-        case 'invoice': {
-          const inv = this.invoices.find((x) => x.id === id);
-          if (inv) {
-            pushEntity('contract', inv.contractId, false);
-            pushEntity('calculation', inv.calculationId, false);
-            pushEntity('company', inv.companyId, false);
-            pushEntity('counterparty', inv.counterpartyId, false);
-          }
-          break;
-        }
-        case 'calculation': {
-          const calc = this.calculations.find((x) => x.id === id);
-          if (calc) {
-            pushEntity('contract', calc.contractId, false);
-            pushEntity('project', calc.projectId, false);
-            pushEntity('company', calc.companyId, false);
-            pushEntity('counterparty', calc.counterpartyId, false);
-            pushEntity('invoice', calc.invoiceId, false);
-          }
-          break;
-        }
-        case 'payment': {
-          const pay = this.payments.find((x) => x.id === id);
-          if (pay) {
-            pushEntity('invoice', pay.invoiceId, false);
-            pushEntity('contract', pay.contractId, false);
-            pushEntity('company', pay.companyId, false);
-            pushEntity('counterparty', pay.counterpartyId, false);
-          }
-          break;
-        }
         case 'project': {
           const proj = this.projects.find((x) => x.id === id);
           if (proj) {
@@ -9929,33 +6403,11 @@ export class AppStore {
           }
           break;
         }
-        case 'requirement': {
-          const req = this.requirements.find((x) => x.id === id);
-          if (req) {
-            pushEntity('project', req.projectId, false);
-          }
-          break;
-        }
-        case 'sprint': {
-          const sp = this.sprints.find((x) => x.id === id);
-          if (sp) {
-            pushEntity('project', sp.projectId, false);
-          }
-          break;
-        }
         case 'contact': {
           const cp = this.counterparties.find((c) =>
             (c.contacts || []).some((ct) => ct.id === id)
           );
           if (cp) pushEntity('counterparty', cp.id, false);
-          break;
-        }
-        case 'expense': {
-          const exp = this.expenses.find((x) => x.id === id);
-          if (exp) {
-            pushEntity('project', exp.projectId, false);
-            pushEntity('task', exp.taskId, false);
-          }
           break;
         }
         case 'document': {
@@ -9997,18 +6449,6 @@ export class AppStore {
       case 'employee':
         this.openEmployeeDetail(id);
         break;
-      case 'invoice': {
-        const inv = this.invoices.find((i) => i.id === id);
-        if (inv) this.openInvoiceDetail(id);
-        else this.setActiveView('invoices');
-        break;
-      }
-      case 'calculation':
-        this.openCalculationDetail(id);
-        break;
-      case 'payment':
-        this.openPaymentDetail(id);
-        break;
       case 'project':
         this.openProjectDetail(id);
         break;
@@ -10017,17 +6457,6 @@ export class AppStore {
         break;
       case 'document':
         this.setActiveView('documents');
-        break;
-      case 'requirement':
-        this.openRequirementDetail(id);
-        break;
-      case 'sprint': {
-        const sp = this.sprints.find((s) => s.id === id);
-        if (sp) this.openProjectSprintsTab(sp.projectId);
-        break;
-      }
-      case 'expense':
-        this.openExpenseDetail(id);
         break;
     }
   }

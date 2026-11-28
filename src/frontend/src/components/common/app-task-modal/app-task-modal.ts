@@ -38,7 +38,6 @@ export class AppTaskModal extends LitElement {
   @state() private taskTitle: string = '';
   @state() private description: string = '';
   @state() private projectId: string = '';
-  @state() private sprintId: string = '';
   @state() private status: TaskStatus = 'todo';
   @state() private priority: TaskPriority = 'medium';
   @state() private assigneeId: string = '';
@@ -50,7 +49,6 @@ export class AppTaskModal extends LitElement {
   @state() private subtasks: { id: string; title: string; completed: boolean }[] = [];
   @state() private newSubtaskText: string = '';
   @state() private errors: Record<string, string> = {};
-  @state() private requirementIds: string[] = [];
   @state() private knowledgeArticleIds: string[] = [];
   @state() private isMilestone: boolean = false;
   @state() private dependencies: TaskDependency[] = [];
@@ -86,7 +84,6 @@ export class AppTaskModal extends LitElement {
         this.taskTitle = this.editingTask.title;
         this.description = this.editingTask.description;
         this.projectId = this.editingTask.projectId;
-        this.sprintId = this.editingTask.sprintId || '';
         this.status = this.editingTask.status;
         this.priority = this.editingTask.priority;
         this.assigneeId = this.editingTask.assigneeId;
@@ -97,15 +94,9 @@ export class AppTaskModal extends LitElement {
         this.tags = [...this.editingTask.tags];
         this.subtasks = [...this.editingTask.subtasks];
         const taskId = this.editingTask.id;
-        const reqsFromLinks = store.requirements
-          .filter((r) => (r.linkedTaskIds || []).includes(taskId))
-          .map((r) => r.id);
         const kbsFromLinks = store.knowledgeArticles
           .filter((k) => (k.linkedTaskIds || []).includes(taskId))
           .map((k) => k.id);
-        this.requirementIds = Array.from(
-          new Set([...(this.editingTask.requirementIds || []), ...reqsFromLinks])
-        );
         this.knowledgeArticleIds = Array.from(
           new Set([...(this.editingTask.knowledgeArticleIds || []), ...kbsFromLinks])
         );
@@ -116,8 +107,6 @@ export class AppTaskModal extends LitElement {
         this.taskTitle = '';
         this.description = '';
         this.projectId = store.selectedProjectId !== 'all' ? store.selectedProjectId : (store.projects[0]?.id || '');
-        const initProj = store.projects.find((p) => p.id === this.projectId);
-        this.sprintId = initProj?.sprintMode === 'sprints' ? (store.newTaskDefaultSprintId || '') : '';
         this.status = store.newTaskDefaultStatus;
         this.priority = 'medium';
         this.assigneeId = store.users[0]?.id || '';
@@ -129,7 +118,6 @@ export class AppTaskModal extends LitElement {
         this.loggedHours = 0;
         this.tags = ['Dev'];
         this.subtasks = [];
-        this.requirementIds = [];
         this.knowledgeArticleIds = [];
         this.isMilestone = false;
         this.dependencies = [];
@@ -248,15 +236,6 @@ export class AppTaskModal extends LitElement {
                 const v = this.readVal(e);
                 if (v !== undefined) {
                   this.projectId = String(v);
-                  const nextProj = store.projects.find((p) => p.id === this.projectId);
-                  if (nextProj?.sprintMode !== 'sprints') {
-                    this.sprintId = '';
-                  } else if (
-                    this.sprintId &&
-                    !store.sprints.some((s) => s.id === this.sprintId && s.projectId === this.projectId)
-                  ) {
-                    this.sprintId = '';
-                  }
                 }
               }}"
             ></app-entity-selector>
@@ -570,20 +549,12 @@ export class AppTaskModal extends LitElement {
 
     let savedTaskId = this.editingTask?.id || '';
 
-    const targetProj = store.projects.find((p) => p.id === this.projectId);
-    const effectiveSprintId =
-      targetProj?.sprintMode === 'sprints' ? this.sprintId || undefined : undefined;
-    const canPlanSprint = store.canInProject('tasks:sprint:plan', this.projectId);
-
     if (this.editingTask) {
-      const sameProject = this.editingTask.projectId === this.projectId;
-      const prevSprintId = this.editingTask.sprintId || undefined;
       store.updateTask({
         ...this.editingTask,
         title: this.taskTitle.trim(),
         description: this.description.trim(),
         projectId: this.projectId,
-        sprintId: sameProject ? prevSprintId : effectiveSprintId,
         status: this.status,
         priority: this.priority,
         assigneeId: this.assigneeId,
@@ -595,18 +566,13 @@ export class AppTaskModal extends LitElement {
         subtasks: this.subtasks,
         isMilestone: this.isMilestone,
         dependencies: this.dependencies.map((d) => ({ ...d })),
-        requirementIds: [...this.requirementIds],
         knowledgeArticleIds: [...this.knowledgeArticleIds],
       });
-      if (sameProject && canPlanSprint && prevSprintId !== effectiveSprintId) {
-        store.assignTaskToSprint(this.editingTask.id, effectiveSprintId);
-      }
     } else {
       const created = store.addTask({
         title: this.taskTitle.trim(),
         description: this.description.trim(),
         projectId: this.projectId,
-        sprintId: effectiveSprintId,
         status: this.status,
         priority: this.priority,
         assigneeId: this.assigneeId,
@@ -618,30 +584,10 @@ export class AppTaskModal extends LitElement {
         subtasks: this.subtasks,
         isMilestone: this.isMilestone,
         dependencies: this.dependencies.map((d) => ({ ...d })),
-        requirementIds: [...this.requirementIds],
         knowledgeArticleIds: [...this.knowledgeArticleIds],
       });
       if (!created) return;
       savedTaskId = created.id;
-    }
-
-    if (savedTaskId) {
-      const reqSet = new Set(this.requirementIds);
-      for (const req of store.requirements) {
-        const hasLink = (req.linkedTaskIds || []).includes(savedTaskId);
-        const shouldHave = reqSet.has(req.id);
-        if (shouldHave && !hasLink) {
-          store.updateRequirement({
-            ...req,
-            linkedTaskIds: [...(req.linkedTaskIds || []), savedTaskId],
-          });
-        } else if (!shouldHave && hasLink) {
-          store.updateRequirement({
-            ...req,
-            linkedTaskIds: (req.linkedTaskIds || []).filter((id) => id !== savedTaskId),
-          });
-        }
-      }
     }
 
     store.closeTaskModal();

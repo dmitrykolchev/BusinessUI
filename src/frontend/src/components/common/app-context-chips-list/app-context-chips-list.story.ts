@@ -5,14 +5,6 @@ import './app-context-chips-list';
 
 const ITEMS: ContextChipData[] = [
   {
-    key: 'requirement:req-101',
-    kind: 'requirement',
-    id: 'req-101',
-    title: 'FR-01: Двухуровневое распределённое кэширование и инвалидация через Pub/Sub',
-    reason: 'direct',
-    selected: true,
-  },
-  {
     key: 'knowledge:kb-101',
     kind: 'knowledge',
     id: 'kb-101',

@@ -505,43 +505,6 @@ export class AppReminderForm extends LitElement {
         const p = tk ? store.projects.find((x) => x.id === tk.projectId) : undefined;
         return { taskId: id, projectId: tk?.projectId, companyId: p?.companyId };
       }
-      case 'invoice': {
-        const inv = store.invoices.find((x) => x.id === id);
-        return {
-          contractId: inv?.contractId,
-          companyId: inv?.companyId,
-          counterpartyId: inv?.counterpartyId,
-        };
-      }
-      case 'calculation': {
-        const calc = store.calculations.find((x) => x.id === id);
-        return {
-          contractId: calc?.contractId,
-          projectId: calc?.projectId,
-          companyId: calc?.companyId,
-          counterpartyId: calc?.counterpartyId,
-        };
-      }
-      case 'payment': {
-        const pay = store.payments.find((x) => x.id === id);
-        return {
-          contractId: pay?.contractId,
-          companyId: pay?.companyId,
-          counterpartyId: pay?.counterpartyId,
-        };
-      }
-      case 'requirement': {
-        const req = store.requirements.find((x) => x.id === id);
-        return { projectId: req?.projectId };
-      }
-      case 'sprint': {
-        const sp = store.sprints.find((x) => x.id === id);
-        return { projectId: sp?.projectId };
-      }
-      case 'expense': {
-        const exp = store.expenses.find((x) => x.id === id);
-        return { projectId: exp?.projectId, taskId: exp?.taskId };
-      }
       default:
         return {};
     }

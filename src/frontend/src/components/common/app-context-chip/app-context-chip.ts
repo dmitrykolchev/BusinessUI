@@ -48,8 +48,8 @@ export class AppContextChip extends LitElement {
     const d = this.data;
     if (!d) return html``;
 
-    const kindCls = d.kind === 'requirement' ? 'is-req' : d.kind === 'knowledge' ? 'is-kb' : 'is-doc';
-    const kindIcon = d.kind === 'requirement' ? iconLayers(12) : d.kind === 'knowledge' ? iconBookOpen(12) : iconFileText(12);
+    const kindCls = d.kind === 'knowledge' ? 'is-kb' : 'is-doc';
+    const kindIcon = d.kind === 'knowledge' ? iconBookOpen(12) : iconFileText(12);
     const metaLine = d.reason
       ? `${contextKindLabel(d.kind, t)} · ${contextReasonLabel(d.reason, t)}`
       : contextKindLabel(d.kind, t);

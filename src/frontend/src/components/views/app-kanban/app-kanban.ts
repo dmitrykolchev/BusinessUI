@@ -1,9 +1,8 @@
 import { LitElement, html } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import { store } from '../../../state/store';
-import { Project, Sprint, Task, TaskStatus } from '../../../types';
+import { Task, TaskStatus } from '../../../types';
 import { getTranslation } from '../../../i18n';
-import { analyzeSprintHealth, computeSprintCapacity } from '../../../domain/sprints';
 import styles from './app-kanban.css';
 import {
   iconArrowUpRight,
@@ -11,21 +10,16 @@ import {
   iconChevronUp,
   iconClock,
   iconPlus,
-  iconRepeat,
 } from '../../common/icons';
 import { mapUserOptions } from '../../common/entity-selector-options';
-import { eventValue } from '../../common/event-value';
 import '../../common/app-button/app-button';
 import '../../common/app-empty-state/app-empty-state';
 import '../../common/app-select/app-select';
 import '../../common/app-entity-selector/app-entity-selector';
 import '../../common/app-card-footer/app-card-footer';
-import '../../common/app-segmented-switch/app-segmented-switch';
 import '../../common/app-status-chip/app-status-chip';
 import { effectivePresence } from '../../../domain/presence-tokens';
 import '../../common/app-persona/app-persona';
-
-type KanbanMode = 'kanban' | 'sprint' | 'backlog';
 
 const COLUMNS: { id: TaskStatus; color: string }[] = [
   { id: 'backlog', color: '#64748b' },
@@ -41,9 +35,6 @@ export class AppKanban extends LitElement {
   @state() private currentLang = store.customization.language;
   @state() private draggedTaskId: string | null = null;
   @state() private dragOverColumn: TaskStatus | null = null;
-  @state() private mode: KanbanMode = 'kanban';
-  @state() private selectedSprintId: string = '';
-  @state() private targetSprintId: string = '';
 
   private unsubscribe?: () => void;
 
@@ -65,32 +56,6 @@ export class AppKanban extends LitElement {
   private syncState() {
     this.tasks = store.getFilteredTasks();
     this.currentLang = store.customization.language;
-
-    const proj =
-      store.selectedProjectId !== 'all'
-        ? store.projects.find((p) => p.id === store.selectedProjectId)
-        : undefined;
-    if (proj?.sprintMode === 'sprints') {
-      const sprints = store.getProjectSprints(proj.id);
-      if (!sprints.some((s) => s.id === this.selectedSprintId)) {
-        const preferred =
-          sprints.find((s) => s.status === 'active') ||
-          sprints.find((s) => s.status === 'planning') ||
-          sprints[sprints.length - 1];
-        this.selectedSprintId = preferred?.id || '';
-      }
-      const plannable = sprints.filter((s) => s.status !== 'closed');
-      if (!plannable.some((s) => s.id === this.targetSprintId)) {
-        const defTarget =
-          plannable.find((s) => s.status === 'planning') ||
-          plannable.find((s) => s.status === 'active');
-        this.targetSprintId = defTarget?.id || '';
-      }
-    } else {
-      this.mode = 'kanban';
-      this.selectedSprintId = '';
-      this.targetSprintId = '';
-    }
   }
 
   private moveBacklogOrder(projId: string, orderedIds: string[], index: number, delta: -1 | 1) {
@@ -104,49 +69,11 @@ export class AppKanban extends LitElement {
 
   render() {
     const t = getTranslation(this.currentLang);
-    const selectedProject: Project | undefined =
-      store.selectedProjectId !== 'all'
-        ? store.projects.find((p) => p.id === store.selectedProjectId)
-        : undefined;
-    const sprintEnabled = Boolean(
-      selectedProject?.sprintMode === 'sprints' &&
-        store.canInProject('tasks:sprint:view', selectedProject.id)
-    );
-    const effectiveMode: KanbanMode = sprintEnabled ? this.mode : 'kanban';
-    const projectSprints = selectedProject ? store.getProjectSprints(selectedProject.id) : [];
-    const activeSprint =
-      projectSprints.find((s) => s.id === this.selectedSprintId) || projectSprints[0] || null;
-
-    const displayedTasks =
-      effectiveMode === 'sprint'
-        ? activeSprint
-          ? this.tasks.filter((tk) => tk.sprintId === activeSprint.id)
-          : []
-        : effectiveMode === 'backlog'
-        ? this.tasks
-            .filter((tk) => !tk.sprintId)
-            .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
-        : this.tasks;
+    const displayedTasks = this.tasks;
 
     return html`
       <div class="toolbar">
         <div class="filter-group">
-          ${sprintEnabled
-            ? html`
-                <app-segmented-switch
-                  size="sm"
-                  .value="${effectiveMode}"
-                  .options="${[
-                    { value: 'kanban', label: t.kanban.modeKanban },
-                    { value: 'sprint', label: t.kanban.modeSprintBoard },
-                    { value: 'backlog', label: t.kanban.modeBacklog },
-                  ]}"
-                  @change="${(e: CustomEvent) =>
-                    (this.mode = (eventValue(e) as KanbanMode) || 'kanban')}"
-                ></app-segmented-switch>
-              `
-            : ''}
-
           <app-select
             size="sm"
             .value="${store.filterPriority}"
@@ -190,222 +117,12 @@ export class AppKanban extends LitElement {
         </div>
       </div>
 
-      ${effectiveMode === 'sprint' && selectedProject
-        ? this.renderSprintSwimlane(selectedProject, projectSprints, activeSprint, t)
-        : ''}
-
-      ${effectiveMode === 'backlog' && selectedProject
-        ? this.renderBacklogView(selectedProject, projectSprints, displayedTasks, t)
-        : effectiveMode === 'sprint' && !activeSprint && selectedProject
-        ? html`
-            <div class="backlog-empty-wrap">
-              <app-empty-state caption="${t.kanban.noActiveSprint}">
-                <app-button
-                  slot="action"
-                  variant="primary"
-                  @click="${() => store.openProjectSprintsTab(selectedProject.id)}"
-                >
-                  <span slot="icon-start">${iconRepeat(15)}</span>
-                  <span>${t.kanban.openSprintsTabBtn}</span>
-                </app-button>
-              </app-empty-state>
-            </div>
-          `
-        : this.renderColumnsBoard(
-            displayedTasks,
-            effectiveMode === 'sprint' ? activeSprint?.id : undefined,
-            t
-          )}
-    `;
-  }
-
-  private renderSprintSwimlane(
-    proj: Project,
-    sprints: Sprint[],
-    activeSprint: Sprint | null,
-    t: ReturnType<typeof getTranslation>
-  ) {
-    if (!activeSprint) return '';
-    const allProjTasks = store.tasks.filter((tk) => tk.projectId === proj.id);
-    const spTasks = allProjTasks.filter((tk) => tk.sprintId === activeSprint.id);
-    const cap = computeSprintCapacity(
-      proj,
-      activeSprint.startDate,
-      activeSprint.endDate,
-      store.users,
-      store.absences,
-      store.productionCalendars,
-      store.customization.productionCalendarId
-    );
-    const health = analyzeSprintHealth(
-      { ...activeSprint, capacityHours: cap.totalHours || activeSprint.capacityHours || 0 },
-      spTasks,
-      allProjTasks
-    );
-
-    return html`
-      <div class="sprint-swimlane-bar">
-        <div class="sprint-swimlane-left">
-          <div class="sprint-selector-wrap">
-            <app-select
-              size="sm"
-              .value="${activeSprint.id}"
-              .options="${sprints.map((sp) => ({
-                value: sp.id,
-                label: `#${sp.number} ${sp.name} (${sp.startDate.slice(5)}..${sp.endDate.slice(5)})`,
-              }))}"
-              @change="${(e: CustomEvent) => (this.selectedSprintId = eventValue(e))}"
-            ></app-select>
-          </div>
-          <app-status-chip domain="sprint" status="${activeSprint.status}" size="sm"></app-status-chip>
-          ${activeSprint.goal
-            ? html`
-                <span class="sprint-goal-inline">
-                  <strong>${t.kanban.sprintGoalPrefix}</strong> ${activeSprint.goal}
-                </span>
-              `
-            : ''}
-        </div>
-
-        <div class="sprint-swimlane-right">
-          <span class="sprint-cap-pill ${health.isOvercommitted ? 'is-over' : ''}">
-            ${t.kanban.sprintCapacityLine(health.committedHours, health.capacityHours)}
-          </span>
-          <app-button
-            size="sm"
-            variant="outline"
-            @click="${() => store.openProjectSprintsTab(proj.id)}"
-          >
-            <span slot="icon-start">${iconRepeat(14)}</span>
-            <span>${t.kanban.openSprintsTabBtn}</span>
-          </app-button>
-        </div>
-      </div>
-    `;
-  }
-
-  private renderBacklogView(
-    proj: Project,
-    sprints: Sprint[],
-    backlogTasks: Task[],
-    t: ReturnType<typeof getTranslation>
-  ) {
-    const plannableSprints = sprints.filter((s) => s.status !== 'closed');
-    const canPlan = store.canInProject('tasks:sprint:plan', proj.id);
-    const orderedIds = backlogTasks.map((tk) => tk.id);
-
-    return html`
-      <div class="backlog-shell">
-        <div class="backlog-header-bar">
-          <div class="backlog-title-group">
-            <h2 class="backlog-heading">${t.kanban.backlogTitle}</h2>
-            <span class="column-count">${backlogTasks.length}</span>
-          </div>
-          <div class="backlog-controls">
-            ${plannableSprints.length > 0
-              ? html`
-                  <div class="backlog-target-select">
-                    <app-select
-                      size="sm"
-                      .value="${this.targetSprintId}"
-                      .options="${plannableSprints.map((sp) => ({
-                        value: sp.id,
-                        label: `${t.kanban.targetSprintLabel}: #${sp.number} ${sp.name}`,
-                      }))}"
-                      @change="${(e: CustomEvent) => (this.targetSprintId = eventValue(e))}"
-                    ></app-select>
-                  </div>
-                `
-              : html`<span class="backlog-hint">${t.kanban.noPlanningSprintHint}</span>`}
-            <app-button
-              size="sm"
-              variant="outline"
-              @click="${() => store.openProjectSprintsTab(proj.id)}"
-            >
-              <span slot="icon-start">${iconRepeat(14)}</span>
-              <span>${t.kanban.openSprintsTabBtn}</span>
-            </app-button>
-          </div>
-        </div>
-
-        ${backlogTasks.length === 0
-          ? html`<app-empty-state caption="${t.kanban.backlogEmpty}"></app-empty-state>`
-          : html`
-              <div class="backlog-list">
-                ${backlogTasks.map((task, idx) => {
-                  const assignee = store.users.find((u) => u.id === task.assigneeId);
-                  return html`
-                    <div class="backlog-row">
-                      <div class="backlog-row-main">
-                        <span class="card-key">${task.id}</span>
-                        <app-status-chip domain="task" status="${task.status}" size="sm"></app-status-chip>
-                        <app-status-chip domain="priority" status="${task.priority}" size="sm"></app-status-chip>
-                        <button
-                          type="button"
-                          class="backlog-task-link"
-                          @click="${() => store.openTaskDetail(task.id)}"
-                        >
-                          ${task.title}
-                        </button>
-                      </div>
-                      <div class="backlog-row-right">
-                        <span class="backlog-est mono">${task.estimatedHours}${t.viewTexts.sprints.hoursUnit}</span>
-                        <span class="backlog-assignee">${assignee ? assignee.name : t.taskModal.unassigned}</span>
-                        <app-button
-                          size="sm"
-                          variant="icon"
-                          title="${t.taskDetail.openFullPage}"
-                          @click="${() => store.openTaskDetail(task.id)}"
-                        >
-                          <span slot="start">${iconArrowUpRight(14)}</span>
-                        </app-button>
-                        ${canPlan
-                          ? html`
-                              <app-button
-                                size="sm"
-                                variant="icon"
-                                ?disabled="${idx === 0}"
-                                title="${t.viewTexts.sprints.moveUpTitle}"
-                                @click="${() => this.moveBacklogOrder(proj.id, orderedIds, idx, -1)}"
-                              >
-                                <span slot="start">${iconChevronUp(14)}</span>
-                              </app-button>
-                              <app-button
-                                size="sm"
-                                variant="icon"
-                                ?disabled="${idx === backlogTasks.length - 1}"
-                                title="${t.viewTexts.sprints.moveDownTitle}"
-                                @click="${() => this.moveBacklogOrder(proj.id, orderedIds, idx, 1)}"
-                              >
-                                <span slot="start">${iconChevronDown(14)}</span>
-                              </app-button>
-                              ${this.targetSprintId
-                                ? html`
-                                    <app-button
-                                      size="sm"
-                                      variant="primary"
-                                      @click="${() => store.assignTaskToSprint(task.id, this.targetSprintId)}"
-                                    >
-                                      <span slot="icon-start">${iconPlus(14)}</span>
-                                      <span>${t.kanban.moveToSprintBtn}</span>
-                                    </app-button>
-                                  `
-                                : ''}
-                            `
-                          : ''}
-                      </div>
-                    </div>
-                  `;
-                })}
-              </div>
-            `}
-      </div>
+      ${this.renderColumnsBoard(displayedTasks, t)}
     `;
   }
 
   private renderColumnsBoard(
     tasks: Task[],
-    sprintIdForCreate: string | undefined,
     t: ReturnType<typeof getTranslation>
   ) {
     return html`
@@ -436,7 +153,6 @@ export class AppKanban extends LitElement {
                         @click="${() =>
                           store.openCreateTaskModal({
                             status: col.id,
-                            sprintId: sprintIdForCreate,
                           })}"
                         title="${t.kanban.addTask}"
                       >

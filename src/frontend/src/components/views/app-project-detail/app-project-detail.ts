@@ -11,29 +11,19 @@ import { getTranslation } from '../../../i18n';
 import { DocumentItem, Project, ProjectRole, ProjectStatus, Task, TaskStatus } from '../../../types';
 import {
   iconBookOpen,
-  iconCalendar,
   iconChevronLeft,
   iconDashboard,
-  iconDownload,
   iconEdit,
   iconEye,
   iconFolderOpen,
   iconKanban,
   iconMessageSquare,
   iconPlus,
-  iconSearch,
   iconTable,
   iconTrash,
   iconUpload,
   iconUsers,
 } from '../../common/icons';
-import {
-  downloadDocumentFile,
-  formatFileSize,
-  isImageMimeOrExt,
-  isPdfMimeOrExt,
-  isTextMimeOrExt,
-} from '../../common/document-utils';
 import '../../common/app-badge/app-badge';
 import '../../common/app-status-chip/app-status-chip';
 import '../../common/app-button/app-button';
@@ -52,15 +42,16 @@ import '../../common/app-empty-state/app-empty-state';
 import '../../common/app-progress-bar/app-progress-bar';
 import '../../common/app-section-card/app-section-card';
 import '../../common/app-entity-emblem/app-entity-emblem';
-import '../../common/app-document-previewer/app-document-previewer';
-import '../../common/app-document-form/app-document-form';
-import type { DocumentFormSavedDetail } from '../../common/app-document-form/app-document-form';
+import '../../common/app-doc-library/app-doc-library';
 import '../../common/app-modal/app-modal';
 import '../../common/app-entity-reminders/app-entity-reminders';
 import '../../common/app-tabs/app-tabs';
 import type { TabsChangeDetail } from '../../common/app-tabs/app-tabs';
 import '../../common/app-tab-item/app-tab-item';
 import '../../common/app-filter-bar/app-filter-bar';
+import '../../common/app-data-table/app-data-table';
+import '../../common/app-table-column/app-table-column';
+import tableContentStyles from './app-project-detail.table.content.css';
 import '../../common/app-action-row/app-action-row';
 import styles from './app-project-detail.css';
 import { eventValue } from '../../common/event-value';
@@ -97,8 +88,6 @@ export class AppProjectDetail extends LitElement {
 
   // Quick Project Time Modal
 
-  @state() private timeEntriesVersion = store.timeEntries.length;
-  @state() private expensesVersion = store.expenses.length;
   @state() private documentsVersion = store.documents.length;
   @state() private storeVersion = 0;
 
@@ -109,12 +98,11 @@ export class AppProjectDetail extends LitElement {
   @state() private taskAssigneeFilter = 'all';
   @state() private pendingDeleteTask: Task | null = null;
 
-  // Project Document Library state
-  @state() private docSearchQuery = '';
-  @state() private docTypeFilter: 'all' | 'sources' | 'pdf' | 'image' | 'text' = 'all';
+  @state() private taskPage = 1;
+  @state() private taskPageSize = 10;
+
+  // Project Document Library state (selection is passed to app-doc-library)
   @state() private selectedDocId = '';
-  @state() private docFormOpen = false;
-  @state() private expandedPreviewDoc: DocumentItem | null = null;
 
   private unsubscribe?: () => void;
 
@@ -132,6 +120,12 @@ export class AppProjectDetail extends LitElement {
   disconnectedCallback() {
     super.disconnectedCallback();
     if (this.unsubscribe) this.unsubscribe();
+  }
+
+  // the upload button lives in the section-card header, the modal lives in app-doc-library
+  private openLibraryUpload() {
+    const lib = this.shadowRoot?.querySelector('app-doc-library');
+    if (lib) lib.openUpload();
   }
 
   private syncState() {
@@ -154,13 +148,7 @@ export class AppProjectDetail extends LitElement {
     if (!store.users.some((u) => u.id === this.addMemberUserId)) {
       this.addMemberUserId = store.users[0]?.id || '';
     }
-    this.timeEntriesVersion = store.timeEntries.length;
-    this.expensesVersion = store.expenses.length;
     this.documentsVersion = store.documents.length;
-    if (this.expandedPreviewDoc) {
-      this.expandedPreviewDoc =
-        store.documents.find((d) => d.id === this.expandedPreviewDoc!.id) || null;
-    }
   }
 
   render() {
@@ -186,12 +174,7 @@ export class AppProjectDetail extends LitElement {
     const canViewTasks = store.canInProject('tasks:task:view', proj.id);
     const canCreateTask = store.canInProject('tasks:task:create', proj.id);
     const canViewContracts = store.canInProject('finance:contract:view', proj.id);
-    const canViewTime = store.canInProject('time_expenses:time_entry:view', proj.id);
-    const canCreateTime = store.canInProject('time_expenses:time_entry:create', proj.id);
-    const canViewExpenses = store.canInProject('time_expenses:expense:view', proj.id);
-    const canCreateExpense = store.canInProject('time_expenses:expense:create', proj.id);
     const canViewDocs = store.canInProject('knowledge:document:view', proj.id);
-    const canCreateDocs = store.canInProject('knowledge:document:create', proj.id);
     const canViewChat = store.canInProject('knowledge:chat:view', proj.id);
     const canViewKb = store.canInProject('knowledge:article:view', proj.id);
 
@@ -205,31 +188,9 @@ export class AppProjectDetail extends LitElement {
         )
       : [];
     const projectTasks = canViewTasks ? store.tasks.filter((task) => task.projectId === proj.id) : [];
-    const projectTimeEntries = canViewTime
-      ? store.timeEntries.filter(
-          (te) =>
-            te.projectId === proj.id &&
-            store.canInProject('time_expenses:time_entry:view', te.projectId, { ownerId: te.userId })
-        )
-      : [];
-    const projectExpenses = canViewExpenses
-      ? store.expenses.filter(
-          (ex) =>
-            ex.projectId === proj.id &&
-            store.canInProject('time_expenses:expense:view', ex.projectId, { ownerId: ex.userId })
-        )
-      : [];
-    const projectHoursTotal = projectTimeEntries.reduce((s, e) => s + e.hours, 0);
-    const projectDirectExpensesRub = Math.round(
-      projectExpenses
-        .filter((e) => e.status !== 'rejected')
-        .reduce((s, e) => s + store.convertToRub(e.amount, e.currency, e.date), 0)
-    );
     const members = proj.members || [];
     const uniqueUsersCount = new Set(members.map((m) => m.userId)).size;
     void (proj.status || ('active' as ProjectStatus));
-    void this.timeEntriesVersion;
-    void this.expensesVersion;
     void this.documentsVersion;
     void this.storeVersion;
 
@@ -539,20 +500,11 @@ export class AppProjectDetail extends LitElement {
           roleOptions,
           userOptions,
           linkedContracts,
-          projectTimeEntries,
-          projectExpenses,
-          projectHoursTotal,
-          projectDirectExpensesRub,
           todayStr,
           canManageTeam,
           canViewTasks,
           canCreateTask,
           canViewContracts,
-          canViewTime,
-          canCreateTime,
-          canViewExpenses,
-          canCreateExpense,
-          canCreateDocs,
           t,
         })}
       </div>
@@ -561,8 +513,6 @@ export class AppProjectDetail extends LitElement {
       ${this.renderDeleteModal(proj, t)}
       ${this.renderMemberRemoveDialog(proj, t)}
       ${this.renderTaskDeleteDialog(t)}
-      ${this.renderProjectDocFormModal(proj, t)}
-      ${this.renderExpandedDocPreviewModal()}
     `;
   }
 
@@ -578,20 +528,11 @@ export class AppProjectDetail extends LitElement {
       roleOptions: Array<{ value: string; label: string; color?: string }>;
       userOptions: ReturnType<typeof mapUserOptions>;
       linkedContracts: typeof store.contracts;
-      projectTimeEntries: typeof store.timeEntries;
-      projectExpenses: typeof store.expenses;
-      projectHoursTotal: number;
-      projectDirectExpensesRub: number;
       todayStr: string;
       canManageTeam: boolean;
       canViewTasks: boolean;
       canCreateTask: boolean;
       canViewContracts: boolean;
-      canViewTime: boolean;
-      canCreateTime: boolean;
-      canViewExpenses: boolean;
-      canCreateExpense: boolean;
-      canCreateDocs: boolean;
       t: ReturnType<typeof getTranslation>;
     }
   ) {
@@ -619,8 +560,49 @@ export class AppProjectDetail extends LitElement {
           ctx.todayStr,
           ctx.t
         );
-      case 'documents':
-        return this.renderProjectDocumentsSection(ctx.proj, ctx.t, ctx.canCreateDocs);
+      case 'documents': {
+        const projectDocs = store.documents.filter(
+          (d) => d.projectId === ctx.proj.id && store.canInProject('knowledge:document:view', ctx.proj.id)
+        );
+        const canCreateDoc = store.canInProject('knowledge:document:create', ctx.proj.id);
+        return html`
+          <app-section-card
+            caption="${ctx.t.viewTexts.projectDetail.documentsSectionTitle}"
+            subtitle="(${projectDocs.length})"
+          >
+            <span slot="icon">${iconFolderOpen(18)}</span>
+            <div slot="actions" class="section-actions-inline">
+              ${canCreateDoc
+                ? html`
+                    <app-button
+                      size="sm"
+                      variant="primary"
+                      @click="${() => this.openLibraryUpload()}"
+                    >
+                      <span slot="icon-start">${iconUpload(14)}</span>
+                      <span>${ctx.t.viewTexts.projectDetail.uploadDocumentButton}</span>
+                    </app-button>
+                  `
+                : ''}
+              <app-button
+                size="sm"
+                variant="outline"
+                @click="${() => store.openDocuments({ scope: 'project', projectId: ctx.proj.id })}"
+              >
+                <span>${ctx.t.viewTexts.projectDetail.openDocsLibraryButton}</span>
+              </app-button>
+            </div>
+
+            <app-doc-library
+              scope="project"
+              entity-id="${ctx.proj.id}"
+              upload-label="${ctx.t.viewTexts.projectDetail.uploadDocumentButton}"
+              empty-label="${ctx.t.viewTexts.projectDetail.emptyNoProjectDocs}"
+              .selectedDocId="${this.selectedDocId}"
+            ></app-doc-library>
+          </app-section-card>
+        `;
+      }
     }
   }
 
@@ -782,7 +764,7 @@ export class AppProjectDetail extends LitElement {
               <button
                 type="button"
                 class="doc-filter-pill ${this.taskStatusFilter === 'all' ? 'is-active' : ''}"
-                @click="${() => (this.taskStatusFilter = 'all')}"
+                @click="${() => { this.taskStatusFilter = 'all'; this.taskPage = 1; }}"
               >
                 <span>${t.common.all} (${projectTasks.length})</span>
               </button>
@@ -792,8 +774,10 @@ export class AppProjectDetail extends LitElement {
                   <button
                     type="button"
                     class="doc-filter-pill ${this.taskStatusFilter === st ? 'is-active' : ''}"
-                    @click="${() =>
-                      (this.taskStatusFilter = this.taskStatusFilter === st ? 'all' : st)}"
+                    @click="${() => {
+                      this.taskStatusFilter = this.taskStatusFilter === st ? 'all' : st;
+                      this.taskPage = 1;
+                    }}"
                   >
                     <span
                       class="task-stage-dot"
@@ -821,17 +805,21 @@ export class AppProjectDetail extends LitElement {
                 priority: this.taskPriorityFilter,
                 assignee: this.taskAssigneeFilter,
               }}"
-              @search-change="${(e: CustomEvent<{ value: string }>) =>
-                (this.taskSearchQuery = eventValue(e))}"
+              @search-change="${(e: CustomEvent<{ value: string }>) => {
+                this.taskSearchQuery = eventValue(e);
+                this.taskPage = 1;
+              }}"
               @filter-change="${(e: CustomEvent<{ key: string; value: string }>) => {
                 const val = eventValue(e);
                 if (e.detail.key === 'status') this.taskStatusFilter = val;
                 else if (e.detail.key === 'priority') this.taskPriorityFilter = val;
                 else if (e.detail.key === 'assignee') this.taskAssigneeFilter = val;
+                this.taskPage = 1;
               }}"
               @reset="${() => {
                 this.taskSearchQuery = '';
                 this.taskStatusFilter = 'all';
+                this.taskPage = 1;
                 this.taskPriorityFilter = 'all';
                 this.taskAssigneeFilter = 'all';
               }}"
@@ -843,174 +831,204 @@ export class AppProjectDetail extends LitElement {
             : filteredTasks.length === 0
             ? html`<app-empty-state compact caption="${t.viewTexts.projectDetail.emptyNoTasksMatch}"></app-empty-state>`
             : html`
-                <div class="table-scroll">
-                  <table class="data-table">
-                    <thead>
-                      <tr>
-                        <th>${t.viewTexts.projectDetail.thTask}</th>
-                        <th>${t.viewTexts.projectDetail.thStatus}</th>
-                        <th>${t.viewTexts.projectDetail.thPriority}</th>
-                        <th>${t.viewTexts.projectDetail.thAssignee}</th>
-                        <th>${t.viewTexts.projectDetail.thDueDate}</th>
-                        <th>${t.viewTexts.projectDetail.thHours}</th>
-                        <th class="th-actions">${t.common.actions}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      ${filteredTasks.map((task) => {
-                        const assignee = usersMap.get(task.assigneeId);
-                        const isOverdue = Boolean(task.dueDate && task.dueDate < todayStr && task.status !== 'done');
-                        const doneSub = task.subtasks.filter((s) => s.completed).length;
-                        const isOwner = store.isTaskOwner(task);
-                        const canEditTask = store.canInProject('tasks:task:edit', proj.id, { isOwner });
-                        const canDeleteTask = store.canInProject('tasks:task:delete', proj.id, { isOwner });
-
-                        return html`
-                          <tr>
-                            <td>
-                              <div class="task-cell-main">
-                                <div class="task-title-line">
-                                  <span class="task-id-chip">${task.id}</span>
-                                  <app-link
-                                    class="task-link"
-                                    size="md"
-                                    variant="primary"
-                                    @click="${() => store.openTaskDetail(task.id)}"
-                                  >
-                                    ${task.title}
-                                  </app-link>
-                                </div>
-                                ${task.isMilestone || task.subtasks.length > 0 || task.tags.length > 0
-                                  ? html`
-                                      <div class="task-meta-badges">
-                                        ${task.isMilestone
-                                          ? html`
-                                              <app-badge variant="accent" appearance="soft" size="sm">
-                                                ${t.viewTexts.projectDetail.milestoneTag}
-                                              </app-badge>
-                                            `
-                                          : ''}
-                                        ${task.subtasks.length > 0
-                                          ? html`
-                                              <app-badge variant="default" appearance="soft" size="sm">
-                                                ${t.viewTexts.projectDetail.subtasksDoneLabel(doneSub, task.subtasks.length)}
-                                              </app-badge>
-                                            `
-                                          : ''}
-                                        ${task.tags.slice(0, 2).map(
-                                          (tag) => html`
-                                            <app-badge variant="neutral" appearance="outline" size="sm">
-                                              ${tag}
-                                            </app-badge>
-                                          `
-                                        )}
-                                      </div>
-                                    `
-                                  : ''}
-                              </div>
-                            </td>
-                            <td>
-                              <app-status-chip
-                                domain="task"
-                                status="${task.status}"
-                                appearance="soft"
-                                size="sm"
-                              ></app-status-chip>
-                            </td>
-                            <td>
-                              <app-status-chip
-                                domain="priority"
-                                status="${task.priority}"
-                                appearance="outline"
-                                size="sm"
-                              ></app-status-chip>
-                            </td>
-                            <td>
-                              ${assignee
-                                ? html`
-                                    <div class="assignee-cell">
-                                      <app-persona
-                                        size="24"
-                                        .initials="${assignee.avatar}"
-                                        .presence="${effectivePresence(assignee)}"
-                                        .tooltip="${assignee.name}"
-                                        @click="${() => store.openEmployeeDetail(assignee.id)}"
-                                      ></app-persona>
-                                      <app-link
-                                        class="link-btn member-link"
-                                        size="md"
-                                        variant="primary"
-                                        @click="${() => store.openEmployeeDetail(assignee.id)}"
-                                      >
-                                        ${assignee.name}
-                                      </app-link>
-                                    </div>
-                                  `
-                                : html`<span style="color: var(--text-muted);">${t.viewTexts.projectDetail.unassignedLabel}</span>`}
-                            </td>
-                            <td>
-                              <div class="assignee-cell">
-                                <span class="mono ${isOverdue ? 'due-overdue' : ''}">${task.dueDate || '—'}</span>
-                                ${isOverdue
-                                  ? html`
-                                      <app-badge variant="danger" appearance="soft" size="sm">
-                                        ${t.viewTexts.projectDetail.overdueTag}
+                <app-data-table
+                  .contentStyles="${tableContentStyles}"
+                  .rows="${filteredTasks}"
+                  page-size="${this.taskPageSize}"
+                  page="${this.taskPage}"
+                  locale="${t.common.locale}"
+                  @page-change="${(e: CustomEvent<{ page: number }>) => (this.taskPage = e.detail.page)}"
+                  @page-size-change="${(e: CustomEvent<{ pageSize: number }>) => {
+                    this.taskPage = 1;
+                    this.taskPageSize = e.detail.pageSize;
+                  }}"
+                  @row-click="${(e: CustomEvent<{ row: Record<string, unknown> }>) =>
+                    store.openTaskDetail((e.detail.row as unknown as Task).id)}"
+                >
+                  <app-table-column
+                    field="id"
+                    label="${t.viewTexts.projectDetail.thTask}"
+                    .cellRender="${(row: Record<string, unknown>) => {
+                      const task = row as unknown as Task;
+                      const doneSub = task.subtasks.filter((s) => s.completed).length;
+                      return html`
+                        <div class="task-cell-main">
+                          <div class="task-title-line">
+                            <span class="task-id-chip">${task.id}</span>
+                            <app-link
+                              class="task-link"
+                              size="md"
+                              variant="primary"
+                              @click="${() => store.openTaskDetail(task.id)}"
+                            >
+                              ${task.title}
+                            </app-link>
+                          </div>
+                          ${task.isMilestone || task.subtasks.length > 0 || task.tags.length > 0
+                            ? html`
+                                <div class="task-meta-badges">
+                                  ${task.isMilestone
+                                    ? html`
+                                        <app-badge variant="accent" appearance="soft" size="sm">
+                                          ${t.viewTexts.projectDetail.milestoneTag}
+                                        </app-badge>
+                                      `
+                                    : ''}
+                                  ${task.subtasks.length > 0
+                                    ? html`
+                                        <app-badge variant="default" appearance="soft" size="sm">
+                                          ${t.viewTexts.projectDetail.subtasksDoneLabel(doneSub, task.subtasks.length)}
+                                        </app-badge>
+                                      `
+                                    : ''}
+                                  ${task.tags.slice(0, 2).map(
+                                    (tag) => html`
+                                      <app-badge variant="neutral" appearance="outline" size="sm">
+                                        ${tag}
                                       </app-badge>
                                     `
-                                  : ''}
-                              </div>
-                            </td>
-                            <td>
-                              <span class="mono">
-                                ${task.loggedHours} / ${task.estimatedHours} ${t.common.hours}
-                              </span>
-                            </td>
-                            <td class="td-actions">
-                              <app-action-row size="sm">
+                                  )}
+                                </div>
+                              `
+                            : ''}
+                        </div>
+                      `;
+                    }}"
+                  ></app-table-column>
+                  <app-table-column
+                    field="status"
+                    label="${t.viewTexts.projectDetail.thStatus}"
+                    .cellRender="${(row: Record<string, unknown>) => html`
+                      <app-status-chip
+                        domain="task"
+                        status="${(row as unknown as Task).status}"
+                        appearance="soft"
+                        size="sm"
+                      ></app-status-chip>
+                    `}"
+                  ></app-table-column>
+                  <app-table-column
+                    field="priority"
+                    label="${t.viewTexts.projectDetail.thPriority}"
+                    .cellRender="${(row: Record<string, unknown>) => html`
+                      <app-status-chip
+                        domain="priority"
+                        status="${(row as unknown as Task).priority}"
+                        appearance="outline"
+                        size="sm"
+                      ></app-status-chip>
+                    `}"
+                  ></app-table-column>
+                  <app-table-column
+                    field="assigneeId"
+                    label="${t.viewTexts.projectDetail.thAssignee}"
+                    .cellRender="${(row: Record<string, unknown>) => {
+                      const assignee = usersMap.get((row as unknown as Task).assigneeId);
+                      return assignee
+                        ? html`
+                            <div class="assignee-cell">
+                              <app-persona
+                                size="24"
+                                .initials="${assignee.avatar}"
+                                .presence="${effectivePresence(assignee)}"
+                                .tooltip="${assignee.name}"
+                                @click="${() => store.openEmployeeDetail(assignee.id)}"
+                              ></app-persona>
+                              <app-link
+                                class="link-btn member-link"
+                                size="md"
+                                variant="primary"
+                                @click="${() => store.openEmployeeDetail(assignee.id)}"
+                              >
+                                ${assignee.name}
+                              </app-link>
+                            </div>
+                          `
+                        : html`<span style="color: var(--text-muted);">${t.viewTexts.projectDetail.unassignedLabel}</span>`;
+                    }}"
+                  ></app-table-column>
+                  <app-table-column
+                    field="dueDate"
+                    label="${t.viewTexts.projectDetail.thDueDate}"
+                    .cellRender="${(row: Record<string, unknown>) => {
+                      const task = row as unknown as Task;
+                      const isOverdue = Boolean(task.dueDate && task.dueDate < todayStr && task.status !== 'done');
+                      return html`
+                        <div class="assignee-cell">
+                          <span class="mono ${isOverdue ? 'due-overdue' : ''}">${task.dueDate || '—'}</span>
+                          ${isOverdue
+                            ? html`
+                                <app-badge variant="danger" appearance="soft" size="sm">
+                                  ${t.viewTexts.projectDetail.overdueTag}
+                                </app-badge>
+                              `
+                            : ''}
+                        </div>
+                      `;
+                    }}"
+                  ></app-table-column>
+                  <app-table-column
+                    field="estimatedHours"
+                    label="${t.viewTexts.projectDetail.thHours}"
+                    .cellRender="${(row: Record<string, unknown>) => {
+                      const task = row as unknown as Task;
+                      return html`
+                        <span class="mono">${task.loggedHours} / ${task.estimatedHours} ${t.common.hours}</span>
+                      `;
+                    }}"
+                  ></app-table-column>
+                  <app-table-column
+                    field=""
+                    label="${t.common.actions}"
+                    align="right"
+                    .cellRender="${(row: Record<string, unknown>) => {
+                      const task = row as unknown as Task;
+                      const isOwner = store.isTaskOwner(task);
+                      const canEditTask = store.canInProject('tasks:task:edit', proj.id, { isOwner });
+                      const canDeleteTask = store.canInProject('tasks:task:delete', proj.id, { isOwner });
+                      return html`
+                        <app-action-row size="sm">
+                          <app-button
+                            slot="end"
+                            size="sm"
+                            variant="icon"
+                            title="${t.viewTexts.projectDetail.openTaskDetailTitle}"
+                            @click="${() => store.openTaskDetail(task.id)}"
+                          >
+                            <span slot="start">${iconEye(14)}</span>
+                          </app-button>
+                          ${canEditTask
+                            ? html`
                                 <app-button
                                   slot="end"
                                   size="sm"
                                   variant="icon"
-                                  title="${t.viewTexts.projectDetail.openTaskDetailTitle}"
-                                  @click="${() => store.openTaskDetail(task.id)}"
+                                  title="${t.common.edit}"
+                                  @click="${() => store.openEditTaskModal(task)}"
                                 >
-                                  <span slot="start">${iconEye(14)}</span>
+                                  <span slot="start">${iconEdit(14)}</span>
                                 </app-button>
-                                ${canEditTask
-                                  ? html`
-                                      <app-button
-                                        slot="end"
-                                        size="sm"
-                                        variant="icon"
-                                        title="${t.common.edit}"
-                                        @click="${() => store.openEditTaskModal(task)}"
-                                      >
-                                        <span slot="start">${iconEdit(14)}</span>
-                                      </app-button>
-                                    `
-                                  : ''}
-                                ${canDeleteTask
-                                  ? html`
-                                      <app-button
-                                        slot="end"
-                                        action="delete"
-                                        size="sm"
-                                        variant="icon"
-                                        title="${t.common.delete}"
-                                        @click="${() => (this.pendingDeleteTask = task)}"
-                                      >
-                                        <span slot="start">${iconTrash(14)}</span>
-                                      </app-button>
-                                    `
-                                  : ''}
-                              </app-action-row>
-                            </td>
-                          </tr>
-                        `;
-                      })}
-                    </tbody>
-                  </table>
-                </div>
+                              `
+                            : ''}
+                          ${canDeleteTask
+                            ? html`
+                                <app-button
+                                  slot="end"
+                                  action="delete"
+                                  size="sm"
+                                  variant="icon"
+                                  title="${t.common.delete}"
+                                  @click="${() => (this.pendingDeleteTask = task)}"
+                                >
+                                  <span slot="start">${iconTrash(14)}</span>
+                                </app-button>
+                              `
+                            : ''}
+                        </app-action-row>
+                      `;
+                    }}"
+                  ></app-table-column>
+                </app-data-table>
               `}
         </app-section-card>
       </div>
@@ -1375,263 +1393,5 @@ export class AppProjectDetail extends LitElement {
 
 
 
-  private getExtBadgeVariant(doc: DocumentItem): string {
-    if (isPdfMimeOrExt(doc.mimeType, doc.extension)) return 'is-pdf';
-    if (isImageMimeOrExt(doc.mimeType, doc.extension)) return 'is-image';
-    if (isTextMimeOrExt(doc.mimeType, doc.extension)) return 'is-code';
-    return '';
-  }
 
-  private renderProjectDocumentsSection(
-    proj: Project,
-    t: ReturnType<typeof getTranslation>,
-    canCreateDocs: boolean
-  ) {
-    const projectDocs = store.documents.filter((d) => d.projectId === proj.id);
-    const pdfCount = projectDocs.filter((d) => isPdfMimeOrExt(d.mimeType, d.extension)).length;
-    const imageCount = projectDocs.filter((d) => isImageMimeOrExt(d.mimeType, d.extension)).length;
-    const textCount = projectDocs.filter((d) => isTextMimeOrExt(d.mimeType, d.extension)).length;
-
-    const query = this.docSearchQuery.trim().toLowerCase();
-    const filteredDocs = projectDocs.filter((d) => {
-      if (this.docTypeFilter === 'pdf' && !isPdfMimeOrExt(d.mimeType, d.extension)) return false;
-      if (this.docTypeFilter === 'image' && !isImageMimeOrExt(d.mimeType, d.extension)) return false;
-      if (this.docTypeFilter === 'text' && !isTextMimeOrExt(d.mimeType, d.extension)) return false;
-      if (!query) return true;
-      return (
-        d.title.toLowerCase().includes(query) ||
-        d.fileName.toLowerCase().includes(query) ||
-        (d.source || '').toLowerCase().includes(query) ||
-        d.tags.some((tg) => tg.toLowerCase().includes(query))
-      );
-    });
-
-    const activeDoc =
-      filteredDocs.find((d) => d.id === this.selectedDocId) ||
-      filteredDocs[0] ||
-      projectDocs[0] ||
-      null;
-
-    return html`
-      <app-section-card
-        caption="${t.viewTexts.projectDetail.documentsSectionTitle}"
-        subtitle="(${projectDocs.length})"
-      >
-        <span slot="icon">${iconFolderOpen(18)}</span>
-        <div slot="actions" class="section-actions-inline">
-          ${canCreateDocs
-            ? html`
-                <app-button
-                  size="sm"
-                  variant="primary"
-                  @click="${() => {
-                    this.docFormOpen = true;
-                  }}"
-                >
-                  <span slot="icon-start">${iconUpload(14)}</span>
-                  <span>${t.viewTexts.projectDetail.uploadDocumentButton}</span>
-                </app-button>
-              `
-            : ''}
-          <app-button
-            size="sm"
-            variant="outline"
-            @click="${() => store.openDocuments({ scope: 'project', projectId: proj.id })}"
-          >
-            <span>${t.viewTexts.projectDetail.openDocsLibraryButton}</span>
-          </app-button>
-        </div>
-
-        ${projectDocs.length === 0
-          ? html`<app-empty-state compact caption="${t.viewTexts.projectDetail.emptyNoProjectDocs}"></app-empty-state>`
-          : html`
-              <div class="project-docs-workspace">
-                <div class="docs-list-pane">
-                  <app-input
-                    size="sm"
-                    placeholder="${t.documents.searchInLibrary}"
-                    .value="${this.docSearchQuery}"
-                    @input="${(e: CustomEvent<{ value: string }>) =>
-                      (this.docSearchQuery = eventValue(e))}"
-                  >
-                    <span slot="prefix">${iconSearch(14)}</span>
-                  </app-input>
-
-                  <div class="docs-filter-pills">
-                    <button
-                      type="button"
-                      class="doc-filter-pill ${this.docTypeFilter === 'all' ? 'is-active' : ''}"
-                      @click="${() => (this.docTypeFilter = 'all')}"
-                    >
-                      ${t.documents.filterAllTypes} (${projectDocs.length})
-                    </button>
-                    <button
-                      type="button"
-                      class="doc-filter-pill ${this.docTypeFilter === 'pdf' ? 'is-active' : ''}"
-                      @click="${() => (this.docTypeFilter = 'pdf')}"
-                    >
-                      ${t.documents.filterPdf} (${pdfCount})
-                    </button>
-                    <button
-                      type="button"
-                      class="doc-filter-pill ${this.docTypeFilter === 'image' ? 'is-active' : ''}"
-                      @click="${() => (this.docTypeFilter = 'image')}"
-                    >
-                      ${t.documents.filterImages} (${imageCount})
-                    </button>
-                    <button
-                      type="button"
-                      class="doc-filter-pill ${this.docTypeFilter === 'text' ? 'is-active' : ''}"
-                      @click="${() => (this.docTypeFilter = 'text')}"
-                    >
-                      ${t.documents.filterText} (${textCount})
-                    </button>
-                  </div>
-
-                  ${filteredDocs.length === 0
-                    ? html`<app-empty-state compact caption="${t.documents.noCompanyDocsMatch}"></app-empty-state>`
-                    : html`
-                        <div class="docs-pane-items">
-                          ${filteredDocs.map((doc) => {
-                            const isActive = activeDoc?.id === doc.id;
-                            const extLabel = (doc.extension || 'file').toUpperCase();
-                            const docDate = doc.documentDate || doc.createdAt.slice(0, 10);
-                            return html`
-                              <button
-                                type="button"
-                                class="doc-select-card ${isActive ? 'is-active' : ''}"
-                                @click="${() => (this.selectedDocId = doc.id)}"
-                              >
-                                <span class="ext-badge ${this.getExtBadgeVariant(doc)}">${extLabel}</span>
-                                <div class="doc-select-main">
-                                  <span class="doc-select-title">${doc.title}</span>
-                                  <div class="doc-select-sub">
-                                    <span>${t.documents.categories[doc.category]}</span>
-                                    <span>·</span>
-                                    <span class="mono">${docDate}</span>
-                                    <span>·</span>
-                                    <span class="mono">${formatFileSize(doc.sizeBytes, t)}</span>
-                                  </div>
-                                  ${doc.source
-                                    ? html`<div class="doc-select-source">${t.documents.sourceLabel}: ${doc.source}</div>`
-                                    : ''}
-                                </div>
-                                <app-status-chip
-                                  domain="document"
-                                  status="${doc.status}"
-                                  appearance="soft"
-                                  size="sm"
-                                ></app-status-chip>
-                              </button>
-                            `;
-                          })}
-                        </div>
-                      `}
-                </div>
-
-                <div class="docs-preview-pane">
-                  ${activeDoc
-                    ? html`
-                        <div class="doc-req-source-bar">
-                          <div class="doc-req-source-head">
-                            <div class="doc-req-source-meta">
-                              <app-badge variant="neutral" appearance="outline" size="sm">
-                                ${t.documents.categories[activeDoc.category]}
-                              </app-badge>
-                              <span class="doc-meta-inline mono">
-                                ${iconCalendar()}
-                                <span>${activeDoc.documentDate || activeDoc.createdAt.slice(0, 10)}</span>
-                              </span>
-                              ${activeDoc.source
-                                ? html`
-                                    <span class="doc-meta-inline">
-                                      <strong>${t.documents.sourceLabel}:</strong> ${activeDoc.source}
-                                    </span>
-                                  `
-                                : ''}
-                            </div>
-                            <div class="doc-req-source-actions">
-                  
-                            </div>
-                          </div>
-
-               
-                        </div>
-                      `
-                    : ''}
-
-                  <app-document-previewer
-                    .document="${activeDoc}"
-                    .documents="${filteredDocs}"
-                    show-expand
-                    height="auto"
-                    @select-document="${(e: CustomEvent<{ document: DocumentItem }>) =>
-                      (this.selectedDocId = e.detail.document.id)}"
-                    @expand="${(e: CustomEvent<{ document: DocumentItem }>) =>
-                      (this.expandedPreviewDoc = e.detail.document)}"
-                  ></app-document-previewer>
-                </div>
-              </div>
-            `}
-      </app-section-card>
-    `;
-  }
-
-  private renderProjectDocFormModal(proj: Project, _t: ReturnType<typeof getTranslation>) {
-    return html`
-      <app-document-form
-        .open="${this.docFormOpen}"
-        .presetProjectId="${proj.id}"
-        .presetCompanyId="${proj.companyId || null}"
-        .presetCategory="${null}"
-        @close="${() => {
-          this.docFormOpen = false;
-        }}"
-        @saved="${(e: CustomEvent<DocumentFormSavedDetail>) => {
-          this.docFormOpen = false;
-          if (e.detail?.document?.id) {
-            this.selectedDocId = e.detail.document.id;
-          }
-        }}"
-      ></app-document-form>
-    `;
-  }
-
-  private renderExpandedDocPreviewModal() {
-    return html`
-      <app-modal
-        ?open="${Boolean(this.expandedPreviewDoc)}"
-        size="xl"
-        caption="${this.expandedPreviewDoc?.title || ''}"
-        @close="${() => (this.expandedPreviewDoc = null)}"
-      >
-        ${this.expandedPreviewDoc
-          ? html`
-              <app-document-previewer
-                .document="${this.expandedPreviewDoc}"
-                .showHeader="${false}"
-                height="auto"
-                style="height: min(75vh, 640px);"
-              ></app-document-previewer>
-            `
-          : ''}
-        <div slot="footer">
-          ${this.expandedPreviewDoc
-            ? html`
-                <app-button
-                  variant="secondary"
-                  @click="${() => this.expandedPreviewDoc && downloadDocumentFile(this.expandedPreviewDoc)}"
-                >
-                  <span slot="icon-start">${iconDownload(14)}</span>
-                  <span>${getTranslation(this.currentLang).documents.downloadFile}</span>
-                </app-button>
-              `
-            : ''}
-          <app-button variant="ghost" @click="${() => (this.expandedPreviewDoc = null)}">
-            ${getTranslation(this.currentLang).common.close}
-          </app-button>
-        </div>
-      </app-modal>
-    `;
-  }
 }

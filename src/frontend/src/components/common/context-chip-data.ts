@@ -1,7 +1,7 @@
 import { store } from '../../state/store';
 import { getTranslation } from '../../i18n';
 
-export type ContextChipKind = 'requirement' | 'knowledge' | 'document';
+export type ContextChipKind = 'knowledge' | 'document';
 export type ContextMatchReason = 'direct' | 'project' | 'company' | 'keyword' | 'manual';
 
 export interface ContextChipData {
@@ -15,10 +15,6 @@ export interface ContextChipData {
 
 /** Navigate the app to the entity behind a context chip. */
 export function openContextSource(item: { kind: ContextChipKind; id: string }): void {
-  if (item.kind === 'requirement') {
-    store.openRequirementDetail(item.id);
-    return;
-  }
   if (item.kind === 'knowledge') {
     const art = store.knowledgeArticles.find((a) => a.id === item.id);
     store.openKnowledgeBase({
@@ -55,7 +51,6 @@ export function contextReasonLabel(reason: ContextMatchReason, t: ReturnType<typ
 
 /** Human-readable kind label for a context chip. */
 export function contextKindLabel(kind: ContextChipKind, t: ReturnType<typeof getTranslation>): string {
-  if (kind === 'requirement') return t.viewTexts.ai.contextRequirementBadge;
   if (kind === 'knowledge') return t.viewTexts.ai.contextKnowledgeBadge;
   return t.viewTexts.ai.contextDocumentBadge;
 }

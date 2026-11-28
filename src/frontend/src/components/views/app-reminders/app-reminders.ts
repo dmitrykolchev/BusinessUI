@@ -65,15 +65,9 @@ const ENTITY_EMBLEM_MAP: Record<ReminderEntityType, EntityEmblemKind> = {
   contact: 'contact',
   contract: 'contract',
   employee: 'employee',
-  invoice: 'invoice',
-  calculation: 'calculation',
-  payment: 'payment',
   project: 'project',
   task: 'task',
   document: 'document',
-  requirement: 'requirement',
-  sprint: 'sprint',
-  expense: 'expense',
   none: 'reminder',
 };
 
@@ -83,15 +77,9 @@ const ENTITY_FILTER_TYPES: ReminderEntityType[] = [
   'contact',
   'contract',
   'employee',
-  'invoice',
-  'calculation',
-  'payment',
   'project',
   'task',
   'document',
-  'requirement',
-  'sprint',
-  'expense',
   'none',
 ];
 

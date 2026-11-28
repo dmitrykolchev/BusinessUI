@@ -6,10 +6,13 @@ import { getTranslation } from '../../../i18n';
 import { Contract, ContractType } from '../../../types';
 import {
   iconChevronLeft,
+  iconDashboard,
   iconEdit,
   iconFileText,
   iconFolder,
+  iconFolderOpen,
   iconTrash,
+  iconUpload,
 } from '../../common/icons';
 import '../../common/app-status-chip/app-status-chip';
 import '../../common/app-button/app-button';
@@ -19,16 +22,24 @@ import '../../common/app-select/app-select';
 import '../../common/app-contract-form/app-contract-form';
 import '../../common/app-empty-state/app-empty-state';
 import '../../common/app-section-card/app-section-card';
+import '../../common/app-badge/app-badge';
+import '../../common/app-tabs/app-tabs';
+import type { TabsChangeDetail } from '../../common/app-tabs/app-tabs';
+import '../../common/app-tab-item/app-tab-item';
+import '../../common/app-doc-library/app-doc-library';
 import '../../common/app-entity-emblem/app-entity-emblem';
 import '../../common/app-entity-reminders/app-entity-reminders';
 import styles from './app-contract-detail.css';
 import { eventValue } from '../../common/event-value';
+
+type ContractDetailTab = 'overview' | 'documents';
 
 @customElement('app-contract-detail')
 export class AppContractDetail extends LitElement {
   @state() private contracts: Contract[] = store.contracts;
   @state() private detailContractId: string = store.detailContractId || store.contracts[0]?.id || '';
   @state() private currentLang = store.customization.language;
+  @state() private activeTab: ContractDetailTab = 'overview';
 
   // Edit Contract modal
   @state() private contractModalOpen = false;
@@ -48,6 +59,12 @@ export class AppContractDetail extends LitElement {
   disconnectedCallback() {
     super.disconnectedCallback();
     if (this.unsubscribe) this.unsubscribe();
+  }
+
+  // the upload button lives in the section-card header, the modal lives in app-doc-library
+  private openLibraryUpload() {
+    const lib = this.shadowRoot?.querySelector('app-doc-library');
+    if (lib) lib.openUpload();
   }
 
   private syncState() {
@@ -107,6 +124,21 @@ export class AppContractDetail extends LitElement {
     const canViewCompany = store.can('crm:company:view');
     const canViewCp = store.can('crm:counterparty:view');
     const canViewProj = project ? store.canAccessProject(project.id) : false;
+    const canViewDocs =
+      store.can('knowledge:document:view') || store.canInAnyProject('knowledge:document:view');
+    const contractDocs = store.documents
+      .filter((d) => d.contractId === ctr.id)
+      .filter((d) =>
+        d.projectId ? store.canInProject('knowledge:document:view', d.projectId) : store.can('knowledge:document:view')
+      );
+    const canCreateDoc =
+      store.can('knowledge:document:create') || store.canInAnyProject('knowledge:document:create');
+
+    const availableTabs: ContractDetailTab[] = ['overview'];
+    if (canViewDocs) availableTabs.push('documents');
+    const effectiveTab: ContractDetailTab = availableTabs.includes(this.activeTab)
+      ? this.activeTab
+      : 'overview';
 
     const contractSwitchOptions = this.contracts.map((c) => ({
       value: c.id,
@@ -242,8 +274,39 @@ export class AppContractDetail extends LitElement {
           </div>
         </section>
 
-        <!-- Secondary Context: Legal Parties & Linked Project Billing -->
-        <div class="secondary-grid">
+        <!-- Section Navigation Tabs -->
+        <div class="detail-tabs-bar">
+          <app-tabs
+            size="md"
+            .active="${effectiveTab}"
+            @tab-change="${(e: CustomEvent<TabsChangeDetail>) => {
+              this.activeTab = e.detail.value as ContractDetailTab;
+            }}"
+          >
+            <app-tab-item value="overview">
+              <span slot="start">${iconDashboard(15)}</span>
+              <span>${t.viewTexts.contractDetail.tabOverview}</span>
+            </app-tab-item>
+
+            ${canViewDocs
+              ? html`
+                  <app-tab-item value="documents">
+                    <span slot="start">${iconFolderOpen(15)}</span>
+                    <span>${t.viewTexts.contractDetail.tabDocuments}</span>
+                    <app-badge slot="end" variant="default" appearance="soft" size="sm">
+                      ${contractDocs.length}
+                    </app-badge>
+                  </app-tab-item>
+                `
+              : ''}
+          </app-tabs>
+        </div>
+
+        ${effectiveTab === 'overview'
+          ? html`
+              <div class="tab-panel">
+                <!-- Secondary Context: Legal Parties & Linked Project -->
+                <div class="secondary-grid">
           <app-section-card caption="${t.contractDetail.partiesTitle}">
             <span slot="icon">${iconFileText(18)}</span>
 
@@ -328,9 +391,53 @@ export class AppContractDetail extends LitElement {
                   </div>
                 `}
           </app-section-card>
-        </div>
+                </div>
 
-        <app-entity-reminders entity-type="contract" .entityId="${ctr.id}"></app-entity-reminders>
+                <app-entity-reminders entity-type="contract" .entityId="${ctr.id}"></app-entity-reminders>
+              </div>
+            `
+          : ''}
+
+        ${effectiveTab === 'documents' && canViewDocs
+          ? html`
+              <div class="tab-panel">
+                <app-section-card
+                caption="${t.viewTexts.contractDetail.documentsSectionTitle}"
+                subtitle="(${contractDocs.length})"
+              >
+                <span slot="icon">${iconFolderOpen(18)}</span>
+                <div slot="actions" style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                  ${canCreateDoc
+                    ? html`
+                        <app-button
+                          size="sm"
+                          variant="primary"
+                          @click="${() => this.openLibraryUpload()}"
+                        >
+                          <span slot="icon-start">${iconUpload(14)}</span>
+                          <span>${t.viewTexts.contractDetail.uploadDocumentButton}</span>
+                        </app-button>
+                      `
+                    : ''}
+                  <app-button
+                    size="sm"
+                    variant="outline"
+                    @click="${() => store.openDocuments({ scope: 'contract' })}"
+                  >
+                    <span>${t.viewTexts.contractDetail.openDocsLibraryButton}</span>
+                  </app-button>
+                </div>
+
+                <app-doc-library
+                  scope="contract"
+                  entity-id="${ctr.id}"
+                  upload-label="${t.viewTexts.contractDetail.uploadDocumentButton}"
+                  empty-label="${t.viewTexts.contractDetail.emptyNoContractDocs}"
+                ></app-doc-library>
+                </app-section-card>
+              </div>
+            `
+          : ''}
       </div>
 
       ${this.renderEditContractModal()}

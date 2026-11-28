@@ -39,7 +39,6 @@ import {
   iconLandmark,
   iconMessageSquare,
   iconPlus,
-  iconSearch,
   iconTag,
   iconTrash,
   iconUpload,
@@ -57,7 +56,7 @@ import '../../common/app-confirm-dialog/app-confirm-dialog';
 import '../../common/app-document-previewer/app-document-previewer';
 import '../../common/app-empty-state/app-empty-state';
 import '../../common/app-entity-emblem/app-entity-emblem';
-import '../../common/app-input/app-input';
+import '../../common/app-doc-library/app-doc-library';
 import '../../common/app-meta-grid/app-meta-grid';
 import '../../common/app-modal/app-modal';
 import '../../common/app-document-form/app-document-form';
@@ -66,7 +65,9 @@ import '../../common/app-project-form/app-project-form';
 import '../../common/app-company-form/app-company-form';
 import '../../common/app-progress-bar/app-progress-bar';
 import '../../common/app-section-card/app-section-card';
-import '../../common/app-segmented-switch/app-segmented-switch';
+import '../../common/app-tabs/app-tabs';
+import type { TabsChangeDetail } from '../../common/app-tabs/app-tabs';
+import '../../common/app-tab-item/app-tab-item';
 import '../../common/app-select/app-select';
 import '../../common/app-status-chip/app-status-chip';
 import '../../common/app-textarea/app-textarea';
@@ -77,12 +78,12 @@ import { eventValue } from '../../common/event-value';
 import styles from './app-company-detail.css';
 
 type CompanyDetailTab =
-  | 'overview'
+  | 'contracts'
   | 'projects'
   | 'employees'
-  | 'contracts'
-  | 'documents'
-  | 'knowledge';
+  | 'banks'
+  | 'knowledge'
+  | 'documents';
 
 @customElement('app-company-detail')
 export class AppCompanyDetail extends LitElement {
@@ -90,7 +91,7 @@ export class AppCompanyDetail extends LitElement {
   @state() private detailCompanyId: string =
     store.detailCompanyId || store.companies[0]?.id || '';
   @state() private currentLang = store.customization.language;
-  @state() private activeTab: CompanyDetailTab = 'overview';
+  @state() private activeTab: CompanyDetailTab = 'contracts';
 
   // Edit Company modal state
   @state() private editModalOpen = false;
@@ -105,8 +106,6 @@ export class AppCompanyDetail extends LitElement {
 
   // Embedded Company Library & Preview Modal state
   @state() private selectedDocId = '';
-  @state() private docSearchQuery = '';
-  @state() private docTypeFilter: 'all' | 'pdf' | 'image' | 'text' = 'all';
   @state() private previewDoc: DocumentItem | null = null;
   @state() private aiPreviewLoading = false;
   @state() private aiPreviewError = '';
@@ -125,6 +124,12 @@ export class AppCompanyDetail extends LitElement {
   disconnectedCallback() {
     super.disconnectedCallback();
     if (this.unsubscribe) this.unsubscribe();
+  }
+
+  // the upload button lives in the section-card header, the modal lives in app-doc-library
+  private openLibraryUpload() {
+    const lib = this.shadowRoot?.querySelector('app-doc-library');
+    if (lib) lib.openUpload();
   }
 
   private syncState() {
@@ -432,27 +437,16 @@ export class AppCompanyDetail extends LitElement {
 
         <!-- Section Navigation Tabs -->
         ${(() => {
-          const tabOptions: Array<{ value: CompanyDetailTab; label: string }> = [
-            { value: 'overview', label: t.companyDetail.overviewTab },
-            ...(canViewProjects
-              ? [{ value: 'projects' as const, label: `${t.companyDetail.projectsTab} (${companyProjects.length})` }]
-              : []),
-            ...(canViewEmployees
-              ? [{ value: 'employees' as const, label: `${t.companyDetail.employeesTab} (${companyEmployees.length})` }]
-              : []),
-            ...(canViewContracts
-              ? [{ value: 'contracts' as const, label: `${t.companyDetail.contractsTab} (${companyContracts.length})` }]
-              : []),
-            ...(canViewDocs
-              ? [{ value: 'documents' as const, label: `${t.companyDetail.documentsTab} (${companyDocs.length})` }]
-              : []),
-            ...(canViewKb
-              ? [{ value: 'knowledge' as const, label: `${t.companyDetail.knowledgeTab} (${companyArticles.length})` }]
-              : []),
-          ];
-          const effectiveTab = tabOptions.some((o) => o.value === this.activeTab)
+          const availableTabs: CompanyDetailTab[] = [];
+          if (canViewContracts) availableTabs.push('contracts');
+          if (canViewProjects) availableTabs.push('projects');
+          if (canViewEmployees) availableTabs.push('employees');
+          availableTabs.push('banks');
+          if (canViewKb) availableTabs.push('knowledge');
+          if (canViewDocs) availableTabs.push('documents');
+          const effectiveTab = availableTabs.includes(this.activeTab)
             ? this.activeTab
-            : 'overview';
+            : availableTabs[0];
           const perms = {
             canEdit,
             canCreateProject,
@@ -466,14 +460,82 @@ export class AppCompanyDetail extends LitElement {
             canViewRates,
           };
           return html`
-            <div class="tabs-toolbar">
-              <app-segmented-switch
-                size="sm"
-                .value="${effectiveTab}"
-                .options="${tabOptions}"
-                @change="${(e: CustomEvent<{ value: string }>) =>
-                  (this.activeTab = eventValue(e) as CompanyDetailTab)}"
-              ></app-segmented-switch>
+            <div class="detail-tabs-bar">
+              <app-tabs
+                size="md"
+                .active="${effectiveTab}"
+                @tab-change="${(e: CustomEvent<TabsChangeDetail>) => {
+                  this.activeTab = e.detail.value as CompanyDetailTab;
+                }}"
+              >
+                ${canViewContracts
+                  ? html`
+                      <app-tab-item value="contracts">
+                        <span slot="start">${iconFileText(15)}</span>
+                        <span>${t.companyDetail.contractsTab}</span>
+                        <app-badge slot="end" variant="default" appearance="soft" size="sm">
+                          ${companyContracts.length}
+                        </app-badge>
+                      </app-tab-item>
+                    `
+                  : ''}
+
+                ${canViewProjects
+                  ? html`
+                      <app-tab-item value="projects">
+                        <span slot="start">${iconFolder(15)}</span>
+                        <span>${t.companyDetail.projectsTab}</span>
+                        <app-badge slot="end" variant="default" appearance="soft" size="sm">
+                          ${companyProjects.length}
+                        </app-badge>
+                      </app-tab-item>
+                    `
+                  : ''}
+
+                ${canViewEmployees
+                  ? html`
+                      <app-tab-item value="employees">
+                        <span slot="start">${iconUsers(15)}</span>
+                        <span>${t.companyDetail.employeesTab}</span>
+                        <app-badge slot="end" variant="default" appearance="soft" size="sm">
+                          ${companyEmployees.length}
+                        </app-badge>
+                      </app-tab-item>
+                    `
+                  : ''}
+
+                <app-tab-item value="banks">
+                  <span slot="start">${iconLandmark(15)}</span>
+                  <span>${t.bankAccounts.title}</span>
+                  <app-badge slot="end" variant="default" appearance="soft" size="sm">
+                    ${(company.bankAccounts || []).length}
+                  </app-badge>
+                </app-tab-item>
+
+                ${canViewKb
+                  ? html`
+                      <app-tab-item value="knowledge">
+                        <span slot="start">${iconBookOpen(15)}</span>
+                        <span>${t.companyDetail.knowledgeTab}</span>
+                        <app-badge slot="end" variant="default" appearance="soft" size="sm">
+                          ${companyArticles.length}
+                        </app-badge>
+                      </app-tab-item>
+                    `
+                  : ''}
+
+                ${canViewDocs
+                  ? html`
+                      <app-tab-item value="documents">
+                        <span slot="start">${iconFolderOpen(15)}</span>
+                        <span>${t.companyDetail.documentsTab}</span>
+                        <app-badge slot="end" variant="default" appearance="soft" size="sm">
+                          ${companyDocs.length}
+                        </app-badge>
+                      </app-tab-item>
+                    `
+                  : ''}
+              </app-tabs>
             </div>
 
             ${this.renderTabContent(
@@ -522,49 +584,56 @@ export class AppCompanyDetail extends LitElement {
     }
   ) {
     switch (tab) {
-      case 'overview':
-        return this.renderOverviewTab(
-          company,
-          companyProjects,
-          companyEmployees,
-          companyContracts,
-          companyDocs,
-          companyArticles,
-          t,
-          perms
-        );
+      case 'contracts':
+        return html`
+          ${this.renderContractsSection(companyContracts, t, perms.canViewCounterparty)}
+          <app-entity-reminders entity-type="company" .entityId="${company.id}"></app-entity-reminders>
+        `;
       case 'projects':
         return this.renderProjectsSection(company, companyProjects, t, perms);
       case 'employees':
         return this.renderEmployeesSection(companyEmployees, t, perms.canViewRates);
-      case 'contracts':
-        return this.renderContractsSection(companyContracts, t, perms.canViewCounterparty);
+      case 'banks':
+        return this.renderBanksTab(company, t, perms);
       case 'documents':
-        return this.renderDocumentsSection(company, companyDocs, t, perms.canCreateDoc);
+        return html`
+          <app-section-card caption="${t.companyDetail.documentsTab}" subtitle="(${companyDocs.length})">
+            <span slot="icon">${iconFolderOpen(18)}</span>
+            <div slot="actions" style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+              ${perms.canCreateDoc
+                ? html`
+                    <app-button size="sm" variant="primary" @click="${() => this.openLibraryUpload()}">
+                      <span slot="icon-start">${iconUpload(14)}</span>
+                      <span>${t.companyDetail.uploadDocument}</span>
+                    </app-button>
+                  `
+                : ''}
+              <app-button
+                size="sm"
+                variant="outline"
+                @click="${() => store.openDocuments({ scope: 'company', companyId: company.id })}"
+              >
+                <span>${t.companyDetail.openDocumentsLibrary}</span>
+              </app-button>
+            </div>
+
+            <app-doc-library
+              scope="company"
+              entity-id="${company.id}"
+              upload-label="${t.companyDetail.uploadDocument}"
+              empty-label="${t.companyDetail.noDocuments}"
+            ></app-doc-library>
+          </app-section-card>
+        `;
       case 'knowledge':
         return this.renderKnowledgeSection(company, companyArticles, t);
     }
   }
 
-  private renderOverviewTab(
+  private renderBanksTab(
     company: Company,
-    companyProjects: Project[],
-    companyEmployees: User[],
-    companyContracts: Contract[],
-    companyDocs: DocumentItem[],
-    companyArticles: KnowledgeArticle[],
     t: ReturnType<typeof getTranslation>,
-    perms: {
-      canEdit: boolean;
-      canCreateProject: boolean;
-      canViewProjects: boolean;
-      canViewEmployees: boolean;
-      canViewCounterparty: boolean;
-      canViewContracts: boolean;
-      canViewDocs: boolean;
-      canCreateDoc: boolean;
-      canViewKb: boolean;
-    }
+    perms: { canEdit: boolean }
   ) {
     const bankAccounts = company.bankAccounts || [];
     return html`
@@ -592,204 +661,6 @@ export class AppCompanyDetail extends LitElement {
             this.handleBankAccountsChange(company, e.detail.accounts)}"
         ></app-bank-requisites>
       </app-section-card>
-
-      ${perms.canViewProjects || perms.canViewEmployees
-        ? html`
-            <div class="two-col-grid">
-              ${perms.canViewProjects
-                ? html`
-                    <app-section-card caption="${t.companyDetail.projectsTab}" subtitle="(${companyProjects.length})">
-                      <span slot="icon">${iconFolder(18)}</span>
-                      ${perms.canCreateProject
-                        ? html`
-                            <app-button
-                              slot="actions"
-                              size="sm"
-                              variant="secondary"
-                              @click="${() => this.openQuickProjectModal()}"
-                            >
-                              <span slot="icon-start">${iconPlus(14)}</span>
-                              <span>${t.viewTexts.companyDetail.createProjectButton}</span>
-                            </app-button>
-                          `
-                        : ''}
-
-                      ${companyProjects.length === 0
-                        ? html`<app-empty-state compact caption="${t.companyDetail.noProjects}"></app-empty-state>`
-                        : html`
-                            <div class="rows-list">
-                              ${companyProjects.map((proj) => {
-                                const cp = proj.counterpartyId
-                                  ? store.counterparties.find((c) => c.id === proj.counterpartyId)
-                                  : undefined;
-                                const canSeeBudget =
-                                  store.canInProject('finance:contract:view', proj.id) ||
-                                  store.canInProject('finance:invoice:view', proj.id);
-                                const canChat = store.canInProject('knowledge:chat:view', proj.id);
-                                return html`
-                                  <div class="list-row clickable" @click="${() => store.openProjectDetail(proj.id)}">
-                                    <div class="row-main">
-                                      <div class="row-title">
-                                        <span class="color-dot" style="background: ${proj.color};"></span>
-                                        <span class="row-key">${proj.key}</span>
-                                        <span>${proj.name}</span>
-                                      </div>
-                                      <div class="row-sub">
-                                        <span>${cp ? cp.name : t.viewTexts.projectDetail.internalProject}</span>
-                                        ${canSeeBudget && proj.budget
-                                          ? html`<span class="mono">· ${proj.budget.toLocaleString(t.common.locale)} ₽</span>`
-                                          : ''}
-                                      </div>
-                                    </div>
-                                    <div class="row-right" @click="${(e: Event) => e.stopPropagation()}">
-                                      <div class="mini-progress" title="${proj.progress}%">
-                                        <div
-                                          class="mini-progress-fill"
-                                          style="width: ${proj.progress}%; background: ${proj.color};"
-                                        ></div>
-                                      </div>
-                                      <span class="mono" style="font-size: 0.78rem; width: 34px; text-align: right;">
-                                        ${proj.progress}%
-                                      </span>
-                                      ${canChat
-                                        ? html`
-                                            <app-button
-                                              size="sm"
-                                              variant="icon"
-                                              title="${t.projectChat.title}"
-                                              @click="${() => store.openProjectChat(proj.id)}"
-                                            >
-                                              <span slot="start">${iconMessageSquare(14)}</span>
-                                            </app-button>
-                                          `
-                                        : ''}
-                                    </div>
-                                  </div>
-                                `;
-                              })}
-                            </div>
-                          `}
-                    </app-section-card>
-                  `
-                : ''}
-
-              ${perms.canViewEmployees
-                ? html`
-                    <app-section-card caption="${t.companyDetail.employeesTab}" subtitle="(${companyEmployees.length})">
-                      <span slot="icon">${iconUsers(18)}</span>
-                      ${companyEmployees.length === 0
-                        ? html`<app-empty-state compact caption="${t.companyDetail.noEmployees}"></app-empty-state>`
-                        : html`
-                            <div class="rows-list">
-                              ${companyEmployees.map((emp) => html`
-                                <div class="list-row clickable" @click="${() => store.openEmployeeDetail(emp.id)}">
-                                  <app-persona
-                                    class="row-persona"
-                                    size="32"
-                                    .initials="${emp.avatar}"
-                                    .presence="${effectivePresence(emp)}"
-                                    .primaryText="${emp.name}"
-                                    .secondaryText="${[emp.role, emp.department].filter(Boolean).join(' · ')}"
-                                  ></app-persona>
-                                  <div class="row-right">
-                                    <app-status-chip domain="employee" status="${emp.status || 'active'}" appearance="soft" size="sm"></app-status-chip>
-                                    ${iconChevronRight(15)}
-                                  </div>
-                                </div>
-                              `)}
-                            </div>
-                          `}
-                    </app-section-card>
-                  `
-                : ''}
-            </div>
-          `
-        : ''}
-
-      ${perms.canViewContracts || perms.canViewDocs
-        ? html`
-            <div class="two-col-grid">
-              ${perms.canViewContracts
-                ? html`
-                    <app-section-card caption="${t.companyDetail.contractsTab}" subtitle="(${companyContracts.length})">
-                      <span slot="icon">${iconFileText(18)}</span>
-                      ${companyContracts.length === 0
-                        ? html`<app-empty-state compact caption="${t.companyDetail.noContracts}"></app-empty-state>`
-                        : html`
-                            <div class="rows-list">
-                              ${companyContracts.map((ctr) => {
-                                const cp = store.counterparties.find((c) => c.id === ctr.counterpartyId);
-                                return html`
-                                  <div class="list-row clickable" @click="${() => store.openContractDetail(ctr.id)}">
-                                    <div class="row-main">
-                                      <div class="row-title">
-                                        <span class="row-key">${ctr.number}</span>
-                                        <span>${ctr.title}</span>
-                                      </div>
-                                      <div class="row-sub">
-                                        <span>${cp?.name || '—'}</span>
-                                        <span class="mono">· ${ctr.startDate} → ${ctr.endDate}</span>
-                                      </div>
-                                    </div>
-                                    <div class="row-right">
-                                      <span class="mono" style="font-weight: 700;">
-                                        ${formatMoney(ctr.amount, ctr.currency)}
-                                      </span>
-                                      <app-status-chip domain="contract" status="${ctr.status}" appearance="soft" size="sm"></app-status-chip>
-                                      ${iconChevronRight(15)}
-                                    </div>
-                                  </div>
-                                `;
-                              })}
-                            </div>
-                          `}
-                    </app-section-card>
-                  `
-                : ''}
-
-              ${perms.canViewDocs
-                ? html`
-                    <app-section-card caption="${t.companyDetail.documentsTab}" subtitle="(${companyDocs.length})">
-                      <span slot="icon">${iconFolderOpen(18)}</span>
-                      <div slot="actions" style="display: flex; gap: 0.45rem; flex-wrap: wrap;">
-                        ${perms.canCreateDoc
-                          ? html`
-                              <app-button
-                                size="sm"
-                                variant="secondary"
-                                @click="${() => this.openUploadDocModal(company)}"
-                              >
-                                <span slot="icon-start">${iconUpload(14)}</span>
-                                <span>${t.companyDetail.uploadDocument}</span>
-                              </app-button>
-                            `
-                          : ''}
-                        <app-button
-                          size="sm"
-                          variant="outline"
-                          @click="${() => store.openDocuments({ scope: 'company', companyId: company.id })}"
-                        >
-                          <span>${t.companyDetail.openDocumentsLibrary}</span>
-                        </app-button>
-                      </div>
-
-                      ${companyDocs.length === 0
-                        ? html`<app-empty-state compact caption="${t.companyDetail.noDocuments}"></app-empty-state>`
-                        : html`
-                            <div class="rows-list">
-                              ${companyDocs.slice(0, 6).map((doc) => this.renderDocumentRow(doc, t))}
-                            </div>
-                          `}
-                    </app-section-card>
-                  `
-                : ''}
-            </div>
-          `
-        : ''}
-
-      ${perms.canViewKb ? this.renderKnowledgeSection(company, companyArticles, t) : ''}
-
-      <app-entity-reminders entity-type="company" .entityId="${company.id}"></app-entity-reminders>
     `;
   }
 
@@ -1041,186 +912,11 @@ export class AppCompanyDetail extends LitElement {
     `;
   }
 
-  private filterCompanyDocuments(docs: DocumentItem[]): DocumentItem[] {
-    const q = this.docSearchQuery.trim().toLowerCase();
-    return docs.filter((doc) => {
-      if (this.docTypeFilter === 'pdf' && !isPdfMimeOrExt(doc.mimeType, doc.extension)) {
-        return false;
-      }
-      if (this.docTypeFilter === 'image' && !isImageMimeOrExt(doc.mimeType, doc.extension)) {
-        return false;
-      }
-      if (
-        this.docTypeFilter === 'text' &&
-        (isPdfMimeOrExt(doc.mimeType, doc.extension) ||
-          isImageMimeOrExt(doc.mimeType, doc.extension) ||
-          !isTextMimeOrExt(doc.mimeType, doc.extension))
-      ) {
-        return false;
-      }
-      if (!q) return true;
-      return (
-        doc.title.toLowerCase().includes(q) ||
-        doc.fileName.toLowerCase().includes(q) ||
-        doc.tags.some((tag) => tag.toLowerCase().includes(q))
-      );
-    });
-  }
-
   private getExtBadgeVariant(doc: DocumentItem): string {
     if (isPdfMimeOrExt(doc.mimeType, doc.extension)) return 'is-pdf';
     if (isImageMimeOrExt(doc.mimeType, doc.extension)) return 'is-image';
     if (isTextMimeOrExt(doc.mimeType, doc.extension)) return 'is-code';
     return '';
-  }
-
-  private renderDocumentsSection(
-    company: Company,
-    companyDocs: DocumentItem[],
-    t: ReturnType<typeof getTranslation>,
-    canCreateDoc: boolean
-  ) {
-    const pdfCount = companyDocs.filter((d) => isPdfMimeOrExt(d.mimeType, d.extension)).length;
-    const imageCount = companyDocs.filter((d) => isImageMimeOrExt(d.mimeType, d.extension)).length;
-    const textCount = companyDocs.filter(
-      (d) =>
-        !isPdfMimeOrExt(d.mimeType, d.extension) &&
-        !isImageMimeOrExt(d.mimeType, d.extension) &&
-        isTextMimeOrExt(d.mimeType, d.extension)
-    ).length;
-
-    const filteredDocs = this.filterCompanyDocuments(companyDocs);
-    const activeDoc =
-      filteredDocs.find((d) => d.id === this.selectedDocId) || filteredDocs[0] || null;
-    const canEditActiveDoc = activeDoc
-      ? activeDoc.projectId
-        ? store.canInProject('knowledge:document:edit', activeDoc.projectId, { ownerId: activeDoc.uploadedById })
-        : store.can('knowledge:document:edit', activeDoc.uploadedById)
-      : false;
-
-    return html`
-      <app-section-card caption="${t.companyDetail.documentsTab}" subtitle="(${companyDocs.length})">
-        <span slot="icon">${iconFolderOpen(18)}</span>
-        <div slot="actions" style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-          ${canCreateDoc
-            ? html`
-                <app-button
-                  size="sm"
-                  variant="primary"
-                  @click="${() => this.openUploadDocModal(company)}"
-                >
-                  <span slot="icon-start">${iconUpload(14)}</span>
-                  <span>${t.companyDetail.uploadDocument}</span>
-                </app-button>
-              `
-            : ''}
-          <app-button
-            size="sm"
-            variant="outline"
-            @click="${() => store.openDocuments({ scope: 'company', companyId: company.id })}"
-          >
-            <span>${t.companyDetail.openDocumentsLibrary}</span>
-          </app-button>
-        </div>
-
-        ${companyDocs.length === 0
-          ? html`<app-empty-state compact caption="${t.companyDetail.noDocuments}"></app-empty-state>`
-          : html`
-              <div class="company-docs-workspace">
-                <div class="docs-list-pane">
-                  <app-input
-                    size="sm"
-                    placeholder="${t.documents.searchInLibrary}"
-                    .value="${this.docSearchQuery}"
-                    @input="${(e: CustomEvent<{ value: string }>) =>
-                      (this.docSearchQuery = eventValue(e))}"
-                  >
-                    <span slot="prefix">${iconSearch(14)}</span>
-                  </app-input>
-
-                  <div class="docs-filter-pills">
-                    <button
-                      type="button"
-                      class="doc-filter-pill ${this.docTypeFilter === 'all' ? 'is-active' : ''}"
-                      @click="${() => (this.docTypeFilter = 'all')}"
-                    >
-                      ${t.documents.filterAllTypes} (${companyDocs.length})
-                    </button>
-                    <button
-                      type="button"
-                      class="doc-filter-pill ${this.docTypeFilter === 'pdf' ? 'is-active' : ''}"
-                      @click="${() => (this.docTypeFilter = 'pdf')}"
-                    >
-                      ${t.documents.filterPdf} (${pdfCount})
-                    </button>
-                    <button
-                      type="button"
-                      class="doc-filter-pill ${this.docTypeFilter === 'image' ? 'is-active' : ''}"
-                      @click="${() => (this.docTypeFilter = 'image')}"
-                    >
-                      ${t.documents.filterImages} (${imageCount})
-                    </button>
-                    <button
-                      type="button"
-                      class="doc-filter-pill ${this.docTypeFilter === 'text' ? 'is-active' : ''}"
-                      @click="${() => (this.docTypeFilter = 'text')}"
-                    >
-                      ${t.documents.filterText} (${textCount})
-                    </button>
-                  </div>
-
-                  ${filteredDocs.length === 0
-                    ? html`<app-empty-state compact caption="${t.documents.noCompanyDocsMatch}"></app-empty-state>`
-                    : html`
-                        <div class="docs-pane-items">
-                          ${filteredDocs.map((doc) => {
-                            const isActive = activeDoc?.id === doc.id;
-                            const extLabel = (doc.extension || 'file').toUpperCase();
-                            return html`
-                              <button
-                                type="button"
-                                class="doc-select-card ${isActive ? 'is-active' : ''}"
-                                @click="${() => (this.selectedDocId = doc.id)}"
-                              >
-                                <span class="ext-badge ${this.getExtBadgeVariant(doc)}">${extLabel}</span>
-                                <div class="doc-select-main">
-                                  <span class="doc-select-title">${doc.title}</span>
-                                  <div class="doc-select-sub">
-                                    <span class="mono">${doc.fileName}</span>
-                                    <span>·</span>
-                                    <span class="mono">${formatFileSize(doc.sizeBytes, t)}</span>
-                                  </div>
-                                </div>
-                                <app-status-chip
-                                  domain="document"
-                                  status="${doc.status}"
-                                  appearance="soft"
-                                  size="sm"
-                                ></app-status-chip>
-                              </button>
-                            `;
-                          })}
-                        </div>
-                      `}
-                </div>
-
-                <div class="docs-preview-pane">
-                  <app-document-previewer
-                    .document="${activeDoc}"
-                    .documents="${filteredDocs}"
-                    show-expand
-                    height="560px"
-                    @select-document="${(e: CustomEvent<{ document: DocumentItem }>) =>
-                      (this.selectedDocId = e.detail.document.id)}"
-                    @expand="${(e: CustomEvent<{ document: DocumentItem }>) =>
-                      this.openDocPreviewModal(e.detail.document)}"
-                  ></app-document-previewer>
-                  ${activeDoc && canEditActiveDoc ? this.renderEditableTagsBar(activeDoc, t) : ''}
-                </div>
-              </div>
-            `}
-      </app-section-card>
-    `;
   }
 
   private renderDocumentRow(doc: DocumentItem, t: ReturnType<typeof getTranslation>) {
@@ -1390,8 +1086,6 @@ export class AppCompanyDetail extends LitElement {
         @close="${() => (this.uploadDocModalOpen = false)}"
         @saved="${(e: CustomEvent<{ document: DocumentItem }>) => {
           this.selectedDocId = e.detail.document.id;
-          this.docTypeFilter = 'all';
-          this.docSearchQuery = '';
           this.activeTab = 'documents';
           this.uploadDocModalOpen = false;
         }}"

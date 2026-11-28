@@ -856,7 +856,6 @@ export class AppSettings extends LitElement {
       { label: t.viewTexts.settings.backupStatProjects, value: String(s.projects) },
       { label: t.viewTexts.settings.backupStatTasks, value: String(s.tasks) },
       { label: t.viewTexts.settings.backupStatContracts, value: String(s.contracts) },
-      { label: t.viewTexts.settings.backupStatInvoices, value: `${s.invoices} / ${s.payments}` },
       { label: t.viewTexts.settings.backupStatDirectories, value: String(s.directories) },
       { label: t.viewTexts.settings.backupStatTotal, value: String(total) },
     ];

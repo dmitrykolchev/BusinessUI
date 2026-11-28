@@ -11,14 +11,6 @@ const KB_CHIP: ContextChipData = {
   reason: 'keyword',
 };
 
-const REQ_CHIP: ContextChipData = {
-  key: 'requirement:req-101',
-  kind: 'requirement',
-  id: 'req-101',
-  title: 'FR-01: Двухуровневое распределённое кэширование и инвалидация',
-  reason: 'direct',
-};
-
 const DOC_CHIP: ContextChipData = {
   key: 'document:doc-4',
   kind: 'document',
@@ -61,10 +53,9 @@ export const meta: ComponentStoryMeta = {
     },
     {
       name: 'All Kinds (display mode)',
-      description: 'Read-only chips for requirement, knowledge base article and document with their reason lines',
+      description: 'Read-only chips for knowledge base article and document with their reason lines',
       render: () => html`
         <div style="display: flex; flex-direction: column; gap: 0.45rem;">
-          <app-context-chip .data="${REQ_CHIP}" mode="display"></app-context-chip>
           <app-context-chip .data="${KB_CHIP}" mode="display"></app-context-chip>
           <app-context-chip .data="${DOC_CHIP}" mode="display"></app-context-chip>
         </div>

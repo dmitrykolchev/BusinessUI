@@ -1,7 +1,7 @@
 import { LitElement, html, type TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { store } from '../../../state/store';
-import { Project, ProjectStatus, SprintMode, TimeRoundingMode } from '../../../types';
+import { Project, ProjectStatus, TimeRoundingMode } from '../../../types';
 import { getTranslation } from '../../../i18n';
 import styles from './app-project-form.css';
 
@@ -11,7 +11,6 @@ export interface ProjectFormSavedDetail {
 }
 import { eventValue } from '../event-value';
 import '../app-modal/app-modal';
-import '../app-confirm-dialog/app-confirm-dialog';
 import '../app-form-grid/app-form-grid';
 import '../app-input/app-input';
 import '../app-select/app-select';
@@ -80,17 +79,6 @@ export class AppProjectForm extends LitElement {
   @state() private fQuantum = 0;
   @state() private fRounding: TimeRoundingMode | '' = '';
   @state() private fProjectType = 'commercial';
-  @state() private fSprintMode: SprintMode = 'none';
-  @state() private fSprintDurationWeeks = 0;
-  @state() private fSprintStartDate = '';
-  @state() private fUseEpics = false;
-  @state() private fUseFeatures = false;
-  @state() private confirmDisableSprintsOpen = false;
-  @state() private confirmDisableEpicsOpen = false;
-  @state() private confirmDisableFeaturesOpen = false;
-  @state() private confirmedDisableSprints = false;
-  @state() private confirmedDisableEpics = false;
-  @state() private confirmedDisableFeatures = false;
   @state() private formError = '';
 
   private unsubscribe?: () => void;
@@ -143,11 +131,6 @@ export class AppProjectForm extends LitElement {
       this.fQuantum = proj.timeQuantumMin || 0;
       this.fRounding = proj.timeRoundingMode || '';
       this.fProjectType = proj.projectType || 'commercial';
-      this.fSprintMode = proj.sprintMode || 'none';
-      this.fSprintDurationWeeks = proj.sprintDurationWeeks || 0;
-      this.fSprintStartDate = proj.sprintStartDate || '';
-      this.fUseEpics = Boolean(proj.useEpics);
-      this.fUseFeatures = Boolean(proj.useFeatures);
     } else {
       this.fName = '';
       this.fKey = this.presetKey ?? '';
@@ -162,18 +145,7 @@ export class AppProjectForm extends LitElement {
       this.fQuantum = 0;
       this.fRounding = '';
       this.fProjectType = 'commercial';
-      this.fSprintMode = 'none';
-      this.fSprintDurationWeeks = 0;
-      this.fSprintStartDate = '';
-      this.fUseEpics = false;
-      this.fUseFeatures = false;
     }
-    this.confirmDisableSprintsOpen = false;
-    this.confirmDisableEpicsOpen = false;
-    this.confirmDisableFeaturesOpen = false;
-    this.confirmedDisableSprints = false;
-    this.confirmedDisableEpics = false;
-    this.confirmedDisableFeatures = false;
     this.formError = '';
   }
 
@@ -195,65 +167,11 @@ export class AppProjectForm extends LitElement {
     if (!this.fName.trim()) this.fName = text;
   }
 
-  private getAffectedEpicsCount(projectId: string): number {
-    return (
-      store.epics.filter((e) => e.projectId === projectId).length +
-      store.features.filter((f) => f.projectId === projectId && Boolean(f.epicId)).length +
-      store.requirements.filter((r) => r.projectId === projectId && Boolean(r.epicId)).length
-    );
-  }
-
-  private getAffectedFeaturesCount(projectId: string): number {
-    return (
-      store.features.filter((f) => f.projectId === projectId).length +
-      store.requirements.filter((r) => r.projectId === projectId && Boolean(r.featureId)).length
-    );
-  }
-
   private async handleSave() {
     const t = getTranslation(this.currentLang);
     if (!this.fName.trim()) {
       this.formError = t.common.required;
       return;
-    }
-
-    if (
-      this.project &&
-      this.project.sprintMode === 'sprints' &&
-      this.fSprintMode === 'none' &&
-      !this.confirmedDisableSprints
-    ) {
-      const assignedCount = store.tasks.filter(
-        (tk) => tk.projectId === this.project!.id && Boolean(tk.sprintId)
-      ).length;
-      if (assignedCount > 0) {
-        this.confirmDisableSprintsOpen = true;
-        return;
-      }
-    }
-
-    if (
-      this.project &&
-      this.project.useEpics &&
-      !this.fUseEpics &&
-      !this.confirmedDisableEpics
-    ) {
-      if (this.getAffectedEpicsCount(this.project.id) > 0) {
-        this.confirmDisableEpicsOpen = true;
-        return;
-      }
-    }
-
-    if (
-      this.project &&
-      this.project.useFeatures &&
-      !this.fUseFeatures &&
-      !this.confirmedDisableFeatures
-    ) {
-      if (this.getAffectedFeaturesCount(this.project.id) > 0) {
-        this.confirmDisableFeaturesOpen = true;
-        return;
-      }
     }
 
     await this.commitSave();
@@ -274,13 +192,6 @@ export class AppProjectForm extends LitElement {
       if (!ok) return;
     }
 
-    const sprintDuration =
-      this.fSprintDurationWeeks === 1 ||
-      this.fSprintDurationWeeks === 2 ||
-      this.fSprintDurationWeeks === 4
-        ? this.fSprintDurationWeeks
-        : undefined;
-
     const baseData = {
       name: this.fName.trim(),
       key: derivedKey,
@@ -295,20 +206,11 @@ export class AppProjectForm extends LitElement {
       timeQuantumMin: this.fQuantum > 0 ? this.fQuantum : undefined,
       timeRoundingMode: this.fRounding || undefined,
       projectType: this.fProjectType || 'commercial',
-      sprintMode: this.fSprintMode,
-      sprintDurationWeeks: this.fSprintMode === 'sprints' ? sprintDuration : undefined,
-      sprintStartDate:
-        this.fSprintMode === 'sprints' && this.fSprintStartDate ? this.fSprintStartDate : undefined,
-      useEpics: this.fUseEpics,
-      useFeatures: this.fUseFeatures,
     };
 
     let saved: Project;
     if (this.project) {
       const existing = store.projects.find((p) => p.id === this.project!.id);
-      const wasSprintMode = existing?.sprintMode === 'sprints';
-      const wasUseEpics = Boolean(existing?.useEpics);
-      const wasUseFeatures = Boolean(existing?.useFeatures);
       saved = {
         ...baseData,
         id: this.project.id,
@@ -316,24 +218,12 @@ export class AppProjectForm extends LitElement {
         specDocumentId: existing?.specDocumentId,
       };
       store.updateProject(saved);
-      if (wasSprintMode && this.fSprintMode === 'none') {
-        store.disableProjectSprints(saved.id);
-      }
-      if (wasUseEpics && !this.fUseEpics) {
-        store.disableProjectEpics(saved.id);
-      }
-      if (wasUseFeatures && !this.fUseFeatures) {
-        store.disableProjectFeatures(saved.id);
-      }
     } else {
       const created = store.addProject({ ...baseData, members: [] });
       if (!created) return;
       saved = created;
     }
 
-    this.confirmDisableSprintsOpen = false;
-    this.confirmDisableEpicsOpen = false;
-    this.confirmDisableFeaturesOpen = false;
     this.open = false;
     this.dispatchEvent(
       new CustomEvent<ProjectFormSavedDetail>('saved', {
@@ -511,74 +401,6 @@ export class AppProjectForm extends LitElement {
           </app-button>
         </div>
       </app-modal>
-
-      <app-confirm-dialog
-        .open="${this.confirmDisableSprintsOpen}"
-        size="sm"
-        variant="warning"
-        caption="${t.viewTexts.confirmDialogs.sprintDisableMode.title}"
-        action="${t.viewTexts.confirmDialogs.sprintDisableMode.action(
-          this.fName.trim() || this.project?.name || '',
-          this.project
-            ? store.tasks.filter((tk) => tk.projectId === this.project!.id && Boolean(tk.sprintId)).length
-            : 0
-        )}"
-        result="${t.viewTexts.confirmDialogs.sprintDisableMode.result}"
-        .actionLabel="${t.viewTexts.confirmSectionLabels.action}"
-        .resultLabel="${t.viewTexts.confirmSectionLabels.result}"
-        .cancelLabel="${t.common.cancel}"
-        .confirmLabel="${t.common.save}"
-        @cancel="${() => (this.confirmDisableSprintsOpen = false)}"
-        @confirm="${() => {
-          this.confirmDisableSprintsOpen = false;
-          this.confirmedDisableSprints = true;
-          void this.handleSave();
-        }}"
-      ></app-confirm-dialog>
-
-      <app-confirm-dialog
-        .open="${this.confirmDisableEpicsOpen}"
-        size="sm"
-        variant="warning"
-        caption="${t.viewTexts.confirmDialogs.disableEpicsMode.title}"
-        action="${t.viewTexts.confirmDialogs.disableEpicsMode.action(
-          this.fName.trim() || this.project?.name || '',
-          this.project ? this.getAffectedEpicsCount(this.project.id) : 0
-        )}"
-        result="${t.viewTexts.confirmDialogs.disableEpicsMode.result}"
-        .actionLabel="${t.viewTexts.confirmSectionLabels.action}"
-        .resultLabel="${t.viewTexts.confirmSectionLabels.result}"
-        .cancelLabel="${t.common.cancel}"
-        .confirmLabel="${t.common.save}"
-        @cancel="${() => (this.confirmDisableEpicsOpen = false)}"
-        @confirm="${() => {
-          this.confirmDisableEpicsOpen = false;
-          this.confirmedDisableEpics = true;
-          void this.handleSave();
-        }}"
-      ></app-confirm-dialog>
-
-      <app-confirm-dialog
-        .open="${this.confirmDisableFeaturesOpen}"
-        size="sm"
-        variant="warning"
-        caption="${t.viewTexts.confirmDialogs.disableFeaturesMode.title}"
-        action="${t.viewTexts.confirmDialogs.disableFeaturesMode.action(
-          this.fName.trim() || this.project?.name || '',
-          this.project ? this.getAffectedFeaturesCount(this.project.id) : 0
-        )}"
-        result="${t.viewTexts.confirmDialogs.disableFeaturesMode.result}"
-        .actionLabel="${t.viewTexts.confirmSectionLabels.action}"
-        .resultLabel="${t.viewTexts.confirmSectionLabels.result}"
-        .cancelLabel="${t.common.cancel}"
-        .confirmLabel="${t.common.save}"
-        @cancel="${() => (this.confirmDisableFeaturesOpen = false)}"
-        @confirm="${() => {
-          this.confirmDisableFeaturesOpen = false;
-          this.confirmedDisableFeatures = true;
-          void this.handleSave();
-        }}"
-      ></app-confirm-dialog>
     `;
   }
 }

@@ -135,7 +135,6 @@ export class AppTaskAiPanel extends LitElement {
       companies: store.companies,
       knowledgeArticles: store.knowledgeArticles,
       documents: store.documents,
-      requirements: store.requirements,
       maxAutoSelected: 8,
     });
 

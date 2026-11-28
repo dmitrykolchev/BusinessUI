@@ -1060,15 +1060,9 @@ export type ReminderEntityType =
   | 'contact'
   | 'contract'
   | 'employee'
-  | 'invoice'
-  | 'calculation'
-  | 'payment'
   | 'project'
   | 'task'
   | 'document'
-  | 'requirement'
-  | 'sprint'
-  | 'expense'
   | 'none';
 
 export type ReminderStatus = 'active' | 'snoozed' | 'completed' | 'paused' | 'cancelled';
@@ -1211,16 +1205,7 @@ export interface WorkspaceBackupSummary {
   counterparties: number;
   employees: number;
   contracts: number;
-  calculations: number;
-  invoices: number;
-  payments: number;
-  timeEntries: number;
-  expenses: number;
   documents: number;
-  requirements: number;
-  epics?: number;
-  features?: number;
-  sprints?: number;
   directories: number;
   reminders: number;
   blogPosts: number;
@@ -1238,34 +1223,23 @@ export interface WorkspaceBackupPayload {
     customization?: UserCustomization;
     tasks: Task[];
     projects: Project[];
-    epics?: ProjectEpic[];
-    features?: ProjectFeature[];
-    sprints?: Sprint[];
     companies: Company[];
     employees: User[];
     counterparties: Counterparty[];
     contracts: Contract[];
-    calculations: Calculation[];
-    invoices: Invoice[];
-    payments: InvoicePayment[];
-    timeEntries: TimeEntry[];
-    expenses: Expense[];
     chatChannels: ProjectChatChannel[];
     chatMessages: ProjectChatMessage[];
     knowledgeArticles: KnowledgeArticle[];
     blogPosts: BlogPost[];
     documents: DocumentItem[];
-    requirements: ProjectRequirement[];
     directories: DirectoryDefinition[];
     reminders: Reminder[];
     absences?: EmployeeAbsence[];
     productionCalendars?: ProductionCalendar[];
-    timesheetWeeks?: TimesheetWeekRecord[];
     exchangeRates?: ExchangeRateEntry[];
     rbacPolicy?: RbacPolicyState;
     activityLog?: ActivityLogItem[];
     aiUsage?: AiUsageDay[];
-    activeTimer?: ActiveTimerState | null;
   };
 }
 

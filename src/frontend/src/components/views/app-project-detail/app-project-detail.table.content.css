@@ -1,0 +1,67 @@
+/* app-project-detail table content styles. The markup is produced by this view's cellRender
+   callbacks and rendered inside the app-data-table shadow tree, so these rules live in the
+   view file and are injected through the additive contentStyles hook. The table shell
+   (header, body, footer, pagination) stays in app-data-table. */
+
+.mono {
+  font-family: var(--font-mono, monospace);
+  font-variant-numeric: tabular-nums;
+}
+
+.task-cell-main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 240px;
+}
+
+.task-title-line {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.task-id-chip {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--accent-primary, #6366f1);
+  padding: 0.1rem 0.4rem;
+  border-radius: var(--radius-sm, 6px);
+  background: var(--accent-soft, rgba(99, 102, 241, 0.14));
+  flex-shrink: 0;
+}
+
+.task-link {
+  --link-width: auto;
+  --link-padding: 0;
+  --link-font-weight: 600;
+  --link-line-height: 1.4;
+  --link-color: var(--text-primary, #f8fafc);
+  --control-font-md: 0.86rem;
+}
+
+.task-meta-badges {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+
+.assignee-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.member-link {
+  --link-width: auto;
+  --link-padding: 0;
+}
+
+.due-overdue {
+  color: var(--color-danger, #ef4444);
+  font-weight: 600;
+}

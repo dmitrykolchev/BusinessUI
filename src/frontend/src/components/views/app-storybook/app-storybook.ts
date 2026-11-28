@@ -98,6 +98,7 @@ import directoryRecordModalMeta from '../../common/app-directory-record-modal/ap
 import reminderFormMeta from '../../common/app-reminder-form/app-reminder-form.story';
 import recurrenceEditorMeta from '../../common/app-recurrence-editor/app-recurrence-editor.story';
 import entityRemindersMeta from '../../common/app-entity-reminders/app-entity-reminders.story';
+import reminderCardMeta from '../../common/app-reminder-card/app-reminder-card.story';
 import tableScrollMeta from '../../common/app-table-scroll/app-table-scroll.story';
 import tableColumnMeta from '../../common/app-table-column/app-table-column.story';
 import dataTableMeta from '../../common/app-data-table/app-data-table.story';
@@ -238,6 +239,7 @@ const ALL_STORIES: ComponentStoryMeta[] = [
   draggableListMeta,
   directoryRecordModalMeta,
   entityRemindersMeta,
+  reminderCardMeta,
   tableScrollMeta,
   tableColumnMeta,
   dataTableMeta,

@@ -1,6 +1,5 @@
 import {
   AbsenceStatus,
-  AbsenceType,
   AccentColor,
   ActiveTimerState,
   ActiveView,
@@ -45,7 +44,6 @@ import {
   NotificationItem,
   PaymentDirection,
   PermissionCheckTrace,
-  PermissionDefinition,
   PermissionKey,
   PresenceStatus,
   ProductionCalendar,

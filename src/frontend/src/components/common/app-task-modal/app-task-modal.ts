@@ -1,9 +1,9 @@
 import { LitElement, html } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import { store } from '../../../state/store';
-import { DocumentItem, Expense, ExpenseCategory, Task, TaskDependency, TaskDependencyType, TaskPriority, TaskStatus, TimeEntry, TimeEntryCategory } from '../../../types';
+import { DocumentItem, Task, TaskDependency, TaskPriority, TaskStatus } from '../../../types';
 import { getTranslation } from '../../../i18n';
-import { iconArrowUpRight, iconBookOpen, iconClock, iconDownload, iconLayers, iconLink, iconLock, iconPaperclip, iconPlus, iconTrash, iconWallet, iconX } from '../icons';
+import { iconArrowUpRight, iconBookOpen, iconDownload, iconX } from '../icons';
 import styles from './app-task-modal.css';
 import '../app-modal/app-modal';
 import '../app-confirm-dialog/app-confirm-dialog';
@@ -16,13 +16,10 @@ import '../app-select/app-select';
 import '../app-switch/app-switch';
 import '../app-entity-selector/app-entity-selector';
 import '../app-project-attachments/app-project-attachments';
-import { mapKnowledgeOptions, mapProjectOptions, mapRequirementOptions, mapTaskOptions, mapUserOptions } from '../entity-selector-options';
+import { mapKnowledgeOptions, mapProjectOptions, mapUserOptions } from '../entity-selector-options';
 import { eventValue } from '../event-value';
 import { downloadDocumentFile } from '../document-utils';
 import {
-  AttachmentsChangeDetail,
-  commitPendingAttachments,
-  PendingAttachmentFile,
 } from '../app-project-attachments/app-project-attachments';
 import '../app-date-input/app-date-input';
 import '../app-number-input/app-number-input';
@@ -53,30 +50,12 @@ export class AppTaskModal extends LitElement {
   @state() private subtasks: { id: string; title: string; completed: boolean }[] = [];
   @state() private newSubtaskText: string = '';
   @state() private errors: Record<string, string> = {};
-  @state() private draftSubtaskTitle = '';
   @state() private requirementIds: string[] = [];
   @state() private knowledgeArticleIds: string[] = [];
   @state() private isMilestone: boolean = false;
   @state() private dependencies: TaskDependency[] = [];
-  @state() private pendingPredId: string = '';
-  @state() private pendingDepType: TaskDependencyType = 'FS';
-  @state() private depError: string = '';
 
   // Quick Time Entry & Task Expense inline state
-  @state() private taskTimeEntries: TimeEntry[] = [];
-  @state() private taskExpenses: Expense[] = [];
-  @state() private quickTimeHours: number = 1.5;
-  @state() private quickTimeCategory: TimeEntryCategory = 'development';
-  @state() private quickTimeDesc: string = '';
-  @state() private quickTimeAttachOpen: boolean = false;
-  @state() private quickTimeDocumentIds: string[] = [];
-  @state() private quickTimePendingFiles: PendingAttachmentFile[] = [];
-  @state() private quickExpenseTitle: string = '';
-  @state() private quickExpenseAmount: number = 5000;
-  @state() private quickExpenseCategory: ExpenseCategory = 'software';
-  @state() private quickExpAttachOpen: boolean = false;
-  @state() private quickExpDocumentIds: string[] = [];
-  @state() private quickExpPendingFiles: PendingAttachmentFile[] = [];
   @state() private previewDoc: DocumentItem | null = null;
 
   private unsubscribe?: () => void;
@@ -155,39 +134,7 @@ export class AppTaskModal extends LitElement {
         this.isMilestone = false;
         this.dependencies = [];
       }
-      this.pendingPredId = '';
-      this.pendingDepType = 'FS';
-      this.depError = '';
       this.errors = {};
-      this.quickTimeHours = 1.5;
-      this.quickTimeCategory = 'development';
-      this.quickTimeDesc = '';
-      this.quickTimeAttachOpen = false;
-      this.quickTimeDocumentIds = [];
-      this.quickTimePendingFiles = [];
-      this.quickExpenseTitle = '';
-      this.quickExpenseAmount = 5000;
-      this.quickExpenseCategory = 'software';
-      this.quickExpAttachOpen = false;
-      this.quickExpDocumentIds = [];
-      this.quickExpPendingFiles = [];
-    }
-
-    if (this.isOpen && this.editingTask) {
-      const taskId = this.editingTask.id;
-      this.taskTimeEntries = store.timeEntries.filter(
-        (te) =>
-          te.taskId === taskId &&
-          store.canInProject('time_expenses:time_entry:view', te.projectId, { ownerId: te.userId })
-      );
-      this.taskExpenses = store.expenses.filter(
-        (ex) =>
-          ex.taskId === taskId &&
-          store.canInProject('time_expenses:expense:view', ex.projectId, { ownerId: ex.userId })
-      );
-    } else if (!this.isOpen) {
-      this.taskTimeEntries = [];
-      this.taskExpenses = [];
     }
   }
 
@@ -234,20 +181,8 @@ export class AppTaskModal extends LitElement {
         })
       : false;
 
-    const availableReqOptions = mapRequirementOptions(
-      store.requirements.filter(
-        (r) =>
-          r.projectId === this.projectId &&
-          !this.requirementIds.includes(r.id) &&
-          store.canInProject('tasks:requirement:view', r.projectId)
-      ),
-      t
-    );
-    const selectedReqs = store.requirements.filter(
-      (r) =>
-        this.requirementIds.includes(r.id) &&
-        store.canInProject('tasks:requirement:view', r.projectId)
-    );
+
+
 
     const availableKbOptions = mapKnowledgeOptions(
       store.knowledgeArticles.filter(
@@ -267,25 +202,10 @@ export class AppTaskModal extends LitElement {
           : store.can('knowledge:article:view'))
     );
 
-    const existingDepIds = new Set(this.dependencies.map((d) => d.predecessorId));
-    const availablePredTasks = store.tasks
-      .filter(
-        (tk) =>
-          tk.id !== this.editingTask?.id &&
-          !existingDepIds.has(tk.id) &&
-          store.canInProject('tasks:task:view', tk.projectId)
-      )
-      .sort((a, b) => {
-        const aSame = a.projectId === this.projectId ? 0 : 1;
-        const bSame = b.projectId === this.projectId ? 0 : 1;
-        return aSame - bSame || a.id.localeCompare(b.id);
-      });
-    const predecessorOptions = mapTaskOptions(availablePredTasks, t);
-    const depTypeOptions = [
-      { value: 'FS', label: t.viewTexts.taskModal.depTypes.FS },
-      { value: 'SS', label: t.viewTexts.taskModal.depTypes.SS },
-      { value: 'FF', label: t.viewTexts.taskModal.depTypes.FF },
-    ];
+
+
+
+
 
     return html`
       <app-modal
@@ -633,23 +553,7 @@ export class AppTaskModal extends LitElement {
     this.confirmRemoveSubtaskId = null;
   }
 
-  private addDependency() {
-    if (!this.pendingPredId) return;
-    if (
-      this.editingTask &&
-      store.wouldCreateTaskDependencyCycle(this.editingTask.id, this.pendingPredId)
-    ) {
-      this.depError = getTranslation(this.currentLang).viewTexts.taskModal.cycleError;
-      return;
-    }
-    this.depError = '';
-    const filtered = this.dependencies.filter((d) => d.predecessorId !== this.pendingPredId);
-    this.dependencies = [
-      ...filtered,
-      { predecessorId: this.pendingPredId, type: this.pendingDepType },
-    ];
-    this.pendingPredId = '';
-  }
+
 
   private handleSave() {
     if (!this.taskTitle.trim()) {
@@ -764,83 +668,9 @@ export class AppTaskModal extends LitElement {
     store.closeTaskModal();
   }
 
-  private handleAddQuickTime() {
-    if (!this.editingTask || this.quickTimeHours <= 0) return;
-    const t = getTranslation(this.currentLang);
-    const targetProjectId = this.projectId || this.editingTask.projectId;
-    const userId = store.currentUserId || this.assigneeId || store.users[0]?.id || 'user-1';
-    const documentIds = commitPendingAttachments({
-      projectId: targetProjectId,
-      taskId: this.editingTask.id,
-      uploadedById: userId,
-      category: 'report',
-      tags: [t.viewTexts.attachments.tagTimeEntry, this.editingTask.id],
-      existingDocumentIds: this.quickTimeDocumentIds,
-      pendingFiles: this.quickTimePendingFiles,
-      description:
-        this.quickTimeDesc.trim() ||
-        t.viewTexts.attachments.defaultTimeDescription(this.editingTask.id),
-      versionNote: t.viewTexts.attachments.defaultTimeDescription(this.editingTask.id),
-    });
-    const entry = store.addTimeEntry({
-      taskId: this.editingTask.id,
-      projectId: targetProjectId,
-      userId,
-      date: new Date().toISOString().slice(0, 10),
-      hours: this.quickTimeHours,
-      billable: true,
-      category: this.quickTimeCategory,
-      status: 'logged',
-      description: this.quickTimeDesc.trim(),
-      documentIds,
-    });
-    if (!entry) return;
-    this.loggedHours = Math.max(0, Math.round((this.loggedHours + entry.hours) * 100) / 100);
-    this.quickTimeDesc = '';
-    this.quickTimeDocumentIds = [];
-    this.quickTimePendingFiles = [];
-    this.quickTimeAttachOpen = false;
-  }
 
-  private handleDeleteQuickTime(entry: TimeEntry) {
-    if (!store.canDeleteTimeEntry(entry)) return;
-    store.deleteTimeEntry(entry.id);
-    this.loggedHours = Math.max(0, Math.round((this.loggedHours - entry.hours) * 100) / 100);
-  }
 
-  private handleAddQuickExpense() {
-    if (!this.editingTask || !this.quickExpenseTitle.trim()) return;
-    const t = getTranslation(this.currentLang);
-    const targetProjectId = this.projectId || this.editingTask.projectId;
-    const userId = store.currentUserId || this.assigneeId || store.users[0]?.id || 'user-1';
-    const documentIds = commitPendingAttachments({
-      projectId: targetProjectId,
-      taskId: this.editingTask.id,
-      uploadedById: userId,
-      category: 'act_invoice',
-      tags: [t.viewTexts.attachments.tagExpense, this.editingTask.id],
-      existingDocumentIds: this.quickExpDocumentIds,
-      pendingFiles: this.quickExpPendingFiles,
-      description: t.viewTexts.attachments.defaultExpenseDescription(this.quickExpenseTitle.trim()),
-      versionNote: t.viewTexts.attachments.defaultExpenseDescription(this.quickExpenseTitle.trim()),
-    });
-    store.addExpense({
-      projectId: targetProjectId,
-      taskId: this.editingTask.id,
-      userId,
-      date: new Date().toISOString().slice(0, 10),
-      title: this.quickExpenseTitle.trim(),
-      category: this.quickExpenseCategory,
-      amount: Math.max(0, Number(this.quickExpenseAmount) || 0),
-      currency: 'RUB',
-      billable: true,
-      status: 'pending',
-      notes: t.viewTexts.taskModal.taskLinkedNote(this.editingTask.id),
-      documentIds,
-    });
-    this.quickExpenseTitle = '';
-    this.quickExpDocumentIds = [];
-    this.quickExpPendingFiles = [];
-    this.quickExpAttachOpen = false;
-  }
+
+
+
 }

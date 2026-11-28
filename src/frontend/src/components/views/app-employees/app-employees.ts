@@ -277,7 +277,6 @@ export class AppEmployees extends LitElement {
         .getUserAppRolesList(emp)
         .map((r) => (isEn ? r.nameEn || r.name : r.name))
         .join(', ');
-      const canSeeRate = perms.canViewRates || emp.id === store.currentUserId;
       const sch = getEmployeeSchedule(emp);
       const activeAbs = getAbsencesOnDate(emp.id, formatYmd(new Date()), store.absences, ['approved'])[0];
 

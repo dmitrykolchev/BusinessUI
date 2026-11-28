@@ -72,7 +72,6 @@ export class AppAuth extends LitElement {
   @state() private loadingContext: 'local' | 'oidc' | 'sso' | 'register' | 'forgot' | '2fa' | null =
     null;
   @state() private errorMessage = '';
-  @state() private successMessage = '';
 
   // Step 1: Login form
   @state() private email = '';
@@ -646,7 +645,6 @@ export class AppAuth extends LitElement {
   private switchStep(next: AuthScreenStep) {
     this.step = next;
     this.errorMessage = '';
-    this.successMessage = '';
     if (next === '2fa') {
       this.otpCode = '';
       this.recoveryCode = '';
@@ -691,7 +689,6 @@ export class AppAuth extends LitElement {
 
     const t = getTranslation(this.currentLang);
     this.errorMessage = '';
-    this.successMessage = '';
     this.isLoading = true;
     this.loadingContext = 'local';
 
@@ -732,7 +729,6 @@ export class AppAuth extends LitElement {
   private async handleOidcStart(provider: 'google' | 'microsoft' | 'facebook') {
     if (this.isLoading) return;
     this.errorMessage = '';
-    this.successMessage = '';
     this.isLoading = true;
     this.loadingContext = 'oidc';
 
@@ -756,7 +752,6 @@ export class AppAuth extends LitElement {
     if (this.isLoading) return;
     const t = getTranslation(this.currentLang);
     this.errorMessage = '';
-    this.successMessage = '';
     this.isLoading = true;
     this.loadingContext = 'sso';
 

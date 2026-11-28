@@ -1,6 +1,5 @@
 import type {
   AnalysisDecompositionItem,
-  AnalysisSummary,
   Company,
   DocumentItem,
   KnowledgeArticle,

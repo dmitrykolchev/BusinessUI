@@ -68,7 +68,7 @@ export class AppButton extends LitElement {
   // second one — the change-in-update warning. willUpdate computes it as part of the same update.
   private contentEvaluated = false;
 
-  protected willUpdate(changed: PropertyValues) {
+  protected willUpdate(_changed: PropertyValues) {
     if (!this.contentEvaluated) {
       this.contentEvaluated = true;
       this.autoIconOnly = this.detectAutoIconOnly();

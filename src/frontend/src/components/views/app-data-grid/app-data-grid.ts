@@ -421,12 +421,6 @@ export class AppDataGrid extends LitElement {
     return this.isCompactMode ? ROW_HEIGHT_COMPACT : ROW_HEIGHT_COMFORTABLE;
   }
 
-  /** Virtual pitch: the measured rendered row height + border, falling back to the
-      nominal rowH + 1 before any row has been rendered. */
-  private get rowPitch(): number {
-    return this.measuredPitch > 0 ? this.measuredPitch : this.rowHeightPx + 1;
-  }
-
   private syncState() {
     if (this.rows === undefined && store.activeView === 'grid') {
       this.currentPage = store.activePage;
@@ -727,7 +721,7 @@ export class AppDataGrid extends LitElement {
     }
   };
 
-  private renderSortIndicator(field: string, rules: EffectiveSortRule[], t: ReturnType<typeof getTranslation>) {
+  private renderSortIndicator(field: string, rules: EffectiveSortRule[], _t: ReturnType<typeof getTranslation>) {
     const sortIdx = rules.findIndex((r) => r.field === field);
     if (sortIdx === -1) return '';
     const sortRule = rules[sortIdx];
@@ -1214,7 +1208,7 @@ export class AppDataGrid extends LitElement {
               ? this.renderGroupLevel(sortedRows, 0, '', activeCols, t)
               : repeat(
                   paginatedRows,
-                  (row, idx) => paginatedKeys[idx],
+                  (_row, idx) => paginatedKeys[idx],
                   (row, idx) => this.renderDataRow(row, activeCols, t, idx),
                 )}
           </tbody>
@@ -1388,7 +1382,7 @@ export class AppDataGrid extends LitElement {
                 ? this.renderGroupLevel(groupRows, level + 1, groupPath, activeCols, t)
                 : repeat(
                     groupRows,
-                    (row, idx) => groupRowKeys[idx],
+                    (_row, idx) => groupRowKeys[idx],
                     (row, idx) => this.renderDataRow(row, activeCols, t, idx),
                   )
               : ''}

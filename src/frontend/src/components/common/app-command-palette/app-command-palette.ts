@@ -4,34 +4,25 @@ import { store } from '../../../state/store';
 import { getTranslation } from '../../../i18n';
 import { ActiveView, SupportedLang } from '../../../types';
 import {
-  iconAnalytics,
   iconBell,
   iconBookOpen,
   iconBuilding,
-  iconCalculator,
   iconCalendar,
-  iconClock,
-  iconCreditCard,
   iconDashboard,
   iconDatabase,
   iconFeather,
   iconFileText,
   iconFolder,
   iconFolderOpen,
-  iconGantt,
   iconGlobe,
   iconHandshake,
   iconKanban,
-  iconLayers,
   iconMessageSquare,
   iconMoon,
-  iconPlay,
   iconPlus,
-  iconReceipt,
   iconSearch,
   iconSettings,
   iconShieldCheck,
-  iconSquare,
   iconStorybook,
   iconTable,
   iconUser,
@@ -129,37 +120,6 @@ export class AppCommandPalette extends LitElement {
         icon: iconPlus(15),
         onSelect: () => store.openCreateTaskModal(),
       });
-    }
-
-    if (store.activeTimer) {
-      if (store.canInProject('time_expenses:time_entry:create', store.activeTimer.projectId)) {
-        items.push({
-          id: 'act-stop-timer',
-          group: 'actions',
-          kindKey: 'action',
-          title: cp.actionStopTimer,
-          subtitle: store.activeTimer.taskId,
-          searchBlob: `${cp.actionStopTimer} timer stop`,
-          icon: iconSquare(13),
-          onSelect: () => store.stopAndLogTimer(),
-        });
-      }
-    } else {
-      const topTask = store.tasks.find((tk) =>
-        store.canInProject('time_expenses:time_entry:create', tk.projectId)
-      );
-      if (topTask) {
-        items.push({
-          id: 'act-start-timer',
-          group: 'actions',
-          kindKey: 'action',
-          title: cp.actionStartTimer,
-          subtitle: `${topTask.id} · ${topTask.title}`,
-          searchBlob: `${cp.actionStartTimer} timer start`,
-          icon: iconPlay(14),
-          onSelect: () => store.startTimer({ taskId: topTask.id, projectId: topTask.projectId }),
-        });
-      }
     }
 
     items.push({
@@ -288,24 +248,7 @@ export class AppCommandPalette extends LitElement {
       });
     }
 
-    // 5. Invoices, Contracts, Calculations, Payments
-    for (const inv of store.invoices) {
-      const ctr = inv.contractId ? store.contracts.find((c) => c.id === inv.contractId) : undefined;
-      const projId = inv.projectId || ctr?.projectId;
-      if (!(projId ? store.canInProject('finance:invoice:view', projId) : store.can('finance:invoice:view'))) continue;
-      const cpEnt = store.counterparties.find((c) => c.id === inv.counterpartyId);
-      items.push({
-        id: `inv-${inv.id}`,
-        group: 'finance',
-        kindKey: 'invoice',
-        title: `${inv.number} · ${formatMoney(inv.totalAmount, inv.currency)}`,
-        subtitle: `${cpEnt?.name || ''} · ${inv.dueDate}`,
-        searchBlob: `${inv.number} ${cpEnt?.name || ''} ${inv.notes || ''}`,
-        icon: iconReceipt(15),
-        onSelect: () => store.openInvoiceDetail(inv.id),
-      });
-    }
-
+    // 5. Contracts
     for (const ctr of store.contracts) {
       if (
         !(ctr.projectId
@@ -324,37 +267,6 @@ export class AppCommandPalette extends LitElement {
         searchBlob: `${ctr.number} ${ctr.title} ${cpEnt?.name || ''}`,
         icon: iconFileText(15),
         onSelect: () => store.openContractDetail(ctr.id),
-      });
-    }
-
-    for (const calc of store.calculations) {
-      if (!(calc.projectId ? store.canInProject('finance:calculation:view', calc.projectId) : store.can('finance:calculation:view'))) continue;
-      items.push({
-        id: `calc-${calc.id}`,
-        group: 'finance',
-        kindKey: 'calculation',
-        title: `${calc.number} · ${formatMoney(calc.billableAmount, calc.currency)}`,
-        subtitle: `${calc.periodStart} → ${calc.periodEnd}`,
-        searchBlob: `${calc.number} ${calc.notes || ''}`,
-        icon: iconCalculator(15),
-        onSelect: () => store.openCalculationDetail(calc.id),
-      });
-    }
-
-    for (const pay of store.payments) {
-      const linkedInv = pay.invoiceId ? store.invoices.find((i) => i.id === pay.invoiceId) : undefined;
-      const linkedCtr = pay.contractId ? store.contracts.find((c) => c.id === pay.contractId) : undefined;
-      const payProjId = linkedInv?.projectId || linkedCtr?.projectId;
-      if (!(payProjId ? store.canInProject('finance:payment:view', payProjId) : store.can('finance:payment:view'))) continue;
-      items.push({
-        id: `pay-${pay.id}`,
-        group: 'finance',
-        kindKey: 'payment',
-        title: `${pay.documentNumber || pay.id} · ${formatMoney(pay.amount, pay.currency)}`,
-        subtitle: `${pay.paymentDate} · ${pay.notes || ''}`,
-        searchBlob: `${pay.documentNumber || ''} ${pay.notes || ''}`,
-        icon: iconCreditCard(15),
-        onSelect: () => store.openPaymentDetail(pay.id),
       });
     }
 

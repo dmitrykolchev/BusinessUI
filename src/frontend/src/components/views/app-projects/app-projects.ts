@@ -2,7 +2,7 @@ import { LitElement, html } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import { store } from '../../../state/store';
 import { getTranslation } from '../../../i18n';
-import { Project, ProjectRole, ProjectStatus } from '../../../types';
+import { Project, ProjectStatus } from '../../../types';
 import {
   iconAlertTriangle,
   iconBookOpen,
@@ -14,7 +14,6 @@ import {
   iconFilter,
   iconFolder,
   iconKanban,
-  iconLayers,
   iconPlus,
   iconTrash,
 } from '../../common/icons';
@@ -235,7 +234,7 @@ export class AppProjects extends LitElement {
         ? this.renderCards(filtered, t)
         : this.renderTable(filtered, t)}
 
-      ${this.renderProjectModal(t, statusOptions)}
+      ${this.renderProjectModal(t)}
       ${this.renderDeleteModal(t)}
     `;
   }
@@ -525,19 +524,7 @@ export class AppProjects extends LitElement {
     `;
   }
 
-  private renderProjectModal(
-    t: ReturnType<typeof getTranslation>,
-    statusOptions: { value: string; label: string; color?: string }[]
-  ) {
-    const companyOptions = [
-      { value: '', label: t.viewTexts.projects.optionNoCompany },
-      ...store.companies.map((c) => ({ value: c.id, label: c.name })),
-    ];
-    const counterpartyOptions = [
-      { value: '', label: t.viewTexts.projects.optionInternalProject },
-      ...store.counterparties.map((c) => ({ value: c.id, label: c.name })),
-    ];
-
+  private renderProjectModal(t: ReturnType<typeof getTranslation>) {
     return html`
       <app-project-form
         .open="${this.modalOpen}"
@@ -700,20 +687,6 @@ export class AppProjects extends LitElement {
                     ${iconBookOpen(12)}
                     <span>${t.viewTexts.projects.kbGeneratedCount(this.generatedBlueprint.knowledgeArticles.length)}</span>
                   </span>
-                  <span class="spec-count-pill">
-                    ${iconLayers(12)}
-                    <span>${t.viewTexts.projects.reqsGeneratedCount(this.generatedBlueprint.requirements.length)}</span>
-                  </span>
-                </div>
-                <div class="spec-blueprint-lists">
-                  ${this.generatedBlueprint.requirements.slice(0, 6).map(
-                    (req) => html`
-                      <div class="spec-blueprint-item">
-                        <span class="mono spec-req-code ${req.type === 'non_functional' ? 'is-nfr' : ''}">${req.code}</span>
-                        <span>${req.title}</span>
-                      </div>
-                    `
-                  )}
                 </div>
               </div>
             `
@@ -937,7 +910,7 @@ export class AppProjects extends LitElement {
     const blueprint = this.generatedBlueprint;
     if (blueprint) {
       const authorId = store.currentUserId || store.users[0]?.id || 'user-1';
-      const createdArticles = store.addKnowledgeArticlesBulk(
+      store.addKnowledgeArticlesBulk(
         blueprint.knowledgeArticles.map((kb) => ({
           title: kb.title,
           summary: kb.summary,
@@ -952,37 +925,6 @@ export class AppProjects extends LitElement {
           linkedTaskIds: [],
           pinned: false,
         }))
-      );
-
-      const keyToId = new Map<string, string>();
-      blueprint.knowledgeArticles.forEach((draft, idx) => {
-        if (createdArticles[idx]) {
-          keyToId.set(draft.tempKey, createdArticles[idx].id);
-        }
-      });
-
-      const defaultKbIds = createdArticles.slice(0, 2).map((a) => a.id);
-
-      store.addRequirementsBulk(
-        blueprint.requirements.map((req) => {
-          const resolvedKbIds = req.knowledgeKeys
-            .map((k) => keyToId.get(k))
-            .filter((id): id is string => Boolean(id));
-          return {
-            projectId: createdProject.id,
-            sourceDocumentId: resolvedSpecDocId,
-            code: req.code,
-            type: req.type,
-            title: req.title,
-            description: req.description,
-            category: req.category,
-            priority: req.priority,
-            status: 'approved',
-            acceptanceCriteria: req.acceptanceCriteria,
-            linkedKnowledgeIds: resolvedKbIds.length > 0 ? resolvedKbIds : defaultKbIds,
-            linkedTaskIds: [],
-          };
-        })
       );
     }
 

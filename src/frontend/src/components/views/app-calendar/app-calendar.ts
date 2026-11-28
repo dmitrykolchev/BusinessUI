@@ -16,7 +16,6 @@ import { getRRuleOccurrencesInRange } from '../../../domain/rfc5545';
 import { formatMoney } from '../../common/app-money/app-money';
 import {
   ABSENCE_TYPE_COLORS,
-  computeHeatmapCell,
   eachDateInRange,
   formatYmd,
   getAbsencesOnDate,
@@ -24,19 +23,15 @@ import {
   getEmployeePeriodCapacity,
   getEmployeeProjectAllocations,
   getEmployeeSchedule,
-  getIsoWeekNumber,
   getIsoWeekday,
-  getMondayYmd,
   getMonthEndYmd,
   getMonthStartYmd,
   getProductionDayEntry,
   parseYmd,
-  resolveProductionCalendar,
 } from '../../../domain/capacity';
 import { effectivePresence } from '../../../domain/presence-tokens';
 import { eventValue } from '../../common/event-value';
 import {
-  iconAlertTriangle,
   iconBell,
   iconCalendar,
   iconCheck,
@@ -598,16 +593,10 @@ export class AppCalendar extends LitElement {
         .map((a) => a.userId)
     );
 
-    const wStart = getMondayYmd(todayStr);
-    const wEnd = formatYmd(new Date(parseYmd(wStart).getTime() + 6 * 86400000));
-    const weekBucket = {
-      key: wStart,
-      label: `W${getIsoWeekNumber(wStart)}`,
-      subLabel: '',
-      startDate: wStart,
-      endDate: wEnd,
-    };
-    const pendingCount = store.absences.filter((a) => a.status === 'planned').length;
+
+
+
+
 
     return html`
       <app-kpi-strip columns="3">

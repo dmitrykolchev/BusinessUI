@@ -2,8 +2,6 @@ import { LitElement, html, type TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { store } from '../../../state/store';
 import { Project, ProjectStatus, SprintMode, TimeRoundingMode } from '../../../types';
-import { TIME_QUANTUM_OPTIONS } from '../../../domain/time';
-import { getNextMondayYmd, resolveSprintDurationWeeks, VALID_SPRINT_DURATIONS } from '../../../domain/sprints';
 import { getTranslation } from '../../../i18n';
 import styles from './app-project-form.css';
 
@@ -370,19 +368,9 @@ export class AppProjectForm extends LitElement {
     ];
 
     // 0 = inherit the user setting; the canonical quantum set comes from domain/time
-    const quantumOptions = [
-      { value: '0', label: t.viewTexts.projects.quantumInherit },
-      ...TIME_QUANTUM_OPTIONS.map((q) => ({
-        value: String(q),
-        label: t.viewTexts.projects.quantumMinutes(q),
-      })),
-    ];
 
-    const roundingOptions = [
-      { value: '', label: t.viewTexts.projects.roundingInherit },
-      { value: 'up', label: t.viewTexts.projects.roundUp },
-      { value: 'down', label: t.viewTexts.projects.roundDown },
-    ];
+
+
 
     const isEnLocale = t.common.locale.startsWith('en');
     const ptDir = store.directories.find((d) => d.id === 'project_types');

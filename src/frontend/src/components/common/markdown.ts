@@ -49,9 +49,6 @@ function leadingIndent(raw: string): number {
   return m ? m[0].replace(/\t/g, '    ').length : 0;
 }
 
-/** Markdown image `![alt](src)` — alt may be empty, src has no spaces. */
-const IMAGE_RE = /!\[([^\]\n]*)\]\(([^)\s\n]+)\)/;
-
 /** GFM pipe-table row: `| a | b |` — cells split on pipes, outer pipes stripped. */
 function splitTableRow(trimmed: string): string[] {
   let body = trimmed;

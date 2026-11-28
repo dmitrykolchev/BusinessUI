@@ -1,7 +1,7 @@
 import { html } from 'lit';
 import { ComponentStoryMeta } from '../../../types/storybook';
 import '../app-button/app-button';
-import { iconAnalytics, iconWallet } from '../icons';
+import { iconWallet } from '../icons';
 import './app-empty-state';
 
 export const meta: ComponentStoryMeta = {

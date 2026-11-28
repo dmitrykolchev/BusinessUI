@@ -2,7 +2,7 @@ import { html } from 'lit';
 import { ComponentStoryMeta } from '../../../types/storybook';
 import './app-modal';
 import '../app-button/app-button';
-import { iconAlertTriangle, iconTrash } from '../icons';
+import { iconTrash } from '../icons';
 
 /** Story helper: switch the active tab panel inside the closest modal. */
 function switchTab(e: Event) {

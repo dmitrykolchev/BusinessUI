@@ -3,26 +3,15 @@ import { customElement, state } from 'lit/decorators.js';
 import { store } from '../../../state/store';
 import { formatMoney } from '../../common/app-money/app-money';
 import { getTranslation } from '../../../i18n';
-import {
-  Calculation,
-  Contract,
-  ContractStatus,
-  ContractType,
-  Invoice,
-} from '../../../types';
+import { Contract, ContractStatus, ContractType } from '../../../types';
 import {
   iconChevronRight,
-  iconCreditCard,
   iconEdit,
   iconFileText,
   iconFilter,
   iconPlus,
-  iconReceipt,
-  iconRepeat,
-  iconTable,
   iconTrash,
 } from '../../common/icons';
-import '../../common/app-badge/app-badge';
 import '../../common/app-status-chip/app-status-chip';
 import '../../common/app-filter-bar/app-filter-bar';
 import '../../common/app-confirm-dialog/app-confirm-dialog';
@@ -51,8 +40,6 @@ import { eventValue } from '../../common/event-value';
 @customElement('app-contracts')
 export class AppContracts extends LitElement {
   @state() private contracts: Contract[] = store.contracts;
-  @state() private calculations: Calculation[] = store.calculations;
-  @state() private invoices: Invoice[] = store.invoices;
   @state() private currentLang = store.customization.language;
   @state() private globalSearch = store.searchQuery;
   @state() private localSearch = '';
@@ -68,10 +55,6 @@ export class AppContracts extends LitElement {
   @state() private editingContract: Contract | null = null;
 
   @state() private deletingContract: Contract | null = null;
-
-  // Record Payment modal
-  @state() private paymentModalOpen = false;
-  @state() private paymentInvoiceId = '';
 
   private unsubscribe?: () => void;
 
@@ -92,12 +75,6 @@ export class AppContracts extends LitElement {
     this.currentPage = store.activeView === 'contracts' ? store.activePage : 1;
     this.contracts = store.contracts.filter((c) =>
       store.canInProject('finance:contract:view', c.projectId, { ownerId: c.ownerId })
-    );
-    this.calculations = store.calculations.filter((c) =>
-      store.canInProject('finance:calculation:view', c.projectId)
-    );
-    this.invoices = store.invoices.filter((i) =>
-      store.canInProject('finance:invoice:view', i.projectId)
     );
     this.currentLang = store.customization.language;
     this.globalSearch = store.searchQuery;
@@ -150,24 +127,6 @@ export class AppContracts extends LitElement {
     });
   }
 
-  private getContractBillingStats(contractId: string): {
-    invoiced: number;
-    paid: number;
-    count: number;
-    calcCount: number;
-    approvedCalcs: number;
-  } {
-    const related = this.invoices.filter((i) => i.contractId === contractId && i.status !== 'cancelled');
-    const calcs = this.calculations.filter((c) => c.contractId === contractId);
-    return {
-      count: related.length,
-      invoiced: related.reduce((sum, i) => sum + i.totalAmount, 0),
-      paid: related.reduce((sum, i) => sum + store.getInvoicePaidAmount(i.id), 0),
-      calcCount: calcs.length,
-      approvedCalcs: calcs.filter((c) => c.status === 'approved').length,
-    };
-  }
-
   render() {
     const t = getTranslation(this.currentLang);
     const filtered = this.getFiltered();
@@ -177,44 +136,13 @@ export class AppContracts extends LitElement {
       (acc, c) => acc + store.convertToRub(c.amount, c.currency, c.startDate),
       0
     );
-
-    const activeInvoices = this.invoices.filter((i) => i.status !== 'cancelled');
-    const rubInvoicedTotal = activeInvoices.reduce(
-      (acc, i) => acc + store.convertToRub(i.totalAmount, i.currency, i.issueDate),
-      0
-    );
-    const rubPaidTotal = activeInvoices.reduce(
-      (acc, i) => acc + store.convertToRub(store.getInvoicePaidAmount(i.id), i.currency, i.issueDate),
-      0
-    );
-    const overdueInvoices = activeInvoices.filter(
-      (i) => store.getInvoiceDueControl(i).state === 'overdue'
-    );
-    const rubOverdueDebt = overdueInvoices.reduce(
-      (acc, i) =>
-        acc + store.convertToRub(store.getInvoiceRemainingAmount(i), i.currency, i.issueDate),
-      0
-    );
     const expiringSoon = activeList.filter((c) => {
       const days = this.getDaysRemaining(c.endDate);
       return days !== null && days >= 0 && days <= 45;
     }).length;
 
-    const payableInvoices = this.invoices.filter(
-      (i) =>
-        i.status !== 'draft' &&
-        i.status !== 'cancelled' &&
-        store.getInvoiceRemainingAmount(i) > 0 &&
-        store.canInProject('finance:payment:record_payment', i.projectId)
-    );
     const canCreateContract =
       store.can('finance:contract:create') || store.canInAnyProject('finance:contract:create');
-    const canRunScheduled =
-      store.can('finance:invoice:create') ||
-      store.canInAnyProject('finance:invoice:create') ||
-      store.can('finance:calculation:create') ||
-      store.canInAnyProject('finance:calculation:create');
-    const dueSchedulesCount = store.getDueContractBillingOccurrences().length;
 
     const statusOptions = [
       { value: 'all', label: t.viewTexts.contracts.filterAllStatuses },
@@ -242,30 +170,6 @@ export class AppContracts extends LitElement {
       >
         <span slot="icon">${iconFileText(28)}</span>
         <div slot="actions" style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
-          ${dueSchedulesCount > 0 && canRunScheduled
-            ? html`
-                <app-button
-                  variant="secondary"
-                  size="md"
-                  @click="${() => store.runContractBillingSchedules()}"
-                >
-                  <span slot="icon-start">${iconRepeat(16)}</span>
-                  <span>${t.viewTexts.contracts.generateScheduledBtn(dueSchedulesCount)}</span>
-                </app-button>
-              `
-            : ''}
-          ${payableInvoices.length > 0
-            ? html`
-                <app-button
-                  variant="secondary"
-                  size="md"
-                  @click="${() => this.openPaymentModal(payableInvoices[0])}"
-                >
-                  <span slot="icon-start">${iconCreditCard(16)}</span>
-                  <span>${t.payments.recordPayment}</span>
-                </app-button>
-              `
-            : ''}
           ${canCreateContract
             ? html`
                 <app-button variant="primary" size="md" @click="${() => this.openCreateModal()}">
@@ -277,12 +181,9 @@ export class AppContracts extends LitElement {
         </div>
       </app-page-header>
 
-      <app-kpi-strip columns="6">
+      <app-kpi-strip columns="3">
         <app-metric-card size="compact" label="${t.viewTexts.contracts.kpiTotal}" value="${this.contracts.length}"></app-metric-card>
         <app-metric-card size="compact" label="${t.viewTexts.contracts.kpiActiveVolume}" value="${(rubTotal / 1_000_000).toFixed(2)}M ₽"></app-metric-card>
-        <app-metric-card size="compact" label="${t.contractDetail.invoicedTotal} (RUB)" value="${(rubInvoicedTotal / 1_000_000).toFixed(2)}M ₽" valueColor="var(--accent-primary, #6366f1)"></app-metric-card>
-        <app-metric-card size="compact" label="${t.contractDetail.paidTotal} (RUB)" value="${(rubPaidTotal / 1_000_000).toFixed(2)}M ₽" valueColor="var(--color-success, #10b981)"></app-metric-card>
-        <app-metric-card size="compact" label="${t.payments.overdueAlert} (${overdueInvoices.length})" value="${(rubOverdueDebt / 1_000_000).toFixed(2)}M ₽" valueColor="${rubOverdueDebt > 0 ? '#ef4444' : ''}"></app-metric-card>
         <app-metric-card size="compact" label="${t.viewTexts.contracts.kpiExpiring}" value="${expiringSoon}" valueColor="${expiringSoon > 0 ? '#f59e0b' : ''}"></app-metric-card>
       </app-kpi-strip>
 
@@ -370,8 +271,6 @@ export class AppContracts extends LitElement {
           }
         }}"
       ></app-confirm-dialog>
-
-      ${this.renderPaymentModal(t, payableInvoices)}
     `;
   }
 
@@ -382,7 +281,6 @@ export class AppContracts extends LitElement {
       const cp = store.counterparties.find((c) => c.id === ctr.counterpartyId);
       const owner = store.users.find((u) => u.id === ctr.ownerId);
       const proj = store.projects.find((p) => p.id === ctr.projectId);
-      const billing = this.getContractBillingStats(ctr.id);
       const daysLeft = ctr.status === 'active' ? this.getDaysRemaining(ctr.endDate) : null;
 
       return html`
@@ -399,25 +297,11 @@ export class AppContracts extends LitElement {
               >
                 <span>${ctr.number}</span>
               </app-link>
-              <div class="ctr-type-line">
-                ${this.getTypeLabel(ctr.type, t)}${ctr.billingFrequency
-                  ? ` · ${t.calculations.frequencies[ctr.billingFrequency]}`
-                  : ''}
-              </div>
+              <div class="ctr-type-line">${this.getTypeLabel(ctr.type, t)}</div>
             </div>
           </div>
           <div class="badges-col">
             <app-status-chip domain="contract" status="${ctr.status}" size="sm"></app-status-chip>
-            ${ctr.billingSchedule?.enabled
-              ? html`
-                  <app-badge variant="info" appearance="soft" size="sm">
-                    <span style="display: inline-flex; align-items: center; gap: 0.25rem;">
-                      ${iconRepeat(11)}
-                      <span>${t.viewTexts.contracts.recurringBadge}</span>
-                    </span>
-                  </app-badge>
-                `
-              : ''}
           </div>
         </div>
 
@@ -437,7 +321,7 @@ export class AppContracts extends LitElement {
             <span class="ctr-meta-value">${owner?.name || '—'}</span>
           </div>
           <div class="ctr-meta-item">
-            <span class="ctr-meta-label">${t.viewTexts.timeTracking.labelProject}</span>
+            <span class="ctr-meta-label">${t.entityTypes.project}</span>
             <span class="ctr-meta-value">
               ${proj
                 ? html`
@@ -464,29 +348,6 @@ export class AppContracts extends LitElement {
           </div>
         </div>
 
-        ${billing.calcCount > 0 || billing.count > 0
-          ? html`
-              <div class="billing-row">
-                ${billing.calcCount > 0
-                  ? html`<span class="calc-val">
-                      ${t.viewTexts.contracts.calcShort}:
-                      <strong>${billing.calcCount}${billing.approvedCalcs > 0 ? ` (${billing.approvedCalcs} ✓)` : ''}</strong>
-                    </span>`
-                  : ''}
-                ${billing.count > 0
-                  ? html`<span>
-                      ${t.viewTexts.contracts.invShort}: <strong>${formatMoney(billing.invoiced, ctr.currency)}</strong>
-                    </span>`
-                  : ''}
-                ${billing.paid > 0
-                  ? html`<span class="paid-val">
-                      ${t.viewTexts.contracts.paidShort}: <strong>${formatMoney(billing.paid, ctr.currency)}</strong>
-                    </span>`
-                  : ''}
-              </div>
-            `
-          : ''}
-
         <app-card-footer>
           <app-button
             slot="end"
@@ -498,34 +359,6 @@ export class AppContracts extends LitElement {
           >
             <span slot="start">${iconChevronRight(15)}</span>
           </app-button>
-          ${store.canInProject('finance:calculation:create', ctr.projectId)
-            ? html`
-                <app-button
-                  slot="end"
-                  action="submit"
-                  size="sm"
-                  variant="icon"
-                  title="${t.contractDetail.createCalculation}"
-                  @click="${() => store.openContractDetail(ctr.id, 'calculation')}"
-                >
-                  <span slot="start">${iconTable()}</span>
-                </app-button>
-              `
-            : ''}
-          ${store.canInProject('finance:invoice:create', ctr.projectId)
-            ? html`
-                <app-button
-                  slot="end"
-                  action="accept"
-                  size="sm"
-                  variant="icon"
-                  title="${t.contractDetail.issueInvoice}"
-                  @click="${() => store.openContractDetail(ctr.id, 'invoice')}"
-                >
-                  <span slot="start">${iconReceipt(15)}</span>
-                </app-button>
-              `
-            : ''}
           ${store.canInProject('finance:contract:edit', ctr.projectId, { ownerId: ctr.ownerId })
             ? html`
                 <app-button
@@ -593,22 +426,8 @@ export class AppContracts extends LitElement {
           <span>${ctr.number}</span>
         </app-link>
         <div style="font-size: 0.72rem; color: var(--text-muted); margin-top: 0.15rem;">
-          ${this.getTypeLabel(ctr.type, t)}${ctr.billingFrequency
-            ? ` · ${t.calculations.frequencies[ctr.billingFrequency]}`
-            : ''}
+          ${this.getTypeLabel(ctr.type, t)}
         </div>
-        ${ctr.billingSchedule?.enabled
-          ? html`
-              <div style="margin-top: 0.25rem;">
-                <app-badge variant="info" appearance="soft" size="sm">
-                  <span style="display: inline-flex; align-items: center; gap: 0.25rem;">
-                    ${iconRepeat(11)}
-                    <span>${t.viewTexts.contracts.recurringBadge}</span>
-                  </span>
-                </app-badge>
-              </div>
-            `
-          : ''}
       `;
     };
     const ctrTitleCell = (row: Record<string, unknown>) => {
@@ -652,29 +471,9 @@ export class AppContracts extends LitElement {
     };
     const ctrAmountCell = (row: Record<string, unknown>) => {
       const ctr = row as unknown as Contract;
-      const billing = this.getContractBillingStats(ctr.id);
       return html`
         <div class="amount-cell">
           ${formatMoney(ctr.amount, ctr.currency)}
-          ${billing.count > 0 || billing.calcCount > 0
-            ? html`
-                <div class="billing-sub">
-                  ${billing.calcCount > 0
-                    ? html`<span class="calc-val">
-                        ${t.viewTexts.contracts.calcShort}: ${billing.calcCount}${billing.approvedCalcs > 0 ? ` (${billing.approvedCalcs} ✓)` : ''}
-                      </span>`
-                    : ''}
-                  ${billing.count > 0
-                    ? html`<span>
-                        ${billing.calcCount > 0 ? '· ' : ''}${t.viewTexts.contracts.invShort}: ${formatMoney(billing.invoiced, ctr.currency)}
-                      </span>`
-                    : ''}
-                  ${billing.paid > 0
-                    ? html`<span class="paid-val">· ${t.viewTexts.contracts.paidShort}: ${formatMoney(billing.paid, ctr.currency)}</span>`
-                    : ''}
-                </div>
-              `
-            : ''}
         </div>
       `;
     };
@@ -704,34 +503,6 @@ export class AppContracts extends LitElement {
           >
             <span slot="start">${iconChevronRight(15)}</span>
           </app-button>
-          ${store.canInProject('finance:calculation:create', ctr.projectId)
-            ? html`
-                <app-button
-                  slot="end"
-                  action="submit"
-                  size="sm"
-                  variant="icon"
-                  title="${t.contractDetail.createCalculation}"
-                  @click="${() => store.openContractDetail(ctr.id, 'calculation')}"
-                >
-                  <span slot="start">${iconTable()}</span>
-                </app-button>
-              `
-            : ''}
-          ${store.canInProject('finance:invoice:create', ctr.projectId)
-            ? html`
-                <app-button
-                  slot="end"
-                  action="accept"
-                  size="sm"
-                  variant="icon"
-                  title="${t.contractDetail.issueInvoice}"
-                  @click="${() => store.openContractDetail(ctr.id, 'invoice')}"
-                >
-                  <span slot="start">${iconReceipt(15)}</span>
-                </app-button>
-              `
-            : ''}
           ${store.canInProject('finance:contract:edit', ctr.projectId, { ownerId: ctr.ownerId })
             ? html`
                 <app-button
@@ -783,7 +554,7 @@ export class AppContracts extends LitElement {
           <app-table-column field="number" label="${t.viewTexts.contracts.thNumber}" .cellRender="${ctrNumberCell}"></app-table-column>
           <app-table-column field="title" label="${t.viewTexts.counterpartyDetail.labelSubject}" .cellRender="${ctrTitleCell}"></app-table-column>
           <app-table-column field="counterpartyId" label="${t.viewTexts.contracts.thParties}" .cellRender="${ctrPartiesCell}"></app-table-column>
-          <app-table-column field="projectId" label="${t.viewTexts.timeTracking.labelProject}" .cellRender="${ctrProjectCell}"></app-table-column>
+          <app-table-column field="projectId" label="${t.entityTypes.project}" .cellRender="${ctrProjectCell}"></app-table-column>
           <app-table-column field="amount" label="${t.viewTexts.contracts.thAmountBilled}" .cellRender="${ctrAmountCell}"></app-table-column>
           <app-table-column field="startDate" label="${t.viewTexts.contracts.thTerm}" .cellRender="${ctrTermCell}"></app-table-column>
           <app-table-column
@@ -797,19 +568,6 @@ export class AppContracts extends LitElement {
         </app-data-table>
       </div>
     `;
-  }
-
-  private renderPaymentModal(t: ReturnType<typeof getTranslation>, payableInvoices: Invoice[]) {
-    const inv =
-      this.invoices.find((i) => i.id === this.paymentInvoiceId) || payableInvoices[0] || null;
-    if (!this.paymentModalOpen || !inv) return '';
-
-    return '';
-  }
-
-  private openPaymentModal(inv: Invoice) {
-    this.paymentInvoiceId = inv.id;
-    this.paymentModalOpen = true;
   }
 
   private openCreateModal() {

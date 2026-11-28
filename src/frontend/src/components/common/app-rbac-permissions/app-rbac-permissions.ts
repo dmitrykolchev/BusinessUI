@@ -1,7 +1,7 @@
 import { LitElement, html } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import { store } from '../../../state/store';
-import { PermissionDefinition, RbacDomain, RbacPolicyState } from '../../../types';
+import { PermissionDefinition, RbacPolicyState } from '../../../types';
 import { PERMISSIONS_CATALOG } from '../../../domain/rbac';
 import { getTranslation } from '../../../i18n';
 import { eventValue } from '../event-value';

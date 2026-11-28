@@ -8,7 +8,6 @@ import {
   iconAnalytics,
   iconArrowUpRight,
   iconCheck,
-  iconClock,
   iconDashboard,
   iconKanban,
   iconPlus,
@@ -31,7 +30,6 @@ export class AppDashboard extends LitElement {
   @state() private activityLog: ActivityLogItem[] = [];
   @state() private currentLang = store.customization.language;
   @state() private timeframe: '7d' | '30d' | 'quarter' = '30d';
-  @state() private overviewProjectId: string = 'all';
 
   private unsubscribe?: () => void;
 

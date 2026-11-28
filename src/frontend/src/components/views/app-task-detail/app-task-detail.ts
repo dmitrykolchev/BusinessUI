@@ -1,55 +1,41 @@
 import { LitElement, html } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import { store } from '../../../state/store';
-import { formatTimeValue, resolveTimePolicy } from '../../../domain/time';
 import { getTranslation } from '../../../i18n';
 import {
   ActivityLogItem,
   AnalysisSummary,
   DocumentItem,
-  Expense,
-  ExpenseCategory,
   Project,
   ProjectChatMessage,
   Task,
   TaskAiClarificationMessage,
   TaskPriority,
   TaskStatus,
-  TimeEntry,
-  TimeEntryCategory,
 } from '../../../types';
 import {
   iconActivity,
   iconBookOpen,
   iconChevronLeft,
-  iconClock,
   iconCornerUpLeft,
   iconDashboard,
   iconDiamond,
   iconDownload,
   iconEdit,
-  iconEye,
   iconFileText,
   iconFolder,
-  iconGantt,
   iconHash,
   iconLayers,
   iconList,
-  iconLock,
   iconMessageSquare,
-  iconPaperclip,
-  iconPause,
   iconPin,
-  iconPlay,
   iconPlus,
   iconSend,
-  iconSquare,
   iconTrash,
-  iconWallet,
   iconX,
   iconZap,
 } from '../../common/icons';
-import { mapKnowledgeOptions, mapRequirementOptions } from '../../common/entity-selector-options';
+import { mapKnowledgeOptions } from '../../common/entity-selector-options';
 import '../../common/app-badge/app-badge';
 import '../../common/app-button/app-button';
 import '../../common/app-link/app-link';
@@ -82,14 +68,9 @@ import '../../common/app-tab-item/app-tab-item';
 import styles from './app-task-detail.css';
 import { eventValue } from '../../common/event-value';
 import { downloadDocumentFile } from '../../common/document-utils';
-import {
-  AttachmentsChangeDetail,
-  commitPendingAttachments,
-  PendingAttachmentFile,
-} from '../../common/app-project-attachments/app-project-attachments';
 
-type DetailTab = 'overview' | 'subtasks' | 'time' | 'expenses' | 'discussions' | 'timeline' | 'ai';
-type TimelineFilter = 'all' | 'time' | 'expense' | 'discussion' | 'audit';
+type DetailTab = 'overview' | 'subtasks' | 'discussions' | 'timeline' | 'ai';
+type TimelineFilter = 'all' | 'discussion' | 'audit';
 
 interface HistoryEvent {
   id: string;
@@ -114,29 +95,6 @@ export class AppTaskDetail extends LitElement {
   @state() private timelineFilter: TimelineFilter = 'all';
   @state() private sortOrder: 'newest' | 'oldest' = 'newest';
 
-  // Quick Time Log Form
-  @state() private timeUserId: string = store.currentUserId || store.users[0]?.id || '';
-  @state() private timeDate: string = new Date().toISOString().slice(0, 10);
-  @state() private timeHours: number = 2;
-  @state() private timeCategory: TimeEntryCategory = 'development';
-  @state() private timeBillable: boolean = true;
-  @state() private timeDesc: string = '';
-  @state() private timeDocumentIds: string[] = [];
-  @state() private timePendingFiles: PendingAttachmentFile[] = [];
-
-  // Quick Expense Form
-  @state() private expTitle: string = '';
-  @state() private expUserId: string = store.currentUserId || store.users[0]?.id || '';
-  @state() private expDate: string = new Date().toISOString().slice(0, 10);
-  @state() private expCategory: ExpenseCategory = 'software';
-  @state() private expAmount: number = 12000;
-  @state() private expCurrency: 'RUB' | 'USD' | 'EUR' = 'RUB';
-  @state() private expVendor: string = '';
-  @state() private expBillable: boolean = true;
-  @state() private expNotes: string = '';
-  @state() private expDocumentIds: string[] = [];
-  @state() private expPendingFiles: PendingAttachmentFile[] = [];
-
   // Document preview modal
   @state() private previewDoc: DocumentItem | null = null;
 
@@ -152,11 +110,8 @@ export class AppTaskDetail extends LitElement {
   @state() private confirmDeleteOpen: boolean = false;
   @state() private confirmRemoveSubtaskId: string | null = null;
   @state() private storeVersion = 0;
-  @state() private activeTimer = store.activeTimer;
-  @state() private timerTick = 0;
 
   private unsubscribe?: () => void;
-  private timerIntervalId?: number;
 
   static styles = styles;
 
@@ -169,25 +124,12 @@ export class AppTaskDetail extends LitElement {
   disconnectedCallback() {
     super.disconnectedCallback();
     if (this.unsubscribe) this.unsubscribe();
-    this.stopTicking();
-  }
-
-  /** logged time under the user display setting: decimal hours (0.25) or hh:mm (0:15); the unit caption is a decimal-hours label, so hh:mm drops it */
-  private fmtH(hours: number, unit: string): string {
-    const d = store.customization.timeDisplay;
-    return formatTimeValue(hours, d) + (d === 'decimal' ? ` ${unit}` : '');
   }
 
   private syncState() {
     this.tasks = store.tasks.filter((tk) => store.canInProject('tasks:task:view', tk.projectId));
     this.currentLang = store.customization.language;
     this.storeVersion += 1;
-    this.activeTimer = store.activeTimer;
-    if (this.activeTimer?.running) {
-      this.startTicking();
-    } else {
-      this.stopTicking();
-    }
 
     const candidate = store.detailTaskId || this.detailTaskId;
     if (candidate && this.tasks.some((tk) => tk.id === candidate)) {
@@ -196,37 +138,9 @@ export class AppTaskDetail extends LitElement {
       this.detailTaskId = this.tasks[0]?.id || '';
     }
 
-    if (!store.users.some((u) => u.id === this.timeUserId)) {
-      this.timeUserId = store.users[0]?.id || '';
-    }
-    if (!store.users.some((u) => u.id === this.expUserId)) {
-      this.expUserId = store.users[0]?.id || '';
-    }
     if (!store.users.some((u) => u.id === this.commentAuthorId)) {
       this.commentAuthorId = store.users[0]?.id || '';
     }
-  }
-
-  private startTicking() {
-    if (this.timerIntervalId !== undefined) return;
-    this.timerIntervalId = window.setInterval(() => {
-      this.timerTick += 1;
-    }, 1000);
-  }
-
-  private stopTicking() {
-    if (this.timerIntervalId !== undefined) {
-      clearInterval(this.timerIntervalId);
-      this.timerIntervalId = undefined;
-    }
-  }
-
-  private formatElapsed(ms: number): string {
-    const totalSec = Math.max(0, Math.floor(ms / 1000));
-    const h = Math.floor(totalSec / 3600);
-    const m = Math.floor((totalSec % 3600) / 60);
-    const s = totalSec % 60;
-    return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
   }
 
   private formatDateTime(iso: string): string {
@@ -244,8 +158,6 @@ export class AppTaskDetail extends LitElement {
 
   private buildTimeline(
     task: Task,
-    timeEntries: TimeEntry[],
-    expenses: Expense[],
     discussions: ProjectChatMessage[],
     activityItems: ActivityLogItem[]
   ): HistoryEvent[] {
@@ -270,55 +182,7 @@ export class AppTaskDetail extends LitElement {
       ],
     });
 
-    // 2. Time entries
-    for (const te of timeEntries) {
-      const user = usersMap.get(te.userId);
-      const rate = store.getUserHourlyRateRub(user);
-      const cost = Math.round(te.hours * rate);
-      const ms = Date.parse(te.createdAt) || Date.parse(`${te.date}T18:00:00Z`) || Date.now();
-      events.push({
-        id: `tl-te-${te.id}`,
-        kind: 'time',
-        timestampMs: ms,
-        timestampLabel: this.formatDateTime(new Date(ms).toISOString()),
-        actorName: user?.name || te.userId,
-        actorId: te.userId,
-        kindLabel: t.taskDetail.timeLoggedEvent,
-        body: te.description || t.timeTracking.categories[te.category],
-        metaParts: [
-          { label: `+${this.fmtH(te.hours, t.common.hours)}`, highlight: true },
-          { label: t.timeTracking.categories[te.category] },
-          { label: te.billable ? (t.viewTexts.timeTracking.billableSwitch) : (t.viewTexts.taskDetail.nonBillableLabel) },
-          { label: `${cost.toLocaleString(t.common.locale)} ₽` },
-          { label: t.timeTracking.statuses[te.status] },
-        ],
-      });
-    }
-
-    // 3. Expenses
-    for (const ex of expenses) {
-      const user = usersMap.get(ex.userId);
-      const sym = store.getCurrencySymbol(ex.currency);
-      const ms = Date.parse(ex.createdAt) || Date.parse(`${ex.date}T14:00:00Z`) || Date.now();
-      events.push({
-        id: `tl-ex-${ex.id}`,
-        kind: 'expense',
-        timestampMs: ms,
-        timestampLabel: this.formatDateTime(new Date(ms).toISOString()),
-        actorName: user?.name || ex.userId,
-        actorId: ex.userId,
-        kindLabel: t.taskDetail.expenseAddedEvent,
-        body: `${ex.title}${ex.notes ? ` — ${ex.notes}` : ''}`,
-        metaParts: [
-          { label: `${ex.amount.toLocaleString(t.common.locale)} ${sym}`, highlight: true },
-          { label: t.expenses.categories[ex.category] },
-          ...(ex.vendor ? [{ label: ex.vendor }] : []),
-          { label: t.expenses.statuses[ex.status] },
-        ],
-      });
-    }
-
-    // 4. Discussions
+    // 2. Discussions
     for (const msg of discussions) {
       const user = usersMap.get(msg.senderId);
       const ms = Date.parse(msg.createdAt) || Date.now();
@@ -369,10 +233,6 @@ export class AppTaskDetail extends LitElement {
 
   private renderKindIcon(kind: HistoryEvent['kind']) {
     switch (kind) {
-      case 'time':
-        return iconClock(15);
-      case 'expense':
-        return iconWallet(15);
       case 'discussion':
         return iconMessageSquare(15);
       default:
@@ -405,8 +265,6 @@ export class AppTaskDetail extends LitElement {
       isOwner: store.isTaskOwner(task),
     });
     const canUseTaskAi = store.canInProject('tasks:task:use_ai', task.projectId);
-    const canCreateTime = store.canInProject('time_expenses:time_entry:create', task.projectId);
-    const canCreateExpense = store.canInProject('time_expenses:expense:create', task.projectId);
     const canViewChat = store.canInProject('knowledge:chat:view', task.projectId);
     const canCreateChat = store.canInProject('knowledge:chat:create', task.projectId);
 
@@ -414,20 +272,6 @@ export class AppTaskDetail extends LitElement {
     const assignee = store.users.find((u) => u.id === task.assigneeId) || null;
     const canViewProject = project ? store.canInProject('workspace:project:view', project.id) : false;
     const canViewEmployee = store.can('crm:employee:view');
-    const timeEntries = store.timeEntries
-      .filter(
-        (te) =>
-          te.taskId === task.id &&
-          store.canInProject('time_expenses:time_entry:view', te.projectId, { ownerId: te.userId })
-      )
-      .sort((a, b) => b.date.localeCompare(a.date));
-    const expenses = store.expenses
-      .filter(
-        (ex) =>
-          ex.taskId === task.id &&
-          store.canInProject('time_expenses:expense:view', ex.projectId, { ownerId: ex.userId })
-      )
-      .sort((a, b) => b.date.localeCompare(a.date));
     const discussions = canViewChat
       ? store.chatMessages
           .filter((m) => m.taskRefId === task.id)
@@ -440,24 +284,7 @@ export class AppTaskDetail extends LitElement {
         log.targetTitle.startsWith(`${task.id} `)
     );
 
-    const timeline = this.buildTimeline(task, timeEntries, expenses, discussions, activityItems);
-
-    const usersMap = new Map(store.users.map((u) => [u.id, u]));
-    const totalHours = timeEntries.reduce((s, e) => s + e.hours, 0);
-    const billableHours = timeEntries.filter((e) => e.billable).reduce((s, e) => s + e.hours, 0);
-    const internalHours = Math.max(0, totalHours - billableHours);
-
-    const laborCostRub = timeEntries.reduce((s, e) => {
-      const rate = store.getUserHourlyRateRub(usersMap.get(e.userId));
-      return s + e.hours * rate;
-    }, 0);
-
-    const activeExpenses = expenses.filter((e) => e.status !== 'rejected');
-    const directExpensesRub = activeExpenses.reduce(
-      (s, e) => s + store.convertToRub(e.amount, e.currency, e.date),
-      0
-    );
-    const totalCostRub = laborCostRub + directExpensesRub;
+    const timeline = this.buildTimeline(task, discussions, activityItems);
 
     const doneSubtasks = task.subtasks.filter((s) => s.completed).length;
     const subtaskPct =
@@ -491,9 +318,6 @@ export class AppTaskDetail extends LitElement {
       { value: '', label: t.taskModal.unassigned },
       ...store.users.map((u) => ({ value: u.id, label: `${u.name} (${u.role})` })),
     ];
-
-    const canViewTime = store.canInProject('time_expenses:time_entry:view', task.projectId);
-    const canViewExpenses = store.canInProject('time_expenses:expense:view', task.projectId);
 
     const availableTabs: DetailTab[] = [
       'overview',
@@ -807,21 +631,10 @@ export class AppTaskDetail extends LitElement {
           canViewProject,
           canViewEmployee,
           canViewChat,
-          canCreateTime,
-          canCreateExpense,
           canCreateChat,
           canUseTaskAi,
-          timeEntries,
-          expenses,
-          activeExpenses,
           discussions,
           timeline,
-          totalHours,
-          laborCostRub,
-          directExpensesRub,
-          totalCostRub,
-          billableHours,
-          internalHours,
           doneSubtasks,
           subtaskPct,
           t,
@@ -911,21 +724,10 @@ export class AppTaskDetail extends LitElement {
       canViewProject: boolean;
       canViewEmployee: boolean;
       canViewChat: boolean;
-      canCreateTime: boolean;
-      canCreateExpense: boolean;
       canCreateChat: boolean;
       canUseTaskAi: boolean;
-      timeEntries: TimeEntry[];
-      expenses: Expense[];
-      activeExpenses: Expense[];
       discussions: ProjectChatMessage[];
       timeline: HistoryEvent[];
-      totalHours: number;
-      laborCostRub: number;
-      directExpensesRub: number;
-      totalCostRub: number;
-      billableHours: number;
-      internalHours: number;
       doneSubtasks: number;
       subtaskPct: number;
       t: ReturnType<typeof getTranslation>;
@@ -935,21 +737,10 @@ export class AppTaskDetail extends LitElement {
       task,
       canEditTask,
       canViewChat,
-      canCreateTime,
-      canCreateExpense,
       canCreateChat,
       canUseTaskAi,
-      timeEntries,
-      expenses,
-      activeExpenses,
       discussions,
       timeline,
-      totalHours,
-      laborCostRub,
-      directExpensesRub,
-      totalCostRub,
-      billableHours,
-      internalHours,
       doneSubtasks,
       subtaskPct,
       t,
@@ -1023,7 +814,7 @@ export class AppTaskDetail extends LitElement {
         return html`
           <div class="tab-panel">
             ${canUseTaskAi
-              ? this.renderAiTab(task, timeEntries, activeExpenses, discussions, t)
+              ? this.renderAiTab(task, discussions, t)
               : html`<app-empty-state caption="${t.common.empty}"></app-empty-state>`}
           </div>
         `;
@@ -1038,7 +829,7 @@ export class AppTaskDetail extends LitElement {
     doneSubtasks: number,
     subtaskPct: number,
     canEditTask: boolean,
-    canUseTaskAi: boolean,
+    _canUseTaskAi: boolean,
     t: ReturnType<typeof getTranslation>
   ) {
     return html`
@@ -1208,52 +999,8 @@ export class AppTaskDetail extends LitElement {
     `;
   }
 
-  private renderCostSummaryCard(
-    task: Task,
-    billableHours: number,
-    internalHours: number,
-    laborCostRub: number,
-    directExpensesRub: number,
-    totalCostRub: number,
-    t: ReturnType<typeof getTranslation>
-  ) {
-    return html`
-      <app-section-card variant="tabbed" caption="${t.taskDetail.costSummaryTitle}">
-        <span slot="icon">${iconWallet(16)}</span>
-        <div class="cost-list">
-          <div class="cost-row">
-            <span class="cost-label">${t.taskModal.estimatedHours}</span>
-            <span class="cost-val">${task.estimatedHours} ${t.common.hours}</span>
-          </div>
-          <div class="cost-row">
-            <span class="cost-label">${t.taskDetail.billableHours}</span>
-            <span class="cost-val">${billableHours.toFixed(1)} ${t.common.hours}</span>
-          </div>
-          <div class="cost-row">
-            <span class="cost-label">${t.taskDetail.internalHours}</span>
-            <span class="cost-val">${internalHours.toFixed(1)} ${t.common.hours}</span>
-          </div>
-          <div class="cost-row">
-            <span class="cost-label">${t.taskDetail.laborCost}</span>
-            <span class="cost-val">${Math.round(laborCostRub).toLocaleString(t.common.locale)} ₽</span>
-          </div>
-          <div class="cost-row">
-            <span class="cost-label">${t.taskDetail.directExpenses}</span>
-            <span class="cost-val">${Math.round(directExpensesRub).toLocaleString(t.common.locale)} ₽</span>
-          </div>
-          <div class="cost-row total-row">
-            <span>${t.taskDetail.totalCost}</span>
-            <span class="cost-val">${Math.round(totalCostRub).toLocaleString(t.common.locale)} ₽</span>
-          </div>
-        </div>
-      </app-section-card>
-    `;
-  }
-
   private renderAiTab(
     task: Task,
-    timeEntries: TimeEntry[],
-    activeExpenses: Expense[],
     discussions: ProjectChatMessage[],
     t: ReturnType<typeof getTranslation>
   ) {
@@ -1267,14 +1014,6 @@ export class AppTaskDetail extends LitElement {
           .task="${task}"
           .analyses="${task.aiAnalyses || []}"
           .clarifications="${task.aiClarifications || []}"
-          .timeSummary="${timeEntries
-            .slice(0, 6)
-            .map((te) => `${te.date}: ${te.hours}h (${te.category}) - ${te.description}`)
-            .join('; ')}"
-          .expenseSummary="${activeExpenses
-            .slice(0, 5)
-            .map((ex) => `${ex.title}: ${ex.amount} ${ex.currency}`)
-            .join('; ')}"
           .discussionsSummary="${discussions
             .slice(-5)
             .map((m) => m.text)
@@ -1336,8 +1075,6 @@ export class AppTaskDetail extends LitElement {
           .value="${this.timelineFilter}"
           .options="${[
             { value: 'all', label: t.taskDetail.filterAll },
-            { value: 'time', label: t.taskDetail.filterTime },
-            { value: 'expense', label: t.taskDetail.filterExpenses },
             { value: 'discussion', label: t.taskDetail.filterDiscussions },
             { value: 'audit', label: t.taskDetail.filterChanges },
           ]}"
@@ -1395,448 +1132,6 @@ export class AppTaskDetail extends LitElement {
                   </div>
                 `
               )}
-            </div>
-          `}
-    `;
-  }
-
-  private renderTimeTab(
-    t: ReturnType<typeof getTranslation>,
-    task: Task,
-    timeEntries: TimeEntry[],
-    canCreateTime: boolean
-  ) {
-    const userOptions = store.users.map((u) => ({ value: u.id, label: `${u.name}` }));
-    // the hours field steps by the accounting quantum of the task's project
-    const quantumHours = resolveTimePolicy(
-      store.projects.find((p) => p.id === task.projectId),
-      store.customization
-    ).quantumMin / 60;
-    const catOptions = (Object.keys(t.timeTracking.categories) as TimeEntryCategory[]).map((cat) => ({
-      value: cat,
-      label: t.timeTracking.categories[cat],
-    }));
-
-    const canPickTimeUser =
-      store.can('system:rbac:manage') ||
-      store.canInProject('time_expenses:time_entry:approve', task.projectId);
-    const effectiveTimeUserId = canPickTimeUser ? this.timeUserId : store.currentUserId;
-
-    return html`
-      <!-- Inline Log Time Form -->
-      ${canCreateTime
-        ? html`
-            <div class="inline-form-box">
-              <div class="inline-form-title">${t.taskDetail.logTimeTitle}</div>
-        <div class="form-row-3">
-          <app-select
-            size="sm"
-            label="${t.taskDetail.fieldEmployee}"
-            ?disabled="${!canPickTimeUser}"
-            .value="${effectiveTimeUserId}"
-            .options="${userOptions}"
-            @change="${(e: CustomEvent<{ value: string }>) => (this.timeUserId = eventValue(e))}"
-          ></app-select>
-
-          <app-date-input
-            size="sm"
-            label="${t.taskDetail.fieldDate}"
-            .value="${this.timeDate}"
-            @change="${(e: CustomEvent<{ value: string }>) => (this.timeDate = eventValue(e))}"
-          ></app-date-input>
-
-          <app-number-input
-            size="sm"
-            label="${t.taskDetail.fieldHours}"
-            .value="${this.timeHours}"
-            min="${quantumHours}"
-            max="24"
-            step="${quantumHours}"
-            unit="${t.common.hours}"
-            @change="${(e: CustomEvent<{ value: number }>) => (this.timeHours = eventValue(e))}"
-          ></app-number-input>
-        </div>
-
-        <div class="form-row-2">
-          <app-select
-            size="sm"
-            label="${t.taskDetail.fieldCategory}"
-            .value="${this.timeCategory}"
-            .options="${catOptions}"
-            @change="${(e: CustomEvent<{ value: string }>) =>
-              (this.timeCategory = eventValue(e) as TimeEntryCategory)}"
-          ></app-select>
-
-          <app-input
-            size="sm"
-            label="${t.taskDetail.fieldDescription}"
-            placeholder="${t.viewTexts.taskDetail.workPlaceholder}"
-            .value="${this.timeDesc}"
-            @input="${(e: CustomEvent<{ value: string }>) => (this.timeDesc = eventValue(e))}"
-          ></app-input>
-        </div>
-
-        <app-project-attachments
-          compact
-          project-id="${task.projectId}"
-          .documentIds="${this.timeDocumentIds}"
-          .pendingFiles="${this.timePendingFiles}"
-          @attachments-change="${(e: CustomEvent<AttachmentsChangeDetail>) => {
-            this.timeDocumentIds = e.detail.documentIds;
-            this.timePendingFiles = e.detail.pendingFiles;
-          }}"
-        ></app-project-attachments>
-
-        <div class="form-actions-row">
-          <app-switch
-            label="${t.taskDetail.fieldBillable}"
-            ?checked="${this.timeBillable}"
-            @change="${(e: CustomEvent<{ checked: boolean }>) => (this.timeBillable = e.detail.checked)}"
-          ></app-switch>
-
-          <app-button
-            size="sm"
-            variant="primary"
-            ?disabled="${this.timeHours <= 0}"
-            @click="${() => this.handleAddTimeEntry(task)}"
-          >
-            <span slot="icon-start">${iconPlus(14)}</span>
-            <span>${t.taskDetail.logTimeTitle}</span>
-          </app-button>
-        </div>
-      </div>
-          `
-        : ''}
-
-      ${timeEntries.length === 0
-        ? html`<app-empty-state compact caption="${t.taskDetail.noTimeEntries}"></app-empty-state>`
-        : html`
-            <div class="records-table-wrap">
-              <table class="records-table">
-                <thead>
-                  <tr>
-                    <th>${t.taskDetail.fieldDate}</th>
-                    <th>${t.taskDetail.fieldEmployee}</th>
-                    <th>${t.taskDetail.fieldDescription}</th>
-                    <th class="num-col">${t.taskDetail.fieldHours}</th>
-                    <th class="num-col">${t.viewTexts.taskDetail.thCost}</th>
-                    <th></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${timeEntries.map((te) => {
-                    const user = store.users.find((u) => u.id === te.userId);
-                    const rate = store.getUserHourlyRateRub(user);
-                    const cost = Math.round(te.hours * rate);
-                    const attachedDocs = (te.documentIds || [])
-                      .map((id) => store.documents.find((d) => d.id === id))
-                      .filter((d): d is DocumentItem => Boolean(d));
-                    const lock = store.getTimeEntryLockInfo(te);
-                    const lockHint = lock.calculation
-                      ? t.viewTexts.timeTracking.lockedByCalcHint(lock.calculation.number)
-                      : t.viewTexts.timeTracking.lockedApprovedHint;
-                    const canDeleteEntry = store.canDeleteTimeEntry(te);
-                    const canOpenEmp = store.can('crm:employee:view');
-                    return html`
-                      <tr>
-                        <td class="num-col" style="text-align: left;">
-                          <app-link
-                            size="sm"
-                            variant="primary"
-                            title="${t.viewTexts.timeTracking.openDetailsTitle}"
-                            @click="${() => store.openTimeEntryDetail(te.id)}"
-                          >
-                            <span class="mono">${te.date}</span>
-                          </app-link>
-                        </td>
-                        <td>
-                          ${user
-                            ? canOpenEmp
-                              ? html`
-                                  <app-link
-                                    class="link-btn text-primary-link"
-                                    size="md"
-                                    variant="primary"
-                                    @click="${() => store.openEmployeeDetail(user.id)}"
-                                  >
-                                    ${user.name}
-                                  </app-link>
-                                `
-                              : html`<span>${user.name}</span>`
-                            : te.userId}
-                        </td>
-                        <td>
-                          <div>
-                            <app-link
-                              size="md"
-                              variant="primary"
-                              title="${t.viewTexts.timeTracking.openDetailsTitle}"
-                              @click="${() => store.openTimeEntryDetail(te.id)}"
-                            >
-                              ${te.description || t.timeTracking.categories[te.category]}
-                            </app-link>
-                          </div>
-                          <div class="sub-line">
-                            ${t.timeTracking.categories[te.category]} · ${te.billable ? 'Billable' : 'Internal'} · ${t.timeTracking.statuses[te.status]}
-                          </div>
-                          ${attachedDocs.length > 0
-                            ? html`
-                                <div class="record-attachments-row">
-                                  ${attachedDocs.map(
-                                    (doc) => html`
-                                      <button
-                                        type="button"
-                                        class="record-doc-chip"
-                                        title="${doc.fileName}"
-                                        @click="${() => (this.previewDoc = doc)}"
-                                      >
-                                        ${iconPaperclip(11)}
-                                        <span>${doc.title}</span>
-                                      </button>
-                                    `
-                                  )}
-                                </div>
-                              `
-                            : ''}
-                        </td>
-                        <td class="num-col"><strong>${this.fmtH(te.hours, t.common.hours)}</strong></td>
-                        <td class="num-col">${cost.toLocaleString(t.common.locale)} ₽</td>
-                        <td style="text-align: right; white-space: nowrap;">
-                          ${lock.locked
-                            ? html`<span class="lock-hint-icon" title="${lockHint}">${iconLock(13)}</span>`
-                            : ''}
-                          <button
-                            type="button"
-                            class="mini-action-btn"
-                            title="${t.viewTexts.timeTracking.openDetailsTitle}"
-                            @click="${() => store.openTimeEntryDetail(te.id)}"
-                          >
-                            ${iconEye(14)}
-                          </button>
-                          ${canDeleteEntry
-                            ? html`
-                                <button
-                                  type="button"
-                                  class="mini-action-btn"
-                                  title="${t.common.delete}"
-                                  @click="${() => store.deleteTimeEntry(te.id)}"
-                                >
-                                  ${iconTrash(14)}
-                                </button>
-                              `
-                            : ''}
-                        </td>
-                      </tr>
-                    `;
-                  })}
-                </tbody>
-              </table>
-            </div>
-          `}
-    `;
-  }
-
-  private renderExpensesTab(
-    t: ReturnType<typeof getTranslation>,
-    task: Task,
-    expenses: Expense[],
-    canCreateExpense: boolean
-  ) {
-    const catOptions = (Object.keys(t.expenses.categories) as ExpenseCategory[]).map((cat) => ({
-      value: cat,
-      label: t.expenses.categories[cat],
-    }));
-    const currencyOptions = [
-      { value: 'RUB', label: 'RUB (₽)' },
-      { value: 'USD', label: 'USD ($)' },
-      { value: 'EUR', label: 'EUR (€)' },
-    ];
-
-    return html`
-      <!-- Inline Add Expense Form -->
-      ${canCreateExpense
-        ? html`
-            <div class="inline-form-box">
-              <div class="inline-form-title">${t.taskDetail.addExpenseTitle}</div>
-        <div class="form-row-2">
-          <app-input
-            size="sm"
-            label="${t.taskDetail.fieldExpenseTitle}"
-            placeholder="${t.viewTexts.taskDetail.expensePlaceholder}"
-            .value="${this.expTitle}"
-            @input="${(e: CustomEvent<{ value: string }>) => (this.expTitle = eventValue(e))}"
-          ></app-input>
-
-          <app-select
-            size="sm"
-            label="${t.taskDetail.fieldCategory}"
-            .value="${this.expCategory}"
-            .options="${catOptions}"
-            @change="${(e: CustomEvent<{ value: string }>) =>
-              (this.expCategory = eventValue(e) as ExpenseCategory)}"
-          ></app-select>
-        </div>
-
-        <div class="form-row-3">
-          <app-number-input
-            size="sm"
-            label="${t.taskDetail.fieldAmount}"
-            .value="${this.expAmount}"
-            min="0"
-            max="100000000"
-            step="500"
-            @change="${(e: CustomEvent<{ value: number }>) => (this.expAmount = eventValue(e))}"
-          ></app-number-input>
-
-          <app-select
-            size="sm"
-            label="${t.taskDetail.fieldCurrency}"
-            .value="${this.expCurrency}"
-            .options="${currencyOptions}"
-            @change="${(e: CustomEvent<{ value: string }>) =>
-              (this.expCurrency = eventValue(e) as 'RUB' | 'USD' | 'EUR')}"
-          ></app-select>
-
-          <app-input
-            size="sm"
-            label="${t.taskDetail.fieldVendor}"
-            placeholder="Yandex Cloud, JetBrains..."
-            .value="${this.expVendor}"
-            @input="${(e: CustomEvent<{ value: string }>) => (this.expVendor = eventValue(e))}"
-          ></app-input>
-        </div>
-
-        <app-project-attachments
-          compact
-          project-id="${task.projectId}"
-          .documentIds="${this.expDocumentIds}"
-          .pendingFiles="${this.expPendingFiles}"
-          @attachments-change="${(e: CustomEvent<AttachmentsChangeDetail>) => {
-            this.expDocumentIds = e.detail.documentIds;
-            this.expPendingFiles = e.detail.pendingFiles;
-          }}"
-        ></app-project-attachments>
-
-        <div class="form-actions-row">
-          <app-switch
-            label="${t.taskDetail.fieldBillable}"
-            ?checked="${this.expBillable}"
-            @change="${(e: CustomEvent<{ checked: boolean }>) => (this.expBillable = e.detail.checked)}"
-          ></app-switch>
-
-          <app-button
-            size="sm"
-            variant="primary"
-            ?disabled="${!this.expTitle.trim()}"
-            @click="${() => this.handleAddExpense(task)}"
-          >
-            <span slot="icon-start">${iconPlus(14)}</span>
-            <span>${t.taskDetail.addExpenseTitle}</span>
-          </app-button>
-        </div>
-      </div>
-          `
-        : ''}
-
-      ${expenses.length === 0
-        ? html`<app-empty-state compact caption="${t.taskDetail.noExpenses}"></app-empty-state>`
-        : html`
-            <div class="records-table-wrap">
-              <table class="records-table">
-                <thead>
-                  <tr>
-                    <th>${t.taskDetail.fieldDate}</th>
-                    <th>${t.taskDetail.fieldExpenseTitle}</th>
-                    <th>${t.taskDetail.fieldStatus}</th>
-                    <th class="num-col">${t.taskDetail.fieldAmount}</th>
-                    <th></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${expenses.map((exp) => {
-                    const sym = store.getCurrencySymbol(exp.currency);
-                    const author = store.users.find((u) => u.id === exp.userId);
-                    const attachedDocs = (exp.documentIds || [])
-                      .map((id) => store.documents.find((d) => d.id === id))
-                      .filter((d): d is DocumentItem => Boolean(d));
-                    const lock = store.getExpenseLockInfo(exp);
-                    const lockHint = lock.calculation
-                      ? t.viewTexts.expenses.lockedByCalcHint(lock.calculation.number)
-                      : t.viewTexts.expenses.lockedReimbursedHint;
-                    const canDeleteExp = store.canDeleteExpense(exp);
-                    return html`
-                      <tr>
-                        <td class="num-col" style="text-align: left;">${exp.date}</td>
-                        <td>
-                          <div>
-                            <app-link
-                              size="md"
-                              variant="primary"
-                              title="${t.viewTexts.expenses.openDetailsTitle}"
-                              @click="${() => store.openExpenseDetail(exp.id)}"
-                            >
-                              ${exp.title}
-                            </app-link>
-                          </div>
-                          <div class="sub-line">
-                            ${t.expenses.categories[exp.category]}${exp.vendor ? ` · ${exp.vendor}` : ''}${author ? ` · ${author.name}` : ''}
-                          </div>
-                          ${attachedDocs.length > 0
-                            ? html`
-                                <div class="record-attachments-row">
-                                  ${attachedDocs.map(
-                                    (doc) => html`
-                                      <button
-                                        type="button"
-                                        class="record-doc-chip"
-                                        title="${doc.fileName}"
-                                        @click="${() => (this.previewDoc = doc)}"
-                                      >
-                                        ${iconPaperclip(11)}
-                                        <span>${doc.title}</span>
-                                      </button>
-                                    `
-                                  )}
-                                </div>
-                              `
-                            : ''}
-                        </td>
-                        <td>
-                          <span style="color: ${exp.status === 'approved' || exp.status === 'reimbursed' ? 'var(--color-success)' : exp.status === 'rejected' ? 'var(--color-danger)' : 'var(--color-warning)'}; font-weight: 600;">
-                            ${t.expenses.statuses[exp.status]}
-                          </span>
-                        </td>
-                        <td class="num-col"><strong>${exp.amount.toLocaleString(t.common.locale)} ${sym}</strong></td>
-                        <td style="text-align: right; white-space: nowrap;">
-                          ${lock.locked
-                            ? html`<span class="lock-hint-icon" title="${lockHint}">${iconLock(13)}</span>`
-                            : ''}
-                          <button
-                            type="button"
-                            class="mini-action-btn"
-                            title="${t.viewTexts.expenses.openDetailsTitle}"
-                            @click="${() => store.openExpenseDetail(exp.id)}"
-                          >
-                            ${iconEye(14)}
-                          </button>
-                          ${canDeleteExp
-                            ? html`
-                                <button
-                                  type="button"
-                                  class="mini-action-btn"
-                                  title="${t.common.delete}"
-                                  @click="${() => store.deleteExpense(exp.id)}"
-                                >
-                                  ${iconTrash(14)}
-                                </button>
-                              `
-                            : ''}
-                        </td>
-                      </tr>
-                    `;
-                  })}
-                </tbody>
-              </table>
             </div>
           `}
     `;
@@ -2110,83 +1405,6 @@ export class AppTaskDetail extends LitElement {
     `;
   }
 
-  private handleAddTimeEntry(task: Task) {
-    if (this.timeHours <= 0) return;
-    const t = getTranslation(this.currentLang);
-    const canPickTimeUser =
-      store.can('system:rbac:manage') ||
-      store.canInProject('time_expenses:time_entry:approve', task.projectId);
-    const userId = canPickTimeUser
-      ? this.timeUserId || task.assigneeId || store.users[0]?.id || 'user-1'
-      : store.currentUserId;
-    const documentIds = commitPendingAttachments({
-      projectId: task.projectId,
-      taskId: task.id,
-      uploadedById: userId,
-      category: 'report',
-      tags: [t.viewTexts.attachments.tagTimeEntry, task.id],
-      existingDocumentIds: this.timeDocumentIds,
-      pendingFiles: this.timePendingFiles,
-      description:
-        this.timeDesc.trim() || t.viewTexts.attachments.defaultTimeDescription(task.id),
-      versionNote: t.viewTexts.attachments.defaultTimeDescription(task.id),
-    });
-    store.addTimeEntry({
-      taskId: task.id,
-      projectId: task.projectId,
-      userId,
-      date: this.timeDate || new Date().toISOString().slice(0, 10),
-      hours: this.timeHours,
-      billable: this.timeBillable,
-      category: this.timeCategory,
-      status: 'logged',
-      description: this.timeDesc.trim(),
-      documentIds,
-    });
-    this.timeDesc = '';
-    this.timeDocumentIds = [];
-    this.timePendingFiles = [];
-  }
-
-  private handleAddExpense(task: Task) {
-    if (!this.expTitle.trim()) return;
-    const t = getTranslation(this.currentLang);
-    const userId = this.expUserId || task.assigneeId || store.users[0]?.id || 'user-1';
-    const documentIds = commitPendingAttachments({
-      projectId: task.projectId,
-      taskId: task.id,
-      uploadedById: userId,
-      category: 'act_invoice',
-      tags: [t.viewTexts.attachments.tagExpense, task.id],
-      existingDocumentIds: this.expDocumentIds,
-      pendingFiles: this.expPendingFiles,
-      description:
-        this.expNotes.trim() ||
-        t.viewTexts.attachments.defaultExpenseDescription(this.expTitle.trim()),
-      versionNote: t.viewTexts.attachments.defaultExpenseDescription(this.expTitle.trim()),
-    });
-    store.addExpense({
-      projectId: task.projectId,
-      taskId: task.id,
-      userId,
-      date: this.expDate || new Date().toISOString().slice(0, 10),
-      title: this.expTitle.trim(),
-      category: this.expCategory,
-      amount: Math.max(0, Number(this.expAmount) || 0),
-      currency: this.expCurrency,
-      billable: this.expBillable,
-      status: 'pending',
-      vendor: this.expVendor.trim() || undefined,
-      notes: this.expNotes.trim() || t.viewTexts.taskDetail.taskExpenseNote(task.id),
-      documentIds,
-    });
-    this.expTitle = '';
-    this.expVendor = '';
-    this.expNotes = '';
-    this.expDocumentIds = [];
-    this.expPendingFiles = [];
-  }
-
   private handleSendComment(task: Task) {
     if (!this.commentText.trim()) return;
     const senderId = store.can('system:rbac:manage') ? this.commentAuthorId : store.currentUserId;
@@ -2232,11 +1450,6 @@ export class AppTaskDetail extends LitElement {
       isOwner: store.isTaskOwner(task),
     });
     const canViewKb = store.canInProject('knowledge:article:view', task.projectId);
-    const linkedReqs = store.requirements.filter(
-      (r) =>
-        ((task.requirementIds || []).includes(r.id) || (r.linkedTaskIds || []).includes(task.id)) &&
-        store.canInProject('tasks:requirement:view', r.projectId)
-    );
     const linkedKbIds = new Set(task.knowledgeArticleIds || []);
     const linkedKbs = store.knowledgeArticles.filter(
       (a) =>
@@ -2246,15 +1459,6 @@ export class AppTaskDetail extends LitElement {
           : store.can('knowledge:article:view'))
     );
 
-    const availableReqOptions = mapRequirementOptions(
-      store.requirements.filter(
-        (r) =>
-          r.projectId === task.projectId &&
-          !linkedReqs.some((lr) => lr.id === r.id) &&
-          store.canInProject('tasks:requirement:view', r.projectId)
-      ),
-      t
-    );
     const availableKbOptions = mapKnowledgeOptions(
       store.knowledgeArticles.filter(
         (a) =>
@@ -2345,30 +1549,6 @@ export class AppTaskDetail extends LitElement {
         </div>
       </app-section-card>
     `;
-  }
-
-  private linkRequirement(task: Task, reqId: string) {
-    const nextReqIds = Array.from(new Set([...(task.requirementIds || []), reqId]));
-    store.updateTask({ ...task, requirementIds: nextReqIds });
-    const req = store.requirements.find((r) => r.id === reqId);
-    if (req && !(req.linkedTaskIds || []).includes(task.id)) {
-      store.updateRequirement({
-        ...req,
-        linkedTaskIds: [...(req.linkedTaskIds || []), task.id],
-      });
-    }
-  }
-
-  private unlinkRequirement(task: Task, reqId: string) {
-    const nextReqIds = (task.requirementIds || []).filter((id) => id !== reqId);
-    store.updateTask({ ...task, requirementIds: nextReqIds });
-    const req = store.requirements.find((r) => r.id === reqId);
-    if (req && (req.linkedTaskIds || []).includes(task.id)) {
-      store.updateRequirement({
-        ...req,
-        linkedTaskIds: (req.linkedTaskIds || []).filter((id) => id !== task.id),
-      });
-    }
   }
 
   private linkKnowledge(task: Task, kbId: string) {

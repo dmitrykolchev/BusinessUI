@@ -9,7 +9,6 @@ import {
   retrieveTaskContext,
   TaskAiContextItem,
   TaskContextInput,
-  TaskContextMatchReason,
 } from '../../../services/openai-client';
 import { store } from '../../../state/store';
 import { SupportedLang, AnalysisSummary, TaskAiClarificationMessage } from '../../../types';
@@ -19,8 +18,6 @@ import {
   iconBookOpen,
   iconCheck,
   iconCpu,
-  iconFileText,
-  iconLayers,
   iconMessageSquare,
   iconPlus,
   iconSend,

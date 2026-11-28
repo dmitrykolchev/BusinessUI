@@ -65,7 +65,7 @@ export function effectivePresence(user: {
 /** Resolve the presence label in the given language ('' when no badge). */
 export function presenceLabel(
   presence: PersonaPresence,
-  lang: 'ru' | 'en',
+  _lang: 'ru' | 'en',
   translation: Record<string, unknown>
 ): string {
   const token = PRESENCE_TOKENS[presence];

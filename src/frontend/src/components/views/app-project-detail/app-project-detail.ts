@@ -1,7 +1,7 @@
 import { LitElement, html } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import { store } from '../../../state/store';
-import { formatTimeValue, resolveTimePolicy } from '../../../domain/time';
+import {  } from '../../../domain/time';
 import {
   formatYmd,
   getAbsencesOnDate,
@@ -13,33 +13,25 @@ import {
   iconBookOpen,
   iconCalendar,
   iconChevronLeft,
-  iconClock,
   iconDashboard,
   iconDownload,
   iconEdit,
   iconEye,
-  iconFileText,
   iconFolderOpen,
   iconKanban,
-  iconLayers,
   iconMessageSquare,
-  iconPaperclip,
   iconPlus,
-  iconRepeat,
   iconSearch,
   iconTable,
   iconTrash,
   iconUpload,
   iconUsers,
-  iconWallet,
-  iconZap,
 } from '../../common/icons';
 import {
   downloadDocumentFile,
   formatFileSize,
   isImageMimeOrExt,
   isPdfMimeOrExt,
-  isRequirementSourceDoc,
   isTextMimeOrExt,
 } from '../../common/document-utils';
 import '../../common/app-badge/app-badge';
@@ -102,13 +94,8 @@ export class AppProjectDetail extends LitElement {
   @state() private pendingRemoveMember: { userId: string; role: ProjectRole } | null = null;
 
   // Quick Project Expense Modal
-  @state() private expenseModalOpen = false;
-  @state() private presetExpProjectId: string | null = null;
 
   // Quick Project Time Modal
-  @state() private timeModalOpen = false;
-  @state() private presetQuickProjectId: string | null = null;
-  @state() private presetQuickTaskId: string | null = null;
 
   @state() private timeEntriesVersion = store.timeEntries.length;
   @state() private expensesVersion = store.expenses.length;
@@ -127,11 +114,7 @@ export class AppProjectDetail extends LitElement {
   @state() private docTypeFilter: 'all' | 'sources' | 'pdf' | 'image' | 'text' = 'all';
   @state() private selectedDocId = '';
   @state() private docFormOpen = false;
-  @state() private docFormAsReqSource = false;
   @state() private expandedPreviewDoc: DocumentItem | null = null;
-  @state() private decomposeDocModalOpen = false;
-  @state() private decomposeDocId = '';
-  @state() private decomposeDocInitialMode: 'manual' | 'ai' = 'manual';
 
   private unsubscribe?: () => void;
 
@@ -250,15 +233,12 @@ export class AppProjectDetail extends LitElement {
     void this.documentsVersion;
     void this.storeVersion;
 
-    const canViewSprints =
-      proj.sprintMode === 'sprints' && store.canInProject('tasks:sprint:view', proj.id);
-    const projectSprintsCount = canViewSprints
-      ? store.getProjectSprints(proj.id).length
-      : 0;
+
+
     const projectDocsCount = canViewDocs
       ? store.documents.filter((d) => d.projectId === proj.id).length
       : 0;
-    const canViewFinanceTab = canViewContracts || canViewTime || canViewExpenses;
+
 
     const availableTabs: ProjectDetailTab[] = [
       'overview',
@@ -1285,81 +1265,9 @@ export class AppProjectDetail extends LitElement {
     `;
   }
 
-  private renderFinanceTab(
-    proj: Project,
-    linkedContracts: typeof store.contracts,
-    projectTimeEntries: typeof store.timeEntries,
-    projectExpenses: typeof store.expenses,
-    projectHoursTotal: number,
-    projectDirectExpensesRub: number,
-    canViewContracts: boolean,
-    canViewTime: boolean,
-    canCreateTime: boolean,
-    canViewExpenses: boolean,
-    canCreateExpense: boolean,
-    t: ReturnType<typeof getTranslation>
-  ) {
-    return html`
-      <div class="tab-panel">
-        ${canViewContracts
-          ? html`
-              <app-section-card caption="${t.projectDetail.linkedContracts}" subtitle="(${linkedContracts.length})">
-                <span slot="icon">${iconFileText(18)}</span>
-                <div slot="actions">
-                  <app-button
-                    size="sm"
-                    variant="ghost"
-                    @click="${() => store.setActiveView('contracts')}"
-                  >
-                    ${t.viewTexts.projectDetail.allContractsLabel}
-                  </app-button>
-                </div>
 
-                ${linkedContracts.length === 0
-                  ? html`<app-empty-state compact caption="${t.projectDetail.noContracts}"></app-empty-state>`
-                  : html`
-                      <div class="contracts-list">
-                        ${linkedContracts.map((ctr) => {
-                          const cp = store.counterparties.find((c) => c.id === ctr.counterpartyId);
-                          const symbol = store.getCurrencySymbol(ctr.currency);
-                          return html`
-                            <div
-                              class="contract-row"
-                              style="cursor: pointer;"
-                              @click="${() => store.openContractDetail(ctr.id)}"
-                            >
-                              <div class="contract-main">
-                                <div class="contract-num-title">${ctr.number} — ${ctr.title}</div>
-                                <div class="contract-sub">
-                                  ${cp?.name || '—'} · ${ctr.startDate} → ${ctr.endDate}
-                                </div>
-                              </div>
-                              <div class="contract-right">
-                                <span class="mono" style="font-weight: 700; font-size: 0.85rem;">
-                                  ${ctr.amount.toLocaleString(t.common.locale)} ${symbol}
-                                </span>
-                                <app-badge
-                                  variant="${ctr.status === 'active' ? 'success' : ctr.status === 'on_approval' ? 'warning' : 'default'}"
-                                  appearance="soft"
-                                  size="sm"
-                                >
-                                  ${ctr.status}
-                                </app-badge>
-                              </div>
-                            </div>
-                          `;
-                        })}
-                      </div>
-                    `}
-              </app-section-card>
-            `
-          : ''}
 
-      </div>
-    `;
-  }
-
-  private renderEditModal(t: ReturnType<typeof getTranslation>) {
+  private renderEditModal(_t: ReturnType<typeof getTranslation>) {
     const proj = store.projects.find((p) => p.id === this.detailProjectId) || null;
 
     return html`
@@ -1456,27 +1364,16 @@ export class AppProjectDetail extends LitElement {
     });
   }
 
-  private openEditModal(proj: Project) {
+  private openEditModal(_proj: Project) {
     this.modalOpen = true;
   }
 
   /** logged time under the user display setting: decimal hours (0.25) or hh:mm (0:15); the unit caption is a decimal-hours label, so hh:mm drops it */
-  private fmtH(hours: number, unit: string): string {
-    const d = store.customization.timeDisplay;
-    return formatTimeValue(hours, d) + (d === 'decimal' ? unit : '');
-  }
 
-  private openQuickTimeModal(projectId: string) {
-    const firstTask = store.tasks.find((tk) => tk.projectId === projectId);
-    this.presetQuickProjectId = projectId;
-    this.presetQuickTaskId = firstTask?.id || null;
-    this.timeModalOpen = true;
-  }
 
-  private openQuickExpenseModal(projectId: string) {
-    this.presetExpProjectId = projectId;
-    this.expenseModalOpen = true;
-  }
+
+
+
 
   private getExtBadgeVariant(doc: DocumentItem): string {
     if (isPdfMimeOrExt(doc.mimeType, doc.extension)) return 'is-pdf';
@@ -1528,7 +1425,6 @@ export class AppProjectDetail extends LitElement {
                   size="sm"
                   variant="primary"
                   @click="${() => {
-                    this.docFormAsReqSource = false;
                     this.docFormOpen = true;
                   }}"
                 >
@@ -1681,7 +1577,7 @@ export class AppProjectDetail extends LitElement {
     `;
   }
 
-  private renderProjectDocFormModal(proj: Project, t: ReturnType<typeof getTranslation>) {
+  private renderProjectDocFormModal(proj: Project, _t: ReturnType<typeof getTranslation>) {
     return html`
       <app-document-form
         .open="${this.docFormOpen}"
@@ -1690,11 +1586,9 @@ export class AppProjectDetail extends LitElement {
         .presetCategory="${null}"
         @close="${() => {
           this.docFormOpen = false;
-          this.docFormAsReqSource = false;
         }}"
         @saved="${(e: CustomEvent<DocumentFormSavedDetail>) => {
           this.docFormOpen = false;
-          this.docFormAsReqSource = false;
           if (e.detail?.document?.id) {
             this.selectedDocId = e.detail.document.id;
           }

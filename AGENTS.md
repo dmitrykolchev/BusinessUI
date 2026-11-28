@@ -31,8 +31,11 @@ Projects/tasks stay at the most basic level: no finance, no planning.
 
 ## Commands
 
+The frontend project lives in `E:\web design\BusinessUI\src\frontend` (the git repo root is
+`E:\web design\BusinessUI`; source code is under `src\frontend\src`).
+
 ```powershell
-Set-Location "E:\web design\BusinessUI"
+Set-Location "E:\web design\BusinessUI\src\frontend"
 .\node_modules\.bin\tsc.cmd --noEmit    # type check ("lint")
 .\node_modules\.bin\vite.cmd build      # production build
 .\node_modules\.bin\vite.cmd --port 3100 --host 127.0.0.1   # dev server

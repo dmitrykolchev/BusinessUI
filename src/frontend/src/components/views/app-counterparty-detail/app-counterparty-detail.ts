@@ -8,34 +8,25 @@ import {
   Contract,
   Counterparty,
   CounterpartyContact,
-  Invoice,
 } from '../../../types';
 import {
-  iconAlertTriangle,
-  iconCalculator,
-  iconCheck,
   iconChevronLeft,
   iconChevronRight,
-  iconClock,
   iconEdit,
   iconFileText,
   iconFolder,
   iconLandmark,
   iconMessageSquare,
   iconPlus,
-  iconReceipt,
-  iconTable,
   iconTrash,
   iconUsers,
 } from '../../common/icons';
 import '../../common/app-badge/app-badge';
 import '../../common/app-status-chip/app-status-chip';
-import '../../common/app-form-grid/app-form-grid';
 import '../../common/app-confirm-dialog/app-confirm-dialog';
 import '../../common/app-button/app-button';
 import '../../common/app-link/app-link';
 import '../../common/app-select/app-select';
-import '../../common/app-segmented-switch/app-segmented-switch';
 import '../../common/app-counterparty-form/app-counterparty-form';
 import '../../common/app-contract-form/app-contract-form';
 import '../../common/app-empty-state/app-empty-state';
@@ -56,7 +47,6 @@ export class AppCounterpartyDetail extends LitElement {
   @state() private detailCounterpartyId: string =
     store.detailCounterpartyId || store.counterparties[0]?.id || '';
   @state() private currentLang = store.customization.language;
-  @state() private financeTab: 'invoices' | 'calculations' = 'invoices';
 
   // Edit Counterparty modal
   @state() private editModalOpen = false;
@@ -123,55 +113,6 @@ export class AppCounterpartyDetail extends LitElement {
     return '★'.repeat(clamped) + '☆'.repeat(5 - clamped);
   }
 
-  private renderDueControlTag(inv: Invoice, t: ReturnType<typeof getTranslation>) {
-    const ctrl = store.getInvoiceDueControl(inv);
-    if (ctrl.state === 'draft' || ctrl.state === 'cancelled') {
-      return '';
-    }
-    if (ctrl.state === 'paid') {
-      if (ctrl.daysDelta < 0) {
-        return html`
-          <span class="due-tag due-soon">
-            ${iconClock(11)}
-            <span>${t.payments.paidLate.replace('{n}', String(Math.abs(ctrl.daysDelta)))}</span>
-          </span>
-        `;
-      }
-      return html`
-        <span class="due-tag paid-ok">
-          ${iconCheck(11)}
-          <span>${t.payments.paidOnTime}</span>
-        </span>
-      `;
-    }
-    if (ctrl.state === 'overdue') {
-      return html`
-        <span class="due-tag overdue">
-          ${iconAlertTriangle(11)}
-          <span>${t.payments.overdueBy.replace('{n}', String(ctrl.daysDelta))}</span>
-        </span>
-      `;
-    }
-    if (ctrl.state === 'due_soon') {
-      return html`
-        <span class="due-tag due-soon">
-          ${iconClock(11)}
-          <span>
-            ${ctrl.daysDelta === 0
-              ? t.payments.dueToday
-              : t.payments.daysLeft.replace('{n}', String(ctrl.daysDelta))}
-          </span>
-        </span>
-      `;
-    }
-    return html`
-      <span class="due-tag on-track">
-        ${iconClock(11)}
-        <span>${t.payments.daysLeft.replace('{n}', String(ctrl.daysDelta))}</span>
-      </span>
-    `;
-  }
-
   render() {
     const t = getTranslation(this.currentLang);
     const cp = this.counterparties.find((c) => c.id === this.detailCounterpartyId) || null;
@@ -193,8 +134,6 @@ export class AppCounterpartyDetail extends LitElement {
     const canDelete = store.can('crm:counterparty:delete');
     const canCreateContract = store.canInAnyProject('finance:contract:create');
     const canViewContracts = store.can('finance:contract:view') || store.canInAnyProject('finance:contract:view');
-    const canViewInvoices = store.canInAnyProject('finance:invoice:view');
-    const canViewCalculations = store.canInAnyProject('finance:calculation:view');
     const canViewProjects = store.can('workspace:project:view') || store.canInAnyProject('workspace:project:view');
 
     const cpContracts = store.contracts.filter(
@@ -209,24 +148,10 @@ export class AppCounterpartyDetail extends LitElement {
         store.canAccessProject(p.id) &&
         (p.counterpartyId === cp.id || cpContracts.some((c) => c.projectId === p.id))
     );
-    const cpCalculations = store.calculations.filter(
-      (c) => c.counterpartyId === cp.id && store.canInProject('finance:calculation:view', c.projectId)
-    );
-    const cpInvoices = store.invoices.filter((i) => {
-      if (i.counterpartyId !== cp.id) return false;
-      const projId = i.projectId || store.contracts.find((c) => c.id === i.contractId)?.projectId;
-      return store.canInProject('finance:invoice:view', projId);
-    });
 
     const totalContractRub = cpContracts
       .filter((c) => c.status !== 'terminated')
       .reduce((sum, c) => sum + this.toRub(c.amount, c.currency, c.startDate), 0);
-    const totalInvoicedRub = cpInvoices
-      .filter((i) => i.status !== 'cancelled')
-      .reduce((sum, i) => sum + this.toRub(i.totalAmount, i.currency, i.issueDate), 0);
-    const totalPaidRub = cpInvoices
-      .filter((i) => i.status !== 'cancelled')
-      .reduce((sum, i) => sum + this.toRub(store.getInvoicePaidAmount(i.id), i.currency, i.issueDate), 0);
 
     const cpSwitchOptions = this.counterparties.map((c) => ({
       value: c.id,
@@ -319,7 +244,7 @@ export class AppCounterpartyDetail extends LitElement {
                 <div class="cp-legal-sub">
                   <span>${cp.legalName}</span>
                   <span aria-hidden="true">·</span>
-                  <span class="mono">${t.viewTexts.calculations.innLabel} ${cp.inn}${cp.kpp ? ` / ${cp.kpp}` : ''}</span>
+                  <span class="mono">${t.viewTexts.companyDetail.taxIdLabel} ${cp.inn}${cp.kpp ? ` / ${cp.kpp}` : ''}</span>
                   <span aria-hidden="true">·</span>
                   <span>${cp.city}</span>
                   <span aria-hidden="true">·</span>
@@ -337,18 +262,6 @@ export class AppCounterpartyDetail extends LitElement {
                   <div class="kpi-cell">
                     <span class="kpi-label">${t.counterpartyDetail.totalContractSum} (RUB)</span>
                     <span class="kpi-val">${formatMoney(totalContractRub)}</span>
-                  </div>
-                `
-              : ''}
-            ${canViewInvoices
-              ? html`
-                  <div class="kpi-cell">
-                    <span class="kpi-label">${t.counterpartyDetail.invoicedSum} (RUB)</span>
-                    <span class="kpi-val accent">${formatMoney(totalInvoicedRub)}</span>
-                  </div>
-                  <div class="kpi-cell">
-                    <span class="kpi-label">${t.counterpartyDetail.paidSum} (RUB)</span>
-                    <span class="kpi-val success">${formatMoney(totalPaidRub)}</span>
                   </div>
                 `
               : ''}
@@ -566,221 +479,6 @@ export class AppCounterpartyDetail extends LitElement {
             `
           : ''}
 
-        <!-- Calculations & Invoices History -->
-        ${canViewInvoices || canViewCalculations
-          ? (() => {
-              const financeTab =
-                this.financeTab === 'invoices' && !canViewInvoices
-                  ? 'calculations'
-                  : this.financeTab === 'calculations' && !canViewCalculations
-                  ? 'invoices'
-                  : this.financeTab;
-              const financeSwitchOptions = [
-                ...(canViewInvoices
-                  ? [{ value: 'invoices', label: `${t.counterpartyDetail.invoicesTitle} (${cpInvoices.length})` }]
-                  : []),
-                ...(canViewCalculations
-                  ? [{ value: 'calculations', label: `${t.counterpartyDetail.calculationsTitle} (${cpCalculations.length})` }]
-                  : []),
-              ];
-              return html`
-        <app-section-card
-          caption="${financeTab === 'invoices' ? t.counterpartyDetail.invoicesTitle : t.counterpartyDetail.calculationsTitle}"
-          subtitle="(${financeTab === 'invoices' ? cpInvoices.length : cpCalculations.length})"
-        >
-          <span slot="icon">${financeTab === 'invoices' ? iconReceipt(18) : iconTable()}</span>
-          ${financeSwitchOptions.length > 1
-            ? html`
-                <app-segmented-switch
-                  slot="actions"
-                  size="sm"
-                  .value="${financeTab}"
-                  .options="${financeSwitchOptions}"
-                  @change="${(e: CustomEvent<{ value: string }>) =>
-                    (this.financeTab = eventValue(e) as 'invoices' | 'calculations')}"
-                ></app-segmented-switch>
-              `
-            : ''}
-
-          ${financeTab === 'invoices'
-            ? cpInvoices.length === 0
-              ? html`<app-empty-state compact caption="${t.counterpartyDetail.noInvoices}"></app-empty-state>`
-              : html`
-                  <div class="table-scroll">
-                    <table class="data-table">
-                      <thead>
-                        <tr>
-                          <th>${t.viewTexts.payments.thInvoice}</th>
-                          <th>${t.viewTexts.payments.thContract}</th>
-                          <th>${t.viewTexts.counterpartyDetail.thIssueDue}</th>
-                          <th>${t.viewTexts.counterpartyDetail.thTotalVat}</th>
-                          <th>${t.viewTexts.payments.thPaidBalance}</th>
-                          <th>${t.viewTexts.counterparties.thStatus}</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        ${cpInvoices.map((inv) => {
-                          const ctr = cpContracts.find((c) => c.id === inv.contractId);
-                          const paidAmt = store.getInvoicePaidAmount(inv.id);
-                          const remainingAmt = store.getInvoiceRemainingAmount(inv);
-                          const payPct =
-                            inv.totalAmount > 0
-                              ? Math.min(100, Math.round((paidAmt / inv.totalAmount) * 100))
-                              : 0;
-                          const dueCtrl = store.getInvoiceDueControl(inv);
-                          const displayStatus =
-                            dueCtrl.state === 'overdue' && inv.status !== 'cancelled'
-                              ? 'overdue'
-                              : inv.status;
-                          return html`
-                            <tr>
-                              <td>
-                                <app-link
-                                  class="link-btn mono"
-                                  size="md"
-                                  variant="primary"
-                                  @click="${() => store.openInvoiceDetail(inv.id)}"
-                                >
-                                  ${inv.number}
-                                </app-link>
-                              </td>
-                              <td>${ctr ? `${ctr.number} — ${ctr.title}` : '—'}</td>
-                              <td>
-                                <div class="mono">${inv.issueDate} → ${inv.dueDate}</div>
-                                ${this.renderDueControlTag(inv, t)}
-                              </td>
-                              <td class="mono" style="font-weight: 700;">
-                                ${formatMoney(inv.totalAmount, inv.currency)}
-                              </td>
-                              <td>
-                                <div class="inv-pay-cell">
-                                  <div class="inv-pay-bar">
-                                    <div
-                                      class="inv-pay-fill ${payPct > 0 && payPct < 100 ? 'partial' : ''}"
-                                      style="width: ${payPct}%;"
-                                    ></div>
-                                  </div>
-                                  <div class="inv-pay-meta mono">
-                                    <span>${formatMoney(paidAmt, inv.currency)}</span>
-                                    <span>
-                                      ${remainingAmt > 0
-                                        ? `${t.viewTexts.counterpartyDetail.balanceShort} ${formatMoney(remainingAmt, inv.currency)}`
-                                        : '100%'}
-                                    </span>
-                                  </div>
-                                </div>
-                              </td>
-                              <td>
-                                <app-badge
-                                  variant="${displayStatus === 'paid'
-                                    ? 'success'
-                                    : displayStatus === 'partially_paid' || displayStatus === 'sent'
-                                    ? 'warning'
-                                    : displayStatus === 'overdue' || displayStatus === 'cancelled'
-                                    ? 'danger'
-                                    : displayStatus === 'issued'
-                                    ? 'info'
-                                    : 'default'}"
-                                  appearance="soft"
-                                  size="sm"
-                                >
-                                  ${t.invoices.statuses[displayStatus]}
-                                </app-badge>
-                              </td>
-                            </tr>
-                          `;
-                        })}
-                      </tbody>
-                    </table>
-                  </div>
-                `
-            : cpCalculations.length === 0
-            ? html`<app-empty-state compact caption="${t.counterpartyDetail.noCalculations}"></app-empty-state>`
-            : html`
-                <div class="table-scroll">
-                  <table class="data-table">
-                    <thead>
-                      <tr>
-                        <th>${t.viewTexts.calculations.thCalculation}</th>
-                        <th>${t.viewTexts.payments.thContract}</th>
-                        <th>${t.viewTexts.calculations.previewPeriod}</th>
-                        <th>${t.viewTexts.counterpartyDetail.thHoursMixed}</th>
-                        <th>${t.viewTexts.counterpartyDetail.thBillableSum}</th>
-                        <th>${t.viewTexts.counterparties.thStatus}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      ${cpCalculations.map((calc) => {
-                        const ctr = cpContracts.find((c) => c.id === calc.contractId);
-                        return html`
-                          <tr>
-                            <td>
-                              <app-link
-                                class="link-btn mono icon-number-link"
-                                size="md"
-                                variant="primary"
-                                title="${t.calculations.openCalculation}"
-                                @click="${() => store.openCalculationDetail(calc.id)}"
-                              >
-                                <span class="num-icon" slot="start">${iconCalculator(14)}</span>
-                                <span>${calc.number}</span>
-                              </app-link>
-                            </td>
-                            <td>
-                              ${ctr && canViewContracts
-                                ? html`
-                                    <app-link
-                                      class="link-btn mono"
-                                      size="md"
-                                      variant="primary"
-                                      @click="${() => store.openContractDetail(ctr.id)}"
-                                    >
-                                      ${ctr.number}
-                                    </app-link>
-                                  `
-                                : ctr
-                                ? html`<span class="mono">${ctr.number}</span>`
-                                : '—'}
-                            </td>
-                            <td class="mono">${calc.periodStart} → ${calc.periodEnd}</td>
-                            <td class="mono">
-                              ${calc.billableHours} ${t.viewTexts.calculations.hoursUnitShort}
-                              ${calc.nonBillableHours > 0
-                                ? ` (+${calc.nonBillableHours} ${t.viewTexts.calculations.hoursUnitShort} · 0 ₽)`
-                                : ''}
-                            </td>
-                            <td class="mono" style="font-weight: 700;">
-                              ${formatMoney(calc.billableAmount, calc.currency)}
-                            </td>
-                            <td>
-                              <app-badge
-                                variant="${calc.status === 'approved'
-                                  ? 'success'
-                                  : calc.status === 'sent'
-                                  ? 'warning'
-                                  : calc.status === 'rejected'
-                                  ? 'danger'
-                                  : calc.status === 'invoiced'
-                                  ? 'info'
-                                  : 'default'}"
-                                appearance="soft"
-                                size="sm"
-                              >
-                                ${t.calculations.statuses[calc.status]}
-                              </app-badge>
-                            </td>
-                          </tr>
-                        `;
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              `}
-        </app-section-card>
-              `;
-            })()
-          : ''}
-
         <app-entity-reminders entity-type="counterparty" .entityId="${cp.id}"></app-entity-reminders>
       </div>
 
@@ -790,7 +488,7 @@ export class AppCounterpartyDetail extends LitElement {
     `;
   }
 
-  private renderEditModal(t: ReturnType<typeof getTranslation>) {
+  private renderEditModal(_t: ReturnType<typeof getTranslation>) {
     const cp = store.counterparties.find((c) => c.id === this.detailCounterpartyId) || null;
 
     return html`
@@ -843,11 +541,11 @@ export class AppCounterpartyDetail extends LitElement {
     `;
   }
 
-  private openEditModal(cp: Counterparty) {
+  private openEditModal(_cp: Counterparty) {
     this.editModalOpen = true;
   }
 
-  private openCreateContractModal(cp: Counterparty) {
+  private openCreateContractModal(_cp: Counterparty) {
     this.contractModalOpen = true;
   }
 }

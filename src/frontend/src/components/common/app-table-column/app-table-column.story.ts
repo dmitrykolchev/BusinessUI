@@ -20,8 +20,8 @@ const records: DemoRecord[] = [
   { code: 'ENG-140', name: 'Search index tuning', category: 'engineering', rate: 3100, isActive: true },
 ];
 
-const actionsCell = (row: Record<string, unknown>): TemplateResult => {
-  const r = row as unknown as DemoRecord;
+const actionsCell = (_row: Record<string, unknown>): TemplateResult => {
+
   return html`
     <div style="display: flex; gap: 0.35rem;">
       <app-button size="sm" variant="icon" title="Edit" @click="${() => undefined}">

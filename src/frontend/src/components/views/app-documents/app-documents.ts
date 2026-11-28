@@ -7,7 +7,6 @@ import {
   downloadDocumentFile,
   formatFileSize,
   isImageMimeOrExt,
-  isRequirementSourceDoc,
   isTextMimeOrExt,
   readBrowserFile,
   ReadFilePayload,
@@ -30,7 +29,6 @@ import {
   iconFilter,
   iconFolderOpen,
   iconImage,
-  iconLayers,
   iconPlus,
   iconTag,
   iconTrash,
@@ -92,7 +90,6 @@ export class AppDocuments extends LitElement {
   @state() private currentPage = 1;
   @state() private cardPageSize = store.customization.cardGridPageSize;
   @state() private tablePageSize = store.customization.tablePageSize;
-  @state() private requirementsVersion = store.requirements.length;
 
   // Create / Edit Modal
   @state() private modalOpen = false;
@@ -110,10 +107,6 @@ export class AppDocuments extends LitElement {
   @state() private versionTruncatedNote = '';
 
   // Document -> Requirements Decompose Modal
-  @state() private decomposeDocModalOpen = false;
-  @state() private decomposeDocId = '';
-  @state() private decomposeProjectId = '';
-  @state() private decomposeDocMode: 'manual' | 'ai' = 'manual';
 
   // AI Summary & Tags state
   @state() private aiPreviewLoading = false;
@@ -171,7 +164,6 @@ export class AppDocuments extends LitElement {
     this.projectFilter = store.documentFilterProjectId;
     this.cardPageSize = store.customization.cardGridPageSize;
     this.tablePageSize = store.customization.tablePageSize;
-    this.requirementsVersion = store.requirements.length;
     this.viewMode = (store.viewModeFor('documents') as 'cards' | 'table') ?? 'cards';
     if (this.previewDoc) {
       const fresh = store.documents.find((d) => d.id === this.previewDoc!.id) || null;
@@ -194,32 +186,13 @@ export class AppDocuments extends LitElement {
     }
   }
 
-  private isReqSource(doc: DocumentItem): boolean {
-    const proj = doc.projectId ? store.projects.find((p) => p.id === doc.projectId) : undefined;
-    return isRequirementSourceDoc(doc, proj, store.requirements);
-  }
 
-  private getDerivedReqs(doc: DocumentItem) {
-    return store.requirements.filter(
-      (r) =>
-        r.sourceDocumentId === doc.id &&
-        store.canInProject('tasks:requirement:view', r.projectId)
-    );
-  }
 
-  private canDecomposeDoc(doc: DocumentItem): boolean {
-    return doc.projectId
-      ? store.canInProject('tasks:requirement:create', doc.projectId)
-      : store.canInAnyProject('tasks:requirement:create');
-  }
 
-  private openDecomposeModal(doc: DocumentItem, mode: 'manual' | 'ai' = 'manual') {
-    this.previewDoc = null;
-    this.decomposeDocId = doc.id;
-    this.decomposeProjectId = doc.projectId || '';
-    this.decomposeDocMode = mode;
-    this.decomposeDocModalOpen = true;
-  }
+
+
+
+
 
   private getFilteredDocuments(): DocumentItem[] {
     const query = (this.localSearch || this.globalSearch).trim().toLowerCase();
@@ -857,7 +830,7 @@ export class AppDocuments extends LitElement {
     `;
   }
 
-  private renderFormModal(t: ReturnType<typeof getTranslation>) {
+  private renderFormModal(_t: ReturnType<typeof getTranslation>) {
     return html`
       <app-document-form
         .open="${this.modalOpen}"
@@ -1160,9 +1133,7 @@ export class AppDocuments extends LitElement {
     `;
   }
 
-  private renderDecomposeDocModal() {
-    return '';
-  }
+
 
   private renderDeleteDialog(t: ReturnType<typeof getTranslation>) {
     return html`

@@ -1,7 +1,7 @@
 import { LitElement, html } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { PortalHandle, portalManager } from '../app-modal-portal/app-modal-portal';
-import { DeclarativeOption, OptionDataSource, optionsFromElements, resolveDataSource } from '../app-option/app-option';
+import { OptionDataSource, optionsFromElements, resolveDataSource } from '../app-option/app-option';
 import { store } from '../../../state/store';
 import { getTranslation } from '../../../i18n';
 import styles from './app-combobox.css';

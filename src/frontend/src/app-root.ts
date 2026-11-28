@@ -8,8 +8,6 @@ import {
   iconKanban,
   iconTable,
   iconCalendar,
-  iconAbsence,
-  iconEventRepeat,
   iconActivity,
   iconStorybook,
   iconLayers,
@@ -103,7 +101,6 @@ export class AppRoot extends LitElement {
   @state() private sidebarCollapsed: boolean = store.customization.sidebarCollapsed;
   @state() private currentLang = store.customization.language;
   @state() private taskCount = store.tasks.length;
-  @state() private requirementsCount = store.requirements.length;
   @state() private chatCount = store.chatMessages.length;
   @state() private knowledgeCount = store.knowledgeArticles.length;
   @state() private blogCount = store.blogPosts.length;
@@ -155,7 +152,6 @@ export class AppRoot extends LitElement {
     this.sidebarCollapsed = store.customization.sidebarCollapsed;
     this.currentLang = store.customization.language;
     this.taskCount = store.tasks.length;
-    this.requirementsCount = store.requirements.length;
     this.chatCount = store.chatMessages.length;
     this.knowledgeCount = store.knowledgeArticles.length;
     this.blogCount = store.blogPosts.length;
@@ -620,7 +616,7 @@ export class AppRoot extends LitElement {
     `;
   }
 
-  private renderActiveView(t: ReturnType<typeof getTranslation>) {
+  private renderActiveView(_t: ReturnType<typeof getTranslation>) {
     switch (this.activeView) {
       case 'dashboard':
         return html`<app-dashboard></app-dashboard>`;
@@ -628,8 +624,6 @@ export class AppRoot extends LitElement {
         return html`<app-kanban></app-kanban>`;
       case 'task-detail':
         return html`<app-task-detail></app-task-detail>`;
-      case 'gantt':
-        return html`<app-gantt></app-gantt>`;
       case 'grid':
         return html`<app-task-grid></app-task-grid>`;
       case 'calendar':

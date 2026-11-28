@@ -6,9 +6,6 @@ import { effectivePresence } from '../../../domain/presence-tokens';
 import {
   doesAbsenceReduceCapacity,
   getEmployeePeriodCapacity,
-  getEmployeeSchedule,
-  getMonthEndYmd,
-  getMonthStartYmd,
   resolveProductionCalendar,
 } from '../../../domain/capacity';
 import { EmployeeAbsence, User } from '../../../types';
@@ -16,7 +13,6 @@ import {
   iconCalendar,
   iconChevronLeft,
   iconChevronRight,
-  iconClock,
   iconEdit,
   iconFolder,
   iconKanban,
@@ -24,7 +20,6 @@ import {
   iconPlus,
   iconShieldCheck,
   iconTrash,
-  iconWallet,
 } from '../../common/icons';
 import '../../common/app-badge/app-badge';
 import '../../common/app-status-chip/app-status-chip';
@@ -51,7 +46,6 @@ export class AppEmployeeDetail extends LitElement {
   @state() private detailEmployeeId: string = store.detailEmployeeId || store.users[0]?.id || '';
   @state() private currentLang = store.customization.language;
   @state() private taskFilter: 'all' | 'active' | 'done' = 'active';
-  @state() private activityTab: 'time' | 'expenses' = 'time';
 
   // Edit profile modal
   @state() private editModalOpen = false;
@@ -59,10 +53,6 @@ export class AppEmployeeDetail extends LitElement {
   @state() private confirmDeleteOpen = false;
 
   // Quick Time modal
-  @state() private timeModalOpen = false;
-  @state() private presetQuickUserId: string | null = null;
-  @state() private presetQuickProjectId: string | null = null;
-  @state() private presetQuickTaskId: string | null = null;
 
   // Absences management
   @state() private absences: EmployeeAbsence[] = store.absences;
@@ -120,15 +110,10 @@ export class AppEmployeeDetail extends LitElement {
     const canViewCompanies = store.can('crm:company:view');
     const canViewProjects = store.can('workspace:project:view') || store.canInAnyProject('workspace:project:view');
     const canViewTasks = store.canInAnyProject('tasks:task:view');
-    const canViewTime = store.canInAnyProject('time_expenses:time_entry:view');
-    const canLogTime = store.canInAnyProject('time_expenses:time_entry:create');
-    const canViewExpenses = store.canInAnyProject('time_expenses:expense:view');
-    const canViewRates =
-      canEdit ||
-      emp.id === store.currentUserId ||
-      store.canInAnyProject('finance:contract:view') ||
-      store.canInAnyProject('finance:calculation:view') ||
-      store.canInAnyProject('finance:invoice:view');
+
+
+
+
 
     const isEn = t.common.locale.startsWith('en');
     const appRoles = store.getUserAppRolesList(emp);
@@ -159,50 +144,31 @@ export class AppEmployeeDetail extends LitElement {
       return true;
     });
 
-    const empTimeEntries = store.timeEntries
-      .filter(
-        (te) =>
-          te.userId === emp.id &&
-          store.canInProject('time_expenses:time_entry:view', te.projectId, { ownerId: te.userId })
-      )
-      .sort((a, b) => b.date.localeCompare(a.date));
-    const totalHours = empTimeEntries.reduce((sum, te) => sum + te.hours, 0);
-    const billableHours = empTimeEntries
-      .filter((te) => te.billable)
-      .reduce((sum, te) => sum + te.hours, 0);
 
-    const empExpenses = store.expenses
-      .filter(
-        (ex) =>
-          ex.userId === emp.id &&
-          store.canInProject('time_expenses:expense:view', ex.projectId, { ownerId: ex.userId })
-      )
-      .sort((a, b) => b.date.localeCompare(a.date));
 
-    const hourlyRate = store.getUserHourlyRateRub(emp);
-    const estimatedValue = Math.round(billableHours * hourlyRate);
+
+
+
+
+
+
 
     const empSwitchOptions = this.employees.map((u) => ({
       value: u.id,
       label: `${u.name} · ${u.role}`,
     }));
 
-    const now = new Date();
-    const monthStart = getMonthStartYmd(now.getFullYear(), now.getMonth());
-    const monthEnd = getMonthEndYmd(now.getFullYear(), now.getMonth());
-    const empSchedule = getEmployeeSchedule(emp);
+
+
+
+
     const empCal = resolveProductionCalendar(
       emp,
       store.productionCalendars,
       store.getActiveProductionCalendar()?.id
     );
-    const monthCap = store.getEmployeePeriodCapacity(emp, monthStart, monthEnd, {
-      statuses: ['approved'],
-    });
-    const workDaysNames = empSchedule.workDays
-      .map((d) => t.calendar.weekdaysShort[d - 1] || '')
-      .filter(Boolean)
-      .join(', ');
+
+
     const empAbsences = this.absences
       .filter((a) => a.userId === emp.id)
       .sort((a, b) => b.startDate.localeCompare(a.startDate));
@@ -650,7 +616,7 @@ export class AppEmployeeDetail extends LitElement {
     `;
   }
 
-  private renderEditModal(t: ReturnType<typeof getTranslation>) {
+  private renderEditModal(_t: ReturnType<typeof getTranslation>) {
     const emp = store.users.find((u) => u.id === this.detailEmployeeId) || null;
 
     return html`
@@ -685,27 +651,18 @@ export class AppEmployeeDetail extends LitElement {
   }
 
   private renderQuickTimeModal(
-    emp: User,
-    empTasks: typeof store.tasks,
-    t: ReturnType<typeof getTranslation>
+    _emp: User,
+    _empTasks: typeof store.tasks,
+    _t: ReturnType<typeof getTranslation>
   ) {
-    const firstTask = empTasks.find((tk) => tk.status !== 'done') || empTasks[0] || store.tasks[0];
+
 
     return '';
   }
 
-  private openEditModal(emp: User) {
+  private openEditModal(_emp: User) {
     this.editModalOpen = true;
   }
 
-  private openQuickTimeModal(emp: User) {
-    const firstTask =
-      store.tasks.find((tk) => tk.assigneeId === emp.id && tk.status !== 'done') ||
-      store.tasks.find((tk) => tk.assigneeId === emp.id) ||
-      store.tasks[0];
-    this.presetQuickUserId = emp.id;
-    this.presetQuickProjectId = firstTask?.projectId || null;
-    this.presetQuickTaskId = firstTask?.id || null;
-    this.timeModalOpen = true;
-  }
+
 }

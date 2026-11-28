@@ -1117,7 +1117,7 @@ export function getRRuleOccurrencesInRange(
   rangeEndStr: string,
   maxItems: number = 120
 ): string[] {
-  const baseDate = baseDueAt.slice(0, 10);
+
   const results: string[] = [];
   const seenKeys = new Set<string>();
 

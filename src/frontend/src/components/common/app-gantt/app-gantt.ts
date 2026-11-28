@@ -767,12 +767,11 @@ export class AppGantt extends LitElement {
     mode: 'move' | 'resize-left' | 'resize-right'
   ) {
     if (e.button !== 0) return;
+    // drag-to-reschedule works on real project schedules (store-driven and .tasksData bindings)
     if (
-      this.tasksData ||
       this.datasetMode !== 'project' ||
       !store.canInProject('tasks:task:edit', task.projectId, { isOwner: store.isTaskOwner(task) })
     ) {
-      if (mode === 'move') store.openEditTaskModal(task);
       return;
     }
 
@@ -834,11 +833,7 @@ export class AppGantt extends LitElement {
     const task = store.tasks.find((tk) => tk.id === sess.taskId);
     if (!task) return;
 
-    if (!sess.moved) {
-      store.openEditTaskModal(task);
-      return;
-    }
-
+    // single click does nothing; the edit modal opens on dblclick
     if (
       preview &&
       (preview.startDate !== task.startDate || preview.dueDate !== task.dueDate)
@@ -887,7 +882,7 @@ export class AppGantt extends LitElement {
     const visWindowLeftPx = colOffsets[startCol] || 0;
     const visWindowRightPx = colOffsets[endCol] ?? totalWidth;
     const todayLeft = todayTimelinePx >= 0 ? SIDEBAR_WIDTH + todayTimelinePx : -1;
-    const interactiveEditable = !this.tasksData && this.datasetMode === 'project';
+    const interactiveEditable = this.datasetMode === 'project';
     const sprintBands = this.computeSprintBands(tasks, cols, colOffsets, totalWidth, t);
 
     return html`
@@ -1114,6 +1109,7 @@ export class AppGantt extends LitElement {
                               style="--bar-left: ${milestoneCenter}px; --bar-color: ${item.priorityColor};"
                               title="${t.viewTexts.gantt.milestoneBadge}: ${item.task.title} (${item.startDate})"
                               @pointerdown="${(e: PointerEvent) => this.startBarDrag(e, item.task, 'move')}"
+                              @dblclick="${() => store.openEditTaskModal(item.task)}"
                             >
                               <div class="milestone-diamond"></div>
                               <span class="milestone-label">${item.task.title}</span>
@@ -1125,6 +1121,7 @@ export class AppGantt extends LitElement {
                               style="--bar-left: ${item.barLeft}px; --bar-w: ${item.barWidth}px; --bar-color: ${item.priorityColor}; --fill-w: ${item.progressPct}%;"
                               title="${item.task.title} (${item.startDate} – ${item.dueDate})"
                               @pointerdown="${(e: PointerEvent) => this.startBarDrag(e, item.task, 'move')}"
+                              @dblclick="${() => store.openEditTaskModal(item.task)}"
                             >
                               <div class="gantt-bar-fill"></div>
                               ${interactiveEditable &&

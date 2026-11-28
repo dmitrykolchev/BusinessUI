@@ -80,8 +80,10 @@ import documentPreviewerMeta from '../../common/app-document-previewer/app-docum
 import taskAiPanelMeta from '../../common/app-task-ai-panel/app-task-ai-panel.story';
 import appDataGridColumnMeta from '../../common/app-data-grid-column/app-data-grid-column.story';
 import bankAccountCardMeta from '../../common/app-bank-account-card/app-bank-account-card.story';
+import bankAccountFormMeta from '../../common/app-bank-account-form/app-bank-account-form.story';
 import bankRequisitesMeta from '../../common/app-bank-requisites/app-bank-requisites.story';
 import contactCardMeta from '../../common/app-contact-card/app-contact-card.story';
+import contactFormMeta from '../../common/app-contact-form/app-contact-form.story';
 import counterpartyContactsMeta from '../../common/app-counterparty-contacts/app-counterparty-contacts.story';
 import ganttMeta from '../../common/app-gantt/app-gantt.story';
 import projectAttachmentsMeta from '../../common/app-project-attachments/app-project-attachments.story';
@@ -220,8 +222,10 @@ const ALL_STORIES: ComponentStoryMeta[] = [
   taskAiPanelMeta,
   appDataGridColumnMeta,
   bankAccountCardMeta,
+  bankAccountFormMeta,
   bankRequisitesMeta,
   contactCardMeta,
+  contactFormMeta,
   counterpartyContactsMeta,
   ganttMeta,
   projectAttachmentsMeta,

@@ -3,18 +3,14 @@ import { customElement, property, state } from 'lit/decorators.js';
 import { BankCurrency, BankRequisite } from '../../../types';
 import { store } from '../../../state/store';
 import { getTranslation } from '../../../i18n';
-import { eventValue } from '../event-value';
 import { iconLandmark, iconPlus } from '../icons';
 import type { BankAccountCardEventDetail } from '../app-bank-account-card/app-bank-account-card';
+import type { BankAccountFormEventDetail } from '../app-bank-account-form/app-bank-account-form';
 import '../app-bank-account-card/app-bank-account-card';
-import '../app-badge/app-badge';
+import '../app-bank-account-form/app-bank-account-form';
 import '../app-button/app-button';
-import '../app-checkbox/app-checkbox';
 import '../app-confirm-dialog/app-confirm-dialog';
 import '../app-empty-state/app-empty-state';
-import '../app-form-grid/app-form-grid';
-import '../app-input/app-input';
-import '../app-select/app-select';
 import '../app-segmented-switch/app-segmented-switch';
 import '../app-option/app-option';
 import type { SegmentedSwitchChangeDetail } from '../app-segmented-switch/app-segmented-switch';
@@ -24,8 +20,6 @@ import styles from './app-bank-requisites.css';
 export interface BankRequisitesChangeDetail {
   accounts: BankRequisite[];
 }
-
-const BANK_CURRENCIES: BankCurrency[] = ['RUB', 'USD', 'EUR', 'CNY', 'GBP', 'KZT', 'AED'];
 
 /**
  * Multi-bank, multi-currency bank requisites manager and viewer.
@@ -43,20 +37,9 @@ export class AppBankRequisites extends LitElement {
   @state() private currentLang = store.customization.language;
   @state() private currencyFilter: 'all' | BankCurrency = 'all';
   @state() private editorOpen = false;
-  @state() private editingId: string | null = null;
+  @state() private editorAccount: BankRequisite | null = null;
+  @state() private defaultNewForAdd = false;
   @state() private deletingAccount: BankRequisite | null = null;
-
-  @state() private fBankName = '';
-  @state() private fCurrency: BankCurrency = 'RUB';
-  @state() private fAccountNumber = '';
-  @state() private fBik = '';
-  @state() private fCorrAccount = '';
-  @state() private fSwift = '';
-  @state() private fIban = '';
-  @state() private fBankAddress = '';
-  @state() private fComment = '';
-  @state() private fIsDefault = false;
-  @state() private formError = '';
 
   private unsubscribe?: () => void;
 
@@ -76,41 +59,19 @@ export class AppBankRequisites extends LitElement {
   }
 
   public openAddEditor() {
-    this.editingId = null;
-    this.fBankName = '';
-    this.fCurrency = 'RUB';
-    this.fAccountNumber = '';
-    this.fBik = '';
-    this.fCorrAccount = '';
-    this.fSwift = '';
-    this.fIban = '';
-    this.fBankAddress = '';
-    this.fComment = '';
-    this.fIsDefault = this.accounts.length === 0;
-    this.formError = '';
+    this.editorAccount = null;
+    this.defaultNewForAdd = this.accounts.length === 0;
     this.editorOpen = true;
   }
 
   private openEditEditor(acc: BankRequisite) {
-    this.editingId = acc.id;
-    this.fBankName = acc.bankName;
-    this.fCurrency = acc.currency;
-    this.fAccountNumber = acc.accountNumber;
-    this.fBik = acc.bik || '';
-    this.fCorrAccount = acc.corrAccount || '';
-    this.fSwift = acc.swift || '';
-    this.fIban = acc.iban || '';
-    this.fBankAddress = acc.bankAddress || '';
-    this.fComment = acc.comment || '';
-    this.fIsDefault = Boolean(acc.isDefault);
-    this.formError = '';
+    this.editorAccount = acc;
     this.editorOpen = true;
   }
 
   private closeEditor() {
     this.editorOpen = false;
-    this.editingId = null;
-    this.formError = '';
+    this.editorAccount = null;
   }
 
   private emitAccounts(nextAccounts: BankRequisite[]) {
@@ -123,35 +84,16 @@ export class AppBankRequisites extends LitElement {
     );
   }
 
-  private handleSaveAccount() {
-    const t = getTranslation(this.currentLang);
-    const bankName = this.fBankName.trim();
-    const accountNumber = this.fAccountNumber.trim();
-    if (!bankName || !accountNumber) {
-      this.formError = t.bankAccounts.requiredError;
-      return;
-    }
-
-    const record: BankRequisite = {
-      id: this.editingId || `ba-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-      bankName,
-      currency: this.fCurrency,
-      accountNumber,
-      bik: this.fBik.trim() || undefined,
-      corrAccount: this.fCorrAccount.trim() || undefined,
-      swift: this.fSwift.trim() || undefined,
-      iban: this.fIban.trim() || undefined,
-      bankAddress: this.fBankAddress.trim() || undefined,
-      comment: this.fComment.trim() || undefined,
-      isDefault: this.fIsDefault,
-    };
+  private handleFormSave(e: CustomEvent<BankAccountFormEventDetail>) {
+    const record = e.detail.account;
+    const editingId = this.editorAccount?.id || null;
 
     const current = [...(this.accounts || [])];
     let updated: BankRequisite[];
 
-    if (this.editingId) {
+    if (editingId) {
       updated = current.map((item) => {
-        if (item.id === this.editingId) return record;
+        if (item.id === editingId) return record;
         return record.isDefault ? { ...item, isDefault: false } : item;
       });
     } else {
@@ -190,7 +132,7 @@ export class AppBankRequisites extends LitElement {
     if (this.currencyFilter !== 'all' && !filtered.some((a) => a.currency === this.currencyFilter)) {
       this.currencyFilter = 'all';
     }
-    if (this.editingId === id) {
+    if (this.editorAccount?.id === id) {
       this.closeEditor();
     }
     this.emitAccounts(filtered);
@@ -255,7 +197,7 @@ export class AppBankRequisites extends LitElement {
               </div>   `
           : ''}
 
-        ${this.editorOpen ? this.renderEditor(t) : ''}
+        ${this.editorOpen ? this.renderEditor() : ''}
 
         ${sorted.length === 0 && !this.editorOpen
           ? html`
@@ -326,131 +268,15 @@ export class AppBankRequisites extends LitElement {
     `;
   }
 
-  private renderEditor(t: ReturnType<typeof getTranslation>) {
-    const currencyOptions = BANK_CURRENCIES.map((cur) => ({
-      value: cur,
-      label: t.bankAccounts.currencies[cur],
-    }));
-
+  private renderEditor() {
     return html`
-      <div class="editor-panel">
-        <div class="editor-title">
-          ${iconLandmark(15)}
-          <span>${this.editingId ? t.bankAccounts.editTitle : t.bankAccounts.newTitle}</span>
-        </div>
-
-        <app-form-grid>
-          <div>
-            <app-input
-              label="${t.bankAccounts.bankNameLabel}"
-              placeholder="${t.bankAccounts.bankNamePlaceholder}"
-              .value="${this.fBankName}"
-              required
-              @input="${(e: CustomEvent<{ value: string }>) => {
-                this.fBankName = eventValue(e);
-                this.formError = '';
-              }}"
-            ></app-input>
-          </div>
-
-          <div>
-            <app-select
-              label="${t.bankAccounts.currencyLabel}"
-              .value="${this.fCurrency}"
-              .options="${currencyOptions}"
-              @change="${(e: CustomEvent<{ value: string }>) =>
-                (this.fCurrency = eventValue(e) as BankCurrency)}"
-            ></app-select>
-          </div>
-
-          <div class="col-span-2">
-            <app-input
-              label="${t.bankAccounts.accountNumberLabel}"
-              placeholder="${t.bankAccounts.accountNumberPlaceholder}"
-              .value="${this.fAccountNumber}"
-              required
-              @input="${(e: CustomEvent<{ value: string }>) => {
-                this.fAccountNumber = eventValue(e);
-                this.formError = '';
-              }}"
-            ></app-input>
-          </div>
-
-          <div>
-            <app-input
-              label="${t.bankAccounts.bikLabel}"
-              placeholder="${t.bankAccounts.bikPlaceholder}"
-              .value="${this.fBik}"
-              @input="${(e: CustomEvent<{ value: string }>) => (this.fBik = eventValue(e))}"
-            ></app-input>
-          </div>
-
-          <div>
-            <app-input
-              label="${t.bankAccounts.corrAccountLabel}"
-              placeholder="${t.bankAccounts.corrAccountPlaceholder}"
-              .value="${this.fCorrAccount}"
-              @input="${(e: CustomEvent<{ value: string }>) => (this.fCorrAccount = eventValue(e))}"
-            ></app-input>
-          </div>
-
-          <div>
-            <app-input
-              label="${t.bankAccounts.swiftLabel}"
-              placeholder="${t.bankAccounts.swiftPlaceholder}"
-              .value="${this.fSwift}"
-              @input="${(e: CustomEvent<{ value: string }>) => (this.fSwift = eventValue(e))}"
-            ></app-input>
-          </div>
-
-          <div>
-            <app-input
-              label="${t.bankAccounts.ibanLabel}"
-              placeholder="${t.bankAccounts.ibanPlaceholder}"
-              .value="${this.fIban}"
-              @input="${(e: CustomEvent<{ value: string }>) => (this.fIban = eventValue(e))}"
-            ></app-input>
-          </div>
-
-          <div>
-            <app-input
-              label="${t.bankAccounts.bankAddressLabel}"
-              placeholder="${t.bankAccounts.bankAddressPlaceholder}"
-              .value="${this.fBankAddress}"
-              @input="${(e: CustomEvent<{ value: string }>) => (this.fBankAddress = eventValue(e))}"
-            ></app-input>
-          </div>
-
-          <div>
-            <app-input
-              label="${t.bankAccounts.commentLabel}"
-              placeholder="${t.bankAccounts.commentPlaceholder}"
-              .value="${this.fComment}"
-              @input="${(e: CustomEvent<{ value: string }>) => (this.fComment = eventValue(e))}"
-            ></app-input>
-          </div>
-        </app-form-grid>
-
-        ${this.formError ? html`<div class="editor-error">${this.formError}</div>` : ''}
-
-        <div class="editor-footer">
-          <app-checkbox
-            label="${t.bankAccounts.isDefaultLabel}"
-            .checked="${this.fIsDefault}"
-            @change="${(e: CustomEvent<{ checked: boolean }>) =>
-              (this.fIsDefault = Boolean(e.detail?.checked))}"
-          ></app-checkbox>
-
-          <div class="editor-buttons">
-            <app-button size="sm" variant="ghost" @click="${() => this.closeEditor()}">
-              ${t.common.cancel}
-            </app-button>
-            <app-button size="sm" variant="primary" @click="${() => this.handleSaveAccount()}">
-              ${t.common.save}
-            </app-button>
-          </div>
-        </div>
-      </div>
+      <app-bank-account-form
+        .account="${this.editorAccount}"
+        ?compact="${this.compact}"
+        .defaultNew="${this.defaultNewForAdd}"
+        @account-save="${(e: CustomEvent<BankAccountFormEventDetail>) => this.handleFormSave(e)}"
+        @account-cancel="${() => this.closeEditor()}"
+      ></app-bank-account-form>
     `;
   }
 }

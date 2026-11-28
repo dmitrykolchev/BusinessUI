@@ -155,64 +155,6 @@ export class AppAnalysisSummary extends LitElement {
                     `
                   : ''}
 
-                ${s.kind === 'requirement' && s.clarification
-                  ? html`
-                      <div class="ai-analysis-block is-full">
-                        <span class="ai-block-title">${t.viewTexts.ai.clarificationTitle}</span>
-                        <p class="ai-block-text">${s.clarification}</p>
-                        ${this.readonly
-                          ? ''
-                          : html`
-                              <div class="ai-clarify-actions">
-                                <app-button
-                                  size="sm"
-                                  variant="secondary"
-                                  @click="${() => this.emit('apply-clarification', { mode: 'replace', text: s.clarification })}"
-                                >
-                                  ${t.viewTexts.ai.replaceClarificationBtn}
-                                </app-button>
-                                <app-button
-                                  size="sm"
-                                  variant="ghost"
-                                  @click="${() => this.emit('apply-clarification', { mode: 'append', text: s.clarification })}"
-                                >
-                                  ${t.viewTexts.ai.appendClarificationBtn}
-                                </app-button>
-                              </div>
-                            `}
-                      </div>
-                    `
-                  : ''}
-
-                ${s.kind === 'requirement' && (s.decomposition || []).length > 0
-                  ? html`
-                      <div class="ai-analysis-block is-full">
-                        <span class="ai-block-title">${t.viewTexts.ai.decompositionTitle}</span>
-                        <div class="ai-subtasks-suggest">
-                          ${s.decomposition!.map((item) => html`
-                            <div class="ai-subtask-row">
-                              <span class="ai-subtask-name">${item.title}</span>
-                              ${item.estimatedHours
-                                ? html`<span class="ai-estimate-chip">${item.estimatedHours}${t.viewTexts.timeTracking.hoursSuffix}</span>`
-                                : ''}
-                              ${this.readonly
-                                ? ''
-                                : html`
-                                    <app-button
-                                      size="sm"
-                                      variant="secondary"
-                                      @click="${() =>
-                                        this.emit('create-task', { title: item.title, estimatedHours: item.estimatedHours })}"
-                                    >
-                                      ${t.viewTexts.ai.createTaskBtn}
-                                    </app-button>
-                                  `}
-                            </div>
-                          `)}
-                        </div>
-                      </div>
-                    `
-                  : ''}
               </div>
 
               ${s.contextSources.length > 0

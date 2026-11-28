@@ -118,7 +118,6 @@ export class AppTaskAiPanel extends LitElement {
       t.projectId || '',
       t.title || '',
       (t.tags || []).join(','),
-      (t.requirementIds || []).join(','),
       (t.knowledgeArticleIds || []).join(','),
     ].join('|');
   }
@@ -428,12 +427,7 @@ export class AppTaskAiPanel extends LitElement {
     const attachOptions: EntitySelectorOption[] = this.contextItems
       .filter((c) => !c.selected)
       .map((c) => {
-        const kindBadge =
-          c.kind === 'requirement'
-            ? t.viewTexts.ai.contextRequirementBadge
-            : c.kind === 'knowledge'
-            ? t.viewTexts.ai.contextKnowledgeBadge
-            : t.viewTexts.ai.contextDocumentBadge;
+        const kindBadge = c.kind === 'knowledge' ? t.viewTexts.ai.contextKnowledgeBadge : t.viewTexts.ai.contextDocumentBadge;
         return {
           value: c.key,
           label: c.title,

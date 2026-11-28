@@ -3,7 +3,7 @@ import { customElement, property, state } from 'lit/decorators.js';
 import { store } from '../../../state/store';
 import { DocumentCategory, DocumentItem, DocumentScope, DocumentStatus } from '../../../types';
 import { getTranslation } from '../../../i18n';
-import { readBrowserFile, REQUIREMENT_SOURCE_CATEGORIES } from '../document-utils';
+import { readBrowserFile } from '../document-utils';
 import { formatAiError, generateDocumentSummaryAndTags } from '../../../services/openai-client';
 import { iconAlertTriangle, iconCpu } from '../icons';
 import styles from './app-document-form.css';
@@ -58,7 +58,6 @@ export class AppDocumentForm extends LitElement {
   @property({ type: Object, attribute: false }) presetStatus: DocumentStatus | null = null;
   @property({ type: String }) presetTags: string = '';
   @property({ type: Boolean, attribute: 'preset-is-requirement-source' })
-  presetIsRequirementSource: boolean = false;
   @property({ type: String }) contextTitle: string = '';
 
   @state() private currentLang = store.customization.language;
@@ -81,7 +80,6 @@ export class AppDocumentForm extends LitElement {
   @state() private fUploadedById = '';
   @state() private fSource = '';
   @state() private fDocumentDate = '';
-  @state() private fIsRequirementSource = false;
   @state() private fTags = '';
   @state() private fDescription = '';
   @state() private fVersionNote = '';
@@ -147,7 +145,6 @@ export class AppDocumentForm extends LitElement {
       this.fUploadedById = doc.uploadedById;
       this.fSource = doc.source || '';
       this.fDocumentDate = doc.documentDate || doc.createdAt.slice(0, 10);
-      this.fIsRequirementSource = Boolean(doc.isRequirementSource);
       this.fTags = (doc.tags || []).join(', ');
       this.fDescription = doc.description || '';
       this.fVersionNote = '';
@@ -172,8 +169,6 @@ export class AppDocumentForm extends LitElement {
       this.fUploadedById = store.currentUserId || store.users[0]?.id || '';
       this.fSource = '';
       this.fDocumentDate = new Date().toISOString().slice(0, 10);
-      this.fIsRequirementSource =
-        this.presetIsRequirementSource || REQUIREMENT_SOURCE_CATEGORIES.has(cat);
       this.fTags = this.presetTags;
       this.fDescription = '';
       this.fVersionNote = t.viewTexts.documents.initialVersionNote;
@@ -319,7 +314,6 @@ export class AppDocumentForm extends LitElement {
       description: this.fDescription.trim(),
       source: this.fSource.trim() || undefined,
       documentDate: this.fDocumentDate || undefined,
-      isRequirementSource: this.fIsRequirementSource,
       uploadedById: this.fUploadedById || store.currentUserId || store.users[0]?.id || 'user-1',
       dataUrl: this.fDataUrl,
       textContent: this.fTextContent.trim() || undefined,
@@ -452,9 +446,6 @@ export class AppDocumentForm extends LitElement {
                 @change="${(e: CustomEvent<{ value: string }>) => {
                   const nextCat = eventValue(e) as DocumentCategory;
                   this.fCategory = nextCat;
-                  if (!this.document && REQUIREMENT_SOURCE_CATEGORIES.has(nextCat)) {
-                    this.fIsRequirementSource = true;
-                  }
                 }}"
               ></app-select>
             </div>
@@ -600,18 +591,6 @@ export class AppDocumentForm extends LitElement {
                 .value="${this.fTags}"
                 @input="${(e: CustomEvent<{ value: string }>) => (this.fTags = eventValue(e))}"
               ></app-input>
-            </div>
-            <div>
-              <app-switch
-                size="md"
-                frame="transparent"
-                field-label-style="ghost"
-                field-label="${t.documents.fieldIsRequirementSource}"
-                label="${t.documents.fieldIsRequirementSource}"
-                .checked="${this.fIsRequirementSource}"
-                @change="${(e: CustomEvent<{ checked: boolean }>) =>
-                  (this.fIsRequirementSource = Boolean(e.detail?.checked))}"
-              ></app-switch>
             </div>
             <div class="col-span-2">
               <app-textarea

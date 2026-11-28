@@ -1,7 +1,7 @@
 import { LitElement, html, type TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { store } from '../../../state/store';
-import { Project, ProjectStatus, TimeRoundingMode } from '../../../types';
+import { Project, ProjectStatus } from '../../../types';
 import { getTranslation } from '../../../i18n';
 import styles from './app-project-form.css';
 
@@ -33,7 +33,7 @@ const PROJECT_COLOR_SWATCHES = [
 
 /**
  * Canonical project create/edit form. The component owns the whole field set (name,
- * key, status, due date, company, counterparty, budget, progress, accounting quantum,
+ * key, status, due date, company, counterparty, budget, progress,
  * rounding mode, color swatches, description) and writes to the store itself; views
  * open it by setting `open` plus the edit target (`project`) or create presets. A
  * `saved` event carries the written project. The name is required and copies the
@@ -76,8 +76,6 @@ export class AppProjectForm extends LitElement {
   @state() private fBudget = 5000000;
   @state() private fProgress = 0;
   /** project accounting policy; 0 / '' = inherit the user setting */
-  @state() private fQuantum = 0;
-  @state() private fRounding: TimeRoundingMode | '' = '';
   @state() private fProjectType = 'commercial';
   @state() private formError = '';
 
@@ -128,8 +126,6 @@ export class AppProjectForm extends LitElement {
       this.fCounterpartyId = proj.counterpartyId || '';
       this.fBudget = proj.budget || 0;
       this.fProgress = proj.progress;
-      this.fQuantum = proj.timeQuantumMin || 0;
-      this.fRounding = proj.timeRoundingMode || '';
       this.fProjectType = proj.projectType || 'commercial';
     } else {
       this.fName = '';
@@ -142,8 +138,6 @@ export class AppProjectForm extends LitElement {
       this.fCounterpartyId = this.presetCounterpartyId ?? (store.counterparties[0]?.id || '');
       this.fBudget = this.presetBudget ?? 0;
       this.fProgress = 0;
-      this.fQuantum = 0;
-      this.fRounding = '';
       this.fProjectType = 'commercial';
     }
     this.formError = '';
@@ -203,8 +197,6 @@ export class AppProjectForm extends LitElement {
       counterpartyId: this.fCounterpartyId || undefined,
       budget: Math.max(0, Number(this.fBudget) || 0),
       progress: Math.max(0, Math.min(100, Number(this.fProgress) || 0)),
-      timeQuantumMin: this.fQuantum > 0 ? this.fQuantum : undefined,
-      timeRoundingMode: this.fRounding || undefined,
       projectType: this.fProjectType || 'commercial',
     };
 
@@ -256,11 +248,6 @@ export class AppProjectForm extends LitElement {
       { value: '', label: t.viewTexts.projects.optionInternalProject },
       ...store.counterparties.map((c) => ({ value: c.id, label: c.name })),
     ];
-
-    // 0 = inherit the user setting; the canonical quantum set comes from domain/time
-
-
-
 
     const isEnLocale = t.common.locale.startsWith('en');
     const ptDir = store.directories.find((d) => d.id === 'project_types');

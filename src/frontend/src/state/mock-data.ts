@@ -1,28 +1,21 @@
 import {
   BlogPost,
-  Calculation,
   Company,
   Contract,
   Counterparty,
   DocumentItem,
   EmployeeAbsence,
   ExchangeRateEntry,
-  Expense,
-  Invoice,
-  InvoicePayment,
   KnowledgeArticle,
   ProductionCalendar,
   Project,
   ProjectChatChannel,
   ProjectChatMessage,
-  ProjectRequirement,
   Reminder,
   ReminderRecurrence,
   Task,
   TaskPriority,
   TaskStatus,
-  TimeEntry,
-  TimesheetWeekRecord,
   User,
 } from '../types';
 import {
@@ -785,7 +778,6 @@ export const initialContracts: Contract[] = [
     startDate: '2026-01-15',
     endDate: '2026-12-31',
     status: 'active',
-    billingFrequency: 'monthly',
     description: 'Этапная разработка высоконагруженного ядра микросервисной платформы и модуля кэширования.',
   },
   {
@@ -802,7 +794,6 @@ export const initialContracts: Contract[] = [
     startDate: '2026-03-01',
     endDate: '2026-12-10',
     status: 'active',
-    billingFrequency: 'biweekly',
     description: 'Проектирование UX, оффлайн-хранилища и биометрической аутентификации.',
   },
   {
@@ -819,33 +810,6 @@ export const initialContracts: Contract[] = [
     startDate: '2026-01-01',
     endDate: '2026-12-31',
     status: 'active',
-    billingFrequency: 'monthly',
-    billingSchedule: {
-      enabled: true,
-      rrule: 'RRULE:FREQ=MONTHLY;BYMONTHDAY=1',
-      startDate: '2026-11-01',
-      skipWeekends: false,
-      target: 'invoice_draft',
-      billingMode: 'fixed_retainer',
-      retainerAmount: 250000,
-      lineTitle: 'Ежемесячный платёж SLA 99.98% за аренду стоек ЦОД Tier III',
-      vatRate: 20,
-      paymentTermDays: 14,
-      autoGenerateOnLoad: false,
-      lastRunAt: '2026-11-01T08:00:00Z',
-      generatedPeriods: [
-        {
-          occurrenceDate: '2026-11-01',
-          periodStart: '2026-11-01',
-          periodEnd: '2026-11-30',
-          target: 'invoice_draft',
-          entityId: 'inv-6',
-          entityNumber: 'СЧ-2026/006',
-          amount: 300000,
-          generatedAt: '2026-11-01T08:00:00Z',
-        },
-      ],
-    },
     description: 'Гарантированный SLA 99.98% для продуктивных кластеров и резервных каналов.',
   },
   {
@@ -862,33 +826,6 @@ export const initialContracts: Contract[] = [
     startDate: '2026-04-01',
     endDate: '2026-12-20',
     status: 'active',
-    billingFrequency: 'weekly',
-    billingSchedule: {
-      enabled: true,
-      rrule: 'RRULE:FREQ=WEEKLY;BYDAY=FR',
-      startDate: '2026-11-13',
-      skipWeekends: true,
-      target: 'calculation_draft',
-      billingMode: 'unbilled_time_expenses',
-      retainerAmount: 0,
-      lineTitle: 'Еженедельный биллинг работ по аудиту SOC2',
-      vatRate: 20,
-      paymentTermDays: 10,
-      autoGenerateOnLoad: false,
-      lastRunAt: '2026-11-13T18:00:00Z',
-      generatedPeriods: [
-        {
-          occurrenceDate: '2026-11-13',
-          periodStart: '2026-11-09',
-          periodEnd: '2026-11-15',
-          target: 'calculation_draft',
-          entityId: 'calc-2',
-          entityNumber: 'КАЛК-2026/002',
-          amount: 342400,
-          generatedAt: '2026-11-13T18:00:00Z',
-        },
-      ],
-    },
     description: 'Пентест периметра, аудит политик RBAC и подготовка заключения соответствия.',
   },
   {
@@ -978,7 +915,6 @@ const featuredTasks: Task[] = [
     order: 0,
     createdAt: '2026-11-04T10:00:00Z',
     updatedAt: '2026-11-10T14:30:00Z',
-    requirementIds: ['req-101', 'req-102'],
     knowledgeArticleIds: ['kb-101', 'kb-108'],
   },
   {
@@ -1002,7 +938,6 @@ const featuredTasks: Task[] = [
     order: 1,
     createdAt: '2026-11-06T11:15:00Z',
     updatedAt: '2026-11-11T09:20:00Z',
-    requirementIds: ['req-103'],
     knowledgeArticleIds: ['kb-102'],
   },
   {
@@ -1047,8 +982,6 @@ const featuredTasks: Task[] = [
     order: 3,
     createdAt: '2026-11-10T16:00:00Z',
     updatedAt: '2026-11-10T16:00:00Z',
-    dependencies: [{ predecessorId: 'CORE-101', type: 'FS' }],
-    requirementIds: ['req-101'],
     knowledgeArticleIds: ['kb-101'],
   },
   {
@@ -1137,7 +1070,6 @@ const featuredTasks: Task[] = [
     order: 1,
     createdAt: '2026-11-08T15:20:00Z',
     updatedAt: '2026-11-11T11:00:00Z',
-    dependencies: [{ predecessorId: 'SEC-301', type: 'FS' }],
   },
   {
     id: 'CORE-105',
@@ -1158,7 +1090,6 @@ const featuredTasks: Task[] = [
     order: 4,
     createdAt: '2026-11-10T12:00:00Z',
     updatedAt: '2026-11-10T12:00:00Z',
-    dependencies: [{ predecessorId: 'CORE-100', type: 'FS' }],
   },
   {
     id: 'CORE-106',
@@ -1196,10 +1127,6 @@ const featuredTasks: Task[] = [
     tags: ['Milestone', 'Release'],
     subtasks: [],
     isMilestone: true,
-    dependencies: [
-      { predecessorId: 'CORE-102', type: 'FS' },
-      { predecessorId: 'CORE-103', type: 'FS' },
-    ],
     order: 6,
     createdAt: '2026-11-05T10:00:00Z',
     updatedAt: '2026-11-11T10:00:00Z',
@@ -1415,857 +1342,6 @@ function generateMockTasks(count: number): Task[] {
 }
 
 export const initialTasks: Task[] = [...featuredTasks, ...generateMockTasks(270)];
-
-export const initialTimeEntries: TimeEntry[] = [
-  {
-    id: 'te-1',
-    taskId: 'CORE-101',
-    projectId: 'proj-1',
-    userId: 'user-1',
-    date: '2026-11-11',
-    hours: 6.5,
-    billable: true,
-    category: 'development',
-    status: 'approved',
-    description: 'Проектирование шардирования Redis Cluster и протокол инвалидации L2 кэша',
-    documentIds: ['doc-2'],
-    createdAt: '2026-11-11T17:30:00Z',
-  },
-  {
-    id: 'te-2',
-    taskId: 'CORE-101',
-    projectId: 'proj-1',
-    userId: 'user-1',
-    date: '2026-11-12',
-    hours: 5.0,
-    billable: true,
-    category: 'research',
-    status: 'approved',
-    description: 'Бенчмарки задержек p99 и анализ распределения ключей на стенде',
-    documentIds: ['doc-13'],
-    createdAt: '2026-11-12T18:10:00Z',
-  },
-  {
-    id: 'te-3',
-    taskId: 'CORE-102',
-    projectId: 'proj-1',
-    userId: 'user-2',
-    date: '2026-11-10',
-    hours: 7.5,
-    billable: true,
-    category: 'development',
-    status: 'approved',
-    description: 'Настройка tree-shaking в Rollup и удаление избыточных полифилов Lit',
-    createdAt: '2026-11-10T18:45:00Z',
-  },
-  {
-    id: 'te-4',
-    taskId: 'CORE-102',
-    projectId: 'proj-1',
-    userId: 'user-2',
-    date: '2026-11-12',
-    hours: 4.5,
-    billable: true,
-    category: 'testing',
-    status: 'submitted',
-    description: 'Кроссбраузерная проверка минифицированных CSS-шаблонов в Safari и Chrome',
-    createdAt: '2026-11-12T16:20:00Z',
-  },
-  {
-    id: 'te-5',
-    taskId: 'CORE-103',
-    projectId: 'proj-1',
-    userId: 'user-2',
-    date: '2026-11-13',
-    hours: 6.0,
-    billable: true,
-    category: 'development',
-    status: 'submitted',
-    description: 'Реализация бинарного поиска смещений для виртуализации 10k строк Data Grid',
-    createdAt: '2026-11-13T17:50:00Z',
-  },
-  {
-    id: 'te-6',
-    taskId: 'CORE-106',
-    projectId: 'proj-1',
-    userId: 'user-4',
-    date: '2026-11-11',
-    hours: 5.5,
-    billable: true,
-    category: 'design',
-    status: 'approved',
-    description: 'Анимации стека toast-уведомлений и цветовые токены для светлой/тёмной тем',
-    createdAt: '2026-11-11T15:00:00Z',
-  },
-  {
-    id: 'te-7',
-    taskId: 'MOB-202',
-    projectId: 'proj-2',
-    userId: 'user-4',
-    date: '2026-11-08',
-    hours: 8.0,
-    billable: true,
-    category: 'design',
-    status: 'approved',
-    description: 'Адаптивная сетка мобильных карточек и проверка контрастности WCAG AA',
-    createdAt: '2026-11-08T19:00:00Z',
-  },
-  {
-    id: 'te-8',
-    taskId: 'MOB-201',
-    projectId: 'proj-2',
-    userId: 'user-3',
-    date: '2026-11-13',
-    hours: 3.5,
-    billable: true,
-    category: 'research',
-    status: 'logged',
-    description: 'Схема индексов IndexedDB и разрешение конфликтов Last-Write-Wins',
-    createdAt: '2026-11-13T14:15:00Z',
-  },
-  {
-    id: 'te-9',
-    taskId: 'SEC-301',
-    projectId: 'proj-3',
-    userId: 'user-5',
-    date: '2026-11-07',
-    hours: 7.0,
-    billable: true,
-    category: 'devops',
-    status: 'approved',
-    description: 'Интеграция Semgrep SAST в CI/CD пайплайн и очистка transitive зависимостей',
-    createdAt: '2026-11-07T18:00:00Z',
-  },
-  {
-    id: 'te-10',
-    taskId: 'SEC-302',
-    projectId: 'proj-3',
-    userId: 'user-5',
-    date: '2026-11-12',
-    hours: 6.0,
-    billable: true,
-    category: 'development',
-    status: 'submitted',
-    description: 'Middleware проверки гранулярных разрешений RBAC и unit-тесты',
-    createdAt: '2026-11-12T17:10:00Z',
-  },
-  {
-    id: 'te-11',
-    taskId: 'SEC-302',
-    projectId: 'proj-3',
-    userId: 'user-1',
-    date: '2026-11-13',
-    hours: 2.0,
-    billable: false,
-    category: 'meeting',
-    status: 'logged',
-    description: 'Ревью матрицы ролей с отделом информационной безопасности',
-    createdAt: '2026-11-13T12:00:00Z',
-  },
-  {
-    id: 'te-12',
-    taskId: 'CORE-104',
-    projectId: 'proj-1',
-    userId: 'user-3',
-    date: '2026-11-14',
-    hours: 4.0,
-    billable: true,
-    category: 'development',
-    status: 'logged',
-    description: 'Подготовка базовых protobuf-контрактов для gRPC-Web API Gateway',
-    createdAt: '2026-11-14T11:20:00Z',
-  },
-  {
-    id: 'te-13',
-    taskId: 'SEC-301',
-    projectId: 'proj-3',
-    userId: 'user-6',
-    date: '2026-11-08',
-    hours: 3.0,
-    billable: false,
-    category: 'management',
-    status: 'approved',
-    description: 'Подготовка итогового отчёта аудита безопасности для заказчика',
-    documentIds: ['doc-6'],
-    createdAt: '2026-11-08T16:40:00Z',
-  },
-];
-
-export const initialExpenses: Expense[] = [
-  {
-    id: 'exp-1',
-    projectId: 'proj-1',
-    taskId: 'CORE-101',
-    userId: 'user-5',
-    date: '2026-11-06',
-    title: 'Кластер Redis Enterprise Cloud (Staging L2)',
-    category: 'infrastructure',
-    amount: 48500,
-    currency: 'RUB',
-    billable: true,
-    status: 'approved',
-    vendor: 'Yandex Cloud',
-    notes: 'Выделенный кластер 3-х нод с репликацией для нагрузочного тестирования кэша.',
-    documentIds: ['doc-14'],
-    createdAt: '2026-11-06T10:15:00Z',
-  },
-  {
-    id: 'exp-2',
-    projectId: 'proj-1',
-    userId: 'user-1',
-    date: '2026-11-08',
-    title: 'Лицензии JetBrains & WebStorm Enterprise (5 мест)',
-    category: 'software',
-    amount: 82000,
-    currency: 'RUB',
-    billable: false,
-    status: 'reimbursed',
-    vendor: 'JetBrains',
-    notes: 'Годовое продление корпоративных подписок команды Core Platform.',
-    createdAt: '2026-11-08T12:00:00Z',
-  },
-  {
-    id: 'exp-3',
-    projectId: 'proj-1',
-    taskId: 'CORE-102',
-    userId: 'user-2',
-    date: '2026-11-11',
-    title: 'Подписка BrowserStack Automate (кроссбраузерные тесты)',
-    category: 'software',
-    amount: 249,
-    currency: 'USD',
-    billable: true,
-    status: 'pending',
-    vendor: 'BrowserStack Inc.',
-    notes: 'Облачная ферма устройств Safari / Chrome / Edge для прогона Web Components.',
-    documentIds: ['doc-15'],
-    createdAt: '2026-11-11T09:30:00Z',
-  },
-  {
-    id: 'exp-4',
-    projectId: 'proj-2',
-    userId: 'user-4',
-    date: '2026-11-05',
-    title: 'Набор тестовых смартфонов iOS & Android для стенда',
-    category: 'equipment',
-    amount: 146000,
-    currency: 'RUB',
-    billable: false,
-    status: 'approved',
-    vendor: 'ТехноПарк Бизнес',
-    notes: 'Закупка 2 устройств для проверки свайпов, PWA оффлайна и OLED темной темы.',
-    createdAt: '2026-11-05T14:20:00Z',
-  },
-  {
-    id: 'exp-5',
-    projectId: 'proj-2',
-    taskId: 'MOB-202',
-    userId: 'user-4',
-    date: '2026-11-09',
-    title: 'Набор векторных иконок и иллюстраций Pro License',
-    category: 'software',
-    amount: 18500,
-    currency: 'RUB',
-    billable: true,
-    status: 'reimbursed',
-    vendor: 'IconCraft Studio',
-    notes: 'Коммерческая лицензия на UI-графику мобильного клиента.',
-    documentIds: ['doc-16'],
-    createdAt: '2026-11-09T11:45:00Z',
-  },
-  {
-    id: 'exp-6',
-    projectId: 'proj-3',
-    taskId: 'SEC-301',
-    userId: 'user-5',
-    date: '2026-11-07',
-    title: 'Внешний аудит периметра и пентест API',
-    category: 'contractors',
-    amount: 320000,
-    currency: 'RUB',
-    billable: true,
-    status: 'approved',
-    vendor: 'ООО «Белый Хакер Консалтинг»',
-    notes: 'Независимое тестирование на проникновение по стандарту OWASP ASVS.',
-    documentIds: ['doc-6'],
-    createdAt: '2026-11-07T16:10:00Z',
-  },
-  {
-    id: 'exp-7',
-    projectId: 'proj-3',
-    taskId: 'SEC-302',
-    userId: 'user-6',
-    date: '2026-11-12',
-    title: 'Командировка в ЦОД заказчика (Санкт-Петербург)',
-    category: 'travel',
-    amount: 34200,
-    currency: 'RUB',
-    billable: true,
-    status: 'pending',
-    vendor: 'РЖД / Отель Астория',
-    notes: 'Переезд и проживание на время согласования матрицы RBAC на площадке клиента.',
-    createdAt: '2026-11-12T10:00:00Z',
-  },
-  {
-    id: 'exp-8',
-    projectId: 'proj-4',
-    userId: 'user-7',
-    date: '2026-11-10',
-    title: 'Managed ClickHouse Nodes (64 vCPU / NVMe)',
-    category: 'infrastructure',
-    amount: 175000,
-    currency: 'RUB',
-    billable: true,
-    status: 'approved',
-    vendor: 'VK Cloud',
-    notes: 'Вычислительные мощности для аналитических витрин SLA.',
-    createdAt: '2026-11-10T13:25:00Z',
-  },
-  {
-    id: 'exp-9',
-    projectId: 'proj-4',
-    userId: 'user-7',
-    date: '2026-11-13',
-    title: 'Перевод технической документации DataCore на EN',
-    category: 'contractors',
-    amount: 420,
-    currency: 'EUR',
-    billable: false,
-    status: 'draft',
-    vendor: 'LinguaTech Agency',
-    notes: 'Локализация руководства администратора витрин аналитики.',
-    createdAt: '2026-11-13T15:05:00Z',
-  },
-  {
-    id: 'exp-10',
-    projectId: 'proj-1',
-    userId: 'user-8',
-    date: '2026-11-13',
-    title: 'Доступ к стендам нагрузочного тестирования k6 Cloud',
-    category: 'other',
-    amount: 29500,
-    currency: 'RUB',
-    billable: false,
-    status: 'rejected',
-    vendor: 'Grafana Labs',
-    notes: 'Отклонено: используем собственный self-hosted k6-кластер.',
-    createdAt: '2026-11-13T17:40:00Z',
-  },
-];
-
-export const initialInvoices: Invoice[] = [
-  {
-    id: 'inv-1',
-    number: 'СЧ-2026/001',
-    contractId: 'ctr-1',
-    projectId: 'proj-1',
-    companyId: 'comp-1',
-    counterpartyId: 'cp-1',
-    issueDate: '2026-06-15',
-    dueDate: '2026-06-30',
-    paidDate: '2026-06-25',
-    currency: 'RUB',
-    vatRate: 20,
-    subtotal: 3750000,
-    vatAmount: 750000,
-    totalAmount: 4500000,
-    status: 'paid',
-    items: [
-      {
-        id: 'ili-1',
-        title: 'Этап 1. Архитектурное проектирование ядра микросервисов и L2 кэширования',
-        quantity: 1,
-        unit: 'этап',
-        unitPrice: 2800000,
-        amount: 2800000,
-        sourceType: 'manual',
-      },
-      {
-        id: 'ili-2',
-        title: 'Реализация прототипа распределённого кэша и кластера Redis',
-        quantity: 1,
-        unit: 'этап',
-        unitPrice: 950000,
-        amount: 950000,
-        sourceType: 'manual',
-      },
-    ],
-    notes: 'Оплачено по акту приёмки №1 от 20.06.2026.',
-    createdAt: '2026-06-15T10:00:00Z',
-  },
-  {
-    id: 'inv-2',
-    number: 'СЧ-2026/002',
-    contractId: 'ctr-1',
-    projectId: 'proj-1',
-    companyId: 'comp-1',
-    counterpartyId: 'cp-1',
-    issueDate: '2026-10-20',
-    dueDate: '2026-11-05',
-    currency: 'RUB',
-    vatRate: 20,
-    subtotal: 2666667,
-    vatAmount: 533333,
-    totalAmount: 3200000,
-    status: 'overdue',
-    items: [
-      {
-        id: 'ili-3',
-        title: 'Этап 2. Оптимизация Data Grid, виртуализация 10k строк и tree-shaking бандла',
-        quantity: 1,
-        unit: 'этап',
-        unitPrice: 2666667,
-        amount: 2666667,
-        sourceType: 'manual',
-      },
-    ],
-    notes: 'Напоминание отправлено в бухгалтерию заказчика.',
-    createdAt: '2026-10-20T11:30:00Z',
-  },
-  {
-    id: 'inv-3',
-    number: 'СЧ-2026/003',
-    contractId: 'ctr-1',
-    calculationId: 'calc-1',
-    projectId: 'proj-1',
-    companyId: 'comp-1',
-    counterpartyId: 'cp-1',
-    issueDate: '2026-11-12',
-    dueDate: '2026-11-26',
-    currency: 'RUB',
-    vatRate: 20,
-    subtotal: 100500,
-    vatAmount: 20100,
-    totalAmount: 120600,
-    status: 'sent',
-    items: [
-      {
-        id: 'ili-4',
-        title: 'Трудозатраты: CORE-101 · Архитектура кэша L2 (6.5 ч)',
-        quantity: 6.5,
-        unit: 'ч',
-        unitPrice: 3200,
-        amount: 20800,
-        sourceType: 'time_entry',
-        sourceId: 'te-1',
-      },
-      {
-        id: 'ili-5',
-        title: 'Трудозатраты: CORE-101 · Бенчмарки p99 (5.0 ч)',
-        quantity: 5,
-        unit: 'ч',
-        unitPrice: 3200,
-        amount: 16000,
-        sourceType: 'time_entry',
-        sourceId: 'te-2',
-      },
-      {
-        id: 'ili-6',
-        title: 'Трудозатраты: CORE-106 · UI уведомления (5.5 ч)',
-        quantity: 5.5,
-        unit: 'ч',
-        unitPrice: 3200,
-        amount: 17600,
-        sourceType: 'time_entry',
-        sourceId: 'te-6',
-      },
-      {
-        id: 'ili-7',
-        title: 'Компенсация: Кластер Redis Enterprise Cloud (Staging L2)',
-        quantity: 1,
-        unit: 'усл.',
-        unitPrice: 46100,
-        amount: 46100,
-        sourceType: 'manual',
-      },
-    ],
-    notes: 'Промежуточный счёт за ноябрьский спринт и облачный стенд.',
-    createdAt: '2026-11-12T15:15:00Z',
-  },
-  {
-    id: 'inv-4',
-    number: 'СЧ-2026/004',
-    contractId: 'ctr-2',
-    projectId: 'proj-2',
-    companyId: 'comp-4',
-    counterpartyId: 'cp-2',
-    issueDate: '2026-08-01',
-    dueDate: '2026-08-15',
-    paidDate: '2026-08-12',
-    currency: 'RUB',
-    vatRate: 0,
-    subtotal: 4100000,
-    vatAmount: 0,
-    totalAmount: 4100000,
-    status: 'paid',
-    items: [
-      {
-        id: 'ili-8',
-        title: 'UX-дизайн мобильного клиента NextGen и адаптивная система карточек',
-        quantity: 1,
-        unit: 'этап',
-        unitPrice: 4100000,
-        amount: 4100000,
-        sourceType: 'manual',
-      },
-    ],
-    notes: 'Без НДС (УСН / IT-льгота).',
-    createdAt: '2026-08-01T09:40:00Z',
-  },
-  {
-    id: 'inv-5',
-    number: 'СЧ-2026/005',
-    contractId: 'ctr-2',
-    projectId: 'proj-2',
-    companyId: 'comp-4',
-    counterpartyId: 'cp-2',
-    issueDate: '2026-11-10',
-    dueDate: '2026-11-24',
-    currency: 'RUB',
-    vatRate: 0,
-    subtotal: 1850000,
-    vatAmount: 0,
-    totalAmount: 1850000,
-    status: 'partially_paid',
-    items: [
-      {
-        id: 'ili-9',
-        title: 'Этап 2. Оффлайн-синхронизация IndexedDB и биометрия WebAuthn',
-        quantity: 1,
-        unit: 'этап',
-        unitPrice: 1850000,
-        amount: 1850000,
-        sourceType: 'manual',
-      },
-    ],
-    notes: 'Подготовлен к передаче по ЭДО.',
-    createdAt: '2026-11-10T14:00:00Z',
-  },
-  {
-    id: 'inv-6',
-    number: 'СЧ-2026/006',
-    contractId: 'ctr-3',
-    projectId: 'proj-1',
-    companyId: 'comp-2',
-    counterpartyId: 'cp-3',
-    issueDate: '2026-11-01',
-    dueDate: '2026-11-15',
-    paidDate: '2026-11-10',
-    currency: 'RUB',
-    vatRate: 20,
-    subtotal: 250000,
-    vatAmount: 50000,
-    totalAmount: 300000,
-    status: 'paid',
-    items: [
-      {
-        id: 'ili-10',
-        title: 'Ежемесячный платёж SLA 99.98% за аренду стоек ЦОД Tier III (ноябрь 2026)',
-        quantity: 1,
-        unit: 'мес.',
-        unitPrice: 250000,
-        amount: 250000,
-        sourceType: 'manual',
-      },
-    ],
-    notes: 'Регулярный ежемесячный счёт.',
-    createdAt: '2026-11-01T08:00:00Z',
-  },
-  {
-    id: 'inv-7',
-    number: 'СЧ-2026/007',
-    contractId: 'ctr-4',
-    projectId: 'proj-3',
-    companyId: 'comp-2',
-    counterpartyId: 'cp-4',
-    issueDate: '2026-11-09',
-    dueDate: '2026-11-23',
-    currency: 'RUB',
-    vatRate: 20,
-    subtotal: 1000000,
-    vatAmount: 200000,
-    totalAmount: 1200000,
-    status: 'sent',
-    items: [
-      {
-        id: 'ili-11',
-        title: 'Аудит SAST / OWASP Top 10 и тестирование RBAC матрицы доступа (аванс 50%)',
-        quantity: 1,
-        unit: 'усл.',
-        unitPrice: 1000000,
-        amount: 1000000,
-        sourceType: 'manual',
-      },
-    ],
-    notes: 'Счёт направлен заказчику по ЭДО Диадок.',
-    createdAt: '2026-11-09T12:10:00Z',
-  },
-  {
-    id: 'inv-8',
-    number: 'СЧ-2026/008',
-    contractId: 'ctr-8',
-    projectId: 'proj-3',
-    companyId: 'comp-1',
-    counterpartyId: 'cp-1',
-    issueDate: '2026-03-20',
-    dueDate: '2026-04-03',
-    paidDate: '2026-03-29',
-    currency: 'RUB',
-    vatRate: 20,
-    subtotal: 3500000,
-    vatAmount: 700000,
-    totalAmount: 4200000,
-    status: 'paid',
-    items: [
-      {
-        id: 'ili-12',
-        title: 'Полный комплекс работ по миграции шлюзов на OAuth 2.1 + PKCE',
-        quantity: 1,
-        unit: 'этап',
-        unitPrice: 3500000,
-        amount: 3500000,
-        sourceType: 'manual',
-      },
-    ],
-    notes: 'Закрывающий счёт по исполненному договору.',
-    createdAt: '2026-03-20T16:00:00Z',
-  },
-];
-
-export const initialCalculations: Calculation[] = [
-  {
-    id: 'calc-1',
-    number: 'КАЛК-2026/001',
-    contractId: 'ctr-1',
-    projectId: 'proj-1',
-    companyId: 'comp-1',
-    counterpartyId: 'cp-1',
-    frequency: 'monthly',
-    periodStart: '2026-11-01',
-    periodEnd: '2026-11-11',
-    includePriorUnaccounted: true,
-    currency: 'RUB',
-    status: 'invoiced',
-    totalHours: 17,
-    billableHours: 17,
-    nonBillableHours: 0,
-    billableAmount: 100500,
-    invoiceId: 'inv-3',
-    approvedDate: '2026-11-12',
-    items: [
-      {
-        id: 'ci-1',
-        itemType: 'time_entry',
-        sourceId: 'te-1',
-        date: '2026-11-11',
-        taskId: 'CORE-101',
-        userId: 'user-1',
-        title: 'CORE-101 · Проектирование шардирования Redis Cluster и протокол инвалидации L2 кэша',
-        quantity: 6.5,
-        unit: 'ч',
-        billable: true,
-        baseRate: 3200,
-        unitPrice: 3200,
-        amount: 20800,
-      },
-      {
-        id: 'ci-2',
-        itemType: 'time_entry',
-        sourceId: 'te-2',
-        date: '2026-11-12',
-        taskId: 'CORE-101',
-        userId: 'user-1',
-        title: 'CORE-101 · Бенчмарки задержек p99 и анализ распределения ключей на стенде',
-        quantity: 5,
-        unit: 'ч',
-        billable: true,
-        baseRate: 3200,
-        unitPrice: 3200,
-        amount: 16000,
-      },
-      {
-        id: 'ci-3',
-        itemType: 'time_entry',
-        sourceId: 'te-6',
-        date: '2026-11-11',
-        taskId: 'CORE-106',
-        userId: 'user-4',
-        title: 'CORE-106 · Анимации стека toast-уведомлений и цветовые токены',
-        quantity: 5.5,
-        unit: 'ч',
-        billable: true,
-        baseRate: 3200,
-        unitPrice: 3200,
-        amount: 17600,
-      },
-      {
-        id: 'ci-4',
-        itemType: 'expense',
-        sourceId: 'exp-2',
-        date: '2026-11-08',
-        userId: 'user-1',
-        title: 'Лицензии JetBrains & WebStorm Enterprise (5 мест) — внутренние затраты команды',
-        quantity: 1,
-        unit: 'усл.',
-        billable: false,
-        baseRate: 82000,
-        unitPrice: 0,
-        amount: 0,
-      },
-      {
-        id: 'ci-5',
-        itemType: 'manual',
-        date: '2026-11-10',
-        title: 'Резервирование выделенного staging-контура в облаке (фикс. этап)',
-        quantity: 1,
-        unit: 'усл.',
-        billable: true,
-        baseRate: 46100,
-        unitPrice: 46100,
-        amount: 46100,
-      },
-    ],
-    notes: 'Утверждена куратором заказчика 12.11.2026. Позиция exp-2 показана в отчёте информативно по ставке 0 ₽.',
-    createdAt: '2026-11-12T10:00:00Z',
-  },
-  {
-    id: 'calc-2',
-    number: 'КАЛК-2026/002',
-    contractId: 'ctr-4',
-    projectId: 'proj-3',
-    companyId: 'comp-2',
-    counterpartyId: 'cp-4',
-    frequency: 'weekly',
-    periodStart: '2026-11-09',
-    periodEnd: '2026-11-15',
-    includePriorUnaccounted: true,
-    currency: 'RUB',
-    status: 'approved',
-    totalHours: 12,
-    billableHours: 7,
-    nonBillableHours: 5,
-    billableAmount: 342400,
-    approvedDate: '2026-11-13',
-    items: [
-      {
-        id: 'ci-6',
-        itemType: 'time_entry',
-        sourceId: 'te-9',
-        date: '2026-11-07',
-        taskId: 'SEC-301',
-        userId: 'user-5',
-        title: 'SEC-301 · Интеграция Semgrep SAST в CI/CD пайплайн и очистка transitive зависимостей',
-        quantity: 7,
-        unit: 'ч',
-        billable: true,
-        baseRate: 3200,
-        unitPrice: 3200,
-        amount: 22400,
-        isPriorPeriod: true,
-      },
-      {
-        id: 'ci-7',
-        itemType: 'time_entry',
-        sourceId: 'te-13',
-        date: '2026-11-08',
-        taskId: 'SEC-301',
-        userId: 'user-6',
-        title: 'SEC-301 · Подготовка итогового отчёта аудита безопасности для заказчика',
-        quantity: 3,
-        unit: 'ч',
-        billable: false,
-        baseRate: 3200,
-        unitPrice: 0,
-        amount: 0,
-        isPriorPeriod: true,
-      },
-      {
-        id: 'ci-8',
-        itemType: 'expense',
-        sourceId: 'exp-6',
-        date: '2026-11-07',
-        taskId: 'SEC-301',
-        userId: 'user-5',
-        title: 'Внешний аудит периметра и пентест API (ООО «Белый Хакер Консалтинг»)',
-        quantity: 1,
-        unit: 'усл.',
-        billable: true,
-        baseRate: 320000,
-        unitPrice: 320000,
-        amount: 320000,
-        isPriorPeriod: true,
-      },
-      {
-        id: 'ci-9',
-        itemType: 'time_entry',
-        sourceId: 'te-11',
-        date: '2026-11-13',
-        taskId: 'SEC-302',
-        userId: 'user-1',
-        title: 'SEC-302 · Ревью матрицы ролей с отделом информационной безопасности',
-        quantity: 2,
-        unit: 'ч',
-        billable: false,
-        baseRate: 3200,
-        unitPrice: 0,
-        amount: 0,
-      },
-    ],
-    notes: 'Включены неучтённые работы и подрядчик за прошлую неделю (07–08 ноя) + ревью RBAC по нулевой цене.',
-    createdAt: '2026-11-13T13:15:00Z',
-  },
-  {
-    id: 'calc-3',
-    number: 'КАЛК-2026/003',
-    contractId: 'ctr-2',
-    projectId: 'proj-2',
-    companyId: 'comp-4',
-    counterpartyId: 'cp-2',
-    frequency: 'biweekly',
-    periodStart: '2026-11-01',
-    periodEnd: '2026-11-10',
-    includePriorUnaccounted: false,
-    currency: 'RUB',
-    status: 'sent',
-    totalHours: 8,
-    billableHours: 8,
-    nonBillableHours: 0,
-    billableAmount: 25600,
-    items: [
-      {
-        id: 'ci-10',
-        itemType: 'time_entry',
-        sourceId: 'te-7',
-        date: '2026-11-08',
-        taskId: 'MOB-202',
-        userId: 'user-4',
-        title: 'MOB-202 · Адаптивная сетка мобильных карточек и проверка контрастности WCAG AA',
-        quantity: 8,
-        unit: 'ч',
-        billable: true,
-        baseRate: 3200,
-        unitPrice: 3200,
-        amount: 25600,
-      },
-      {
-        id: 'ci-11',
-        itemType: 'expense',
-        sourceId: 'exp-4',
-        date: '2026-11-05',
-        userId: 'user-4',
-        title: 'Набор тестовых смартфонов iOS & Android для стенда (за счёт исполнителя)',
-        quantity: 1,
-        unit: 'усл.',
-        billable: false,
-        baseRate: 146000,
-        unitPrice: 0,
-        amount: 0,
-      },
-    ],
-    notes: 'Направлена заказчику для согласования первой декады ноября 2026.',
-    createdAt: '2026-11-10T18:00:00Z',
-  },
-];
 
 const recentChatIso = (minutesAgo: number): string =>
   new Date(Date.now() - minutesAgo * 60_000).toISOString();
@@ -2514,145 +1590,6 @@ export const initialChatMessages: ProjectChatMessage[] = [
     senderId: 'user-3',
     text: 'Подключил Kafka-коннектор к стейджинг-кластеру, ждём тестовый поток событий.',
     createdAt: recentChatIso(180),
-  },
-];
-
-export const initialPayments: InvoicePayment[] = [
-  {
-    id: 'pay-1',
-    direction: 'incoming',
-    invoiceId: 'inv-1',
-    contractId: 'ctr-1',
-    companyId: 'comp-1',
-    counterpartyId: 'cp-1',
-    companyBankAccountId: 'ba-comp1-1',
-    counterpartyBankAccountId: 'ba-cp1-1',
-    amount: 1500000,
-    currency: 'RUB',
-    paymentDate: '2026-06-18',
-    method: 'bank_transfer',
-    documentNumber: 'ПП-2026/0312',
-    notes: 'Авансовый платёж по этапу 1 (33%)',
-    createdAt: '2026-06-18T11:20:00Z',
-  },
-  {
-    id: 'pay-2',
-    direction: 'incoming',
-    invoiceId: 'inv-1',
-    contractId: 'ctr-1',
-    companyId: 'comp-1',
-    counterpartyId: 'cp-1',
-    companyBankAccountId: 'ba-comp1-1',
-    counterpartyBankAccountId: 'ba-cp1-1',
-    amount: 3000000,
-    currency: 'RUB',
-    paymentDate: '2026-06-25',
-    method: 'bank_transfer',
-    documentNumber: 'ПП-2026/0345',
-    notes: 'Окончательный расчёт по счёту СЧ-2026/001 по акту №1',
-    createdAt: '2026-06-25T15:10:00Z',
-  },
-  {
-    id: 'pay-3',
-    direction: 'incoming',
-    invoiceId: 'inv-4',
-    contractId: 'ctr-2',
-    companyId: 'comp-4',
-    counterpartyId: 'cp-2',
-    companyBankAccountId: 'ba-comp4-1',
-    counterpartyBankAccountId: 'ba-cp2-1',
-    amount: 4100000,
-    currency: 'RUB',
-    paymentDate: '2026-08-12',
-    method: 'bank_transfer',
-    documentNumber: 'ПП-2026/0518',
-    notes: 'Полная оплата UX-дизайна мобильного клиента (без НДС)',
-    createdAt: '2026-08-12T10:45:00Z',
-  },
-  {
-    id: 'pay-4',
-    direction: 'incoming',
-    invoiceId: 'inv-5',
-    contractId: 'ctr-2',
-    companyId: 'comp-4',
-    counterpartyId: 'cp-2',
-    companyBankAccountId: 'ba-comp4-1',
-    counterpartyBankAccountId: 'ba-cp2-1',
-    amount: 750000,
-    currency: 'RUB',
-    paymentDate: '2026-11-12',
-    method: 'bank_transfer',
-    documentNumber: 'ПП-2026/0841',
-    notes: 'Частичный платёж (транш 1) по этапу 2 оффлайн-синхронизации',
-    createdAt: '2026-11-12T16:30:00Z',
-  },
-  {
-    id: 'pay-5',
-    direction: 'outgoing',
-    invoiceId: 'inv-6',
-    contractId: 'ctr-3',
-    companyId: 'comp-2',
-    counterpartyId: 'cp-3',
-    companyBankAccountId: 'ba-comp2-1',
-    counterpartyBankAccountId: 'ba-cp3-1',
-    amount: 300000,
-    currency: 'RUB',
-    paymentDate: '2026-11-10',
-    method: 'bank_transfer',
-    documentNumber: 'ИСХ-2026/0819',
-    notes: 'Исходящая оплата SLA ЦОД Tier III за ноябрь 2026',
-    createdAt: '2026-11-10T09:15:00Z',
-  },
-  {
-    id: 'pay-6',
-    direction: 'incoming',
-    invoiceId: 'inv-8',
-    contractId: 'ctr-8',
-    companyId: 'comp-1',
-    counterpartyId: 'cp-1',
-    companyBankAccountId: 'ba-comp1-2',
-    counterpartyBankAccountId: 'ba-cp1-1',
-    amount: 4200000,
-    currency: 'RUB',
-    paymentDate: '2026-03-29',
-    method: 'bank_transfer',
-    documentNumber: 'ПП-2026/0144',
-    notes: 'Закрывающий платёж по договору миграции OAuth 2.1 (резервный р/с)',
-    createdAt: '2026-03-29T14:05:00Z',
-  },
-  {
-    id: 'pay-7',
-    direction: 'outgoing',
-    invoiceId: '',
-    contractId: 'ctr-3',
-    companyId: 'comp-2',
-    counterpartyId: 'cp-3',
-    companyBankAccountId: 'ba-comp2-2',
-    counterpartyBankAccountId: 'ba-cp3-3',
-    amount: 4800,
-    currency: 'USD',
-    paymentDate: '2026-11-08',
-    method: 'bank_transfer',
-    documentNumber: 'ИСХ-2026/0792',
-    notes: 'Валютное списание на облачные GPU-квоты и внешний пиринг (SWIFT)',
-    createdAt: '2026-11-08T13:40:00Z',
-  },
-  {
-    id: 'pay-8',
-    direction: 'outgoing',
-    invoiceId: '',
-    contractId: 'ctr-4',
-    companyId: 'comp-2',
-    counterpartyId: 'cp-4',
-    companyBankAccountId: 'ba-comp2-1',
-    counterpartyBankAccountId: 'ba-cp4-1',
-    amount: 420000,
-    currency: 'RUB',
-    paymentDate: '2026-10-28',
-    method: 'bank_transfer',
-    documentNumber: 'ИСХ-2026/0715',
-    notes: 'Предоплата за первичный пентест периметра перед основным счётом',
-    createdAt: '2026-10-28T11:05:00Z',
   },
 ];
 
@@ -3149,7 +2086,6 @@ export const initialDocuments: DocumentItem[] = [
     projectId: 'proj-1',
     companyId: 'comp-1',
     taskId: 'CORE-101',
-    timeEntryId: 'te-1',
     description: 'Архитектурная схема взаимодействия локального LRU-кэша подов, Redis Cluster и шины инвалидации Kafka.',
     tags: ['Redis', 'Архитектура', 'SVG', 'Core Platform'],
     version: 3,
@@ -3226,7 +2162,6 @@ export const initialDocuments: DocumentItem[] = [
     companyId: 'comp-1',
     source: 'Архитектурный комитет Core Platform (Confluence RFC-41)',
     documentDate: '2026-11-10',
-    isRequirementSource: true,
     description: 'JSON-манифест эндпоинтов, таймаутов и политик retry для шлюза Core Platform.',
     tags: ['gRPC', 'API', 'OpenAPI', 'Gateway'],
     version: 2,
@@ -3299,8 +2234,6 @@ export const initialDocuments: DocumentItem[] = [
     projectId: 'proj-3',
     companyId: 'comp-2',
     taskId: 'SEC-301',
-    timeEntryId: 'te-13',
-    expenseId: 'exp-6',
     description: 'Итоговый отчёт внешнего аудита безопасности и результаты прогона Semgrep SAST в CI/CD.',
     tags: ['OWASP', 'Пентест', 'SAST', 'Отчёт'],
     version: 1,
@@ -3334,7 +2267,6 @@ export const initialDocuments: DocumentItem[] = [
     projectId: 'proj-4',
     source: 'Внутреннее ТЗ команды DataCore Lab',
     documentDate: '2026-10-30',
-    isRequirementSource: true,
     description: 'Эталонные SQL-скрипты создания AggregatingMergeTree витрин и материализованных представлений.',
     tags: ['ClickHouse', 'SQL', 'SLA', 'Витрины'],
     version: 1,
@@ -3368,7 +2300,6 @@ export const initialDocuments: DocumentItem[] = [
     projectId: 'proj-2',
     source: 'UX-ревью MobileForge Studio (Figma Spec v1.4)',
     documentDate: '2026-10-28',
-    isRequirementSource: true,
     description: 'Спецификация касаний (44px touch targets), темной OLED-палитры и оффлайн-индикации мобильного клиента.',
     tags: ['Mobile', 'UI', 'WebAuthn', 'WCAG'],
     version: 1,
@@ -3387,37 +2318,6 @@ export const initialDocuments: DocumentItem[] = [
     ],
     createdAt: '2026-10-28T11:45:00Z',
     updatedAt: '2026-10-28T11:45:00Z',
-  },
-  {
-    id: 'doc-9',
-    title: 'Акт приёмки-сдачи выполненных работ №1 по счёту СЧ-2026/001',
-    fileName: 'akt-priemki-001-severny-kapital.xlsx',
-    extension: 'xlsx',
-    mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-    sizeBytes: 245760,
-    category: 'act_invoice',
-    status: 'approved',
-    scope: 'contract',
-    contractId: 'ctr-1',
-    companyId: 'comp-1',
-    counterpartyId: 'cp-1',
-    description: 'Детализация трудозатрат и закрывающих позиций этапа 1 с отметкой о полной оплате.',
-    tags: ['Акт', 'Закрывающие', 'СЧ-2026/001'],
-    version: 1,
-    uploadedById: 'user-8',
-    versions: [
-      {
-        version: 1,
-        fileName: 'akt-priemki-001-severny-kapital.xlsx',
-        sizeBytes: 245760,
-        mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-        uploadedById: 'user-8',
-        uploadedAt: '2026-06-20T16:10:00Z',
-        notes: 'Подписанный акт приёмки этапа 1',
-      },
-    ],
-    createdAt: '2026-06-20T16:10:00Z',
-    updatedAt: '2026-06-20T16:10:00Z',
   },
   {
     id: 'doc-10',
@@ -3522,7 +2422,6 @@ export const initialDocuments: DocumentItem[] = [
     projectId: 'proj-1',
     companyId: 'comp-1',
     taskId: 'CORE-101',
-    timeEntryId: 'te-2',
     description: 'Результаты нагрузочного прогона на стенде: латентность L1+L2 по шардам и hit-ratio кэша.',
     tags: ['Redis', 'Бенчмарк', 'Учёт времени', 'CORE-101'],
     version: 1,
@@ -3543,85 +2442,6 @@ export const initialDocuments: DocumentItem[] = [
     updatedAt: '2026-11-12T18:10:00Z',
   },
   {
-    id: 'doc-14',
-    title: 'Счёт и детализация Yandex Cloud (Redis Staging L2)',
-    fileName: 'yandex-cloud-redis-invoice-nov2026.md',
-    extension: 'md',
-    mimeType: 'text/markdown',
-    sizeBytes: 2450,
-    category: 'act_invoice',
-    status: 'approved',
-    scope: 'project',
-    projectId: 'proj-1',
-    companyId: 'comp-1',
-    taskId: 'CORE-101',
-    expenseId: 'exp-1',
-    description: 'Закрывающий биллинговый отчёт облачного провайдера по кластеру из 3 нод Redis Enterprise.',
-    tags: ['Чек', 'Yandex Cloud', 'Расход', 'CORE-101'],
-    version: 1,
-    uploadedById: 'user-5',
-    textContent: `# Детализация расхода Yandex Cloud\n\n- Номер биллинга: YC-2026-1106-841\n- Поставщик: Yandex Cloud\n- Период: 01.11.2026 — 30.11.2026\n- Сервис: Managed Service for Redis (3x s2.medium, NVMe)\n- Итого к оплате: **48 500 ₽** (вкл. НДС 20%)\n`,
-    versions: [
-      {
-        version: 1,
-        fileName: 'yandex-cloud-redis-invoice-nov2026.md',
-        sizeBytes: 2450,
-        mimeType: 'text/markdown',
-        uploadedById: 'user-5',
-        uploadedAt: '2026-11-06T10:15:00Z',
-        notes: 'Подтверждающий документ к расходу exp-1',
-      },
-    ],
-    createdAt: '2026-11-06T10:15:00Z',
-    updatedAt: '2026-11-06T10:15:00Z',
-  },
-  {
-    id: 'doc-15',
-    title: 'Квитанция BrowserStack Automate ($249 USD)',
-    fileName: 'browserstack-automate-receipt-249usd.json',
-    extension: 'json',
-    mimeType: 'application/json',
-    sizeBytes: 1420,
-    category: 'act_invoice',
-    status: 'review',
-    scope: 'project',
-    projectId: 'proj-1',
-    companyId: 'comp-1',
-    taskId: 'CORE-102',
-    expenseId: 'exp-3',
-    description: 'Электронная квитанция подписки BrowserStack Automate для кроссбраузерного тестирования Lit.',
-    tags: ['Квитанция', 'BrowserStack', 'Расход', 'CORE-102'],
-    version: 1,
-    uploadedById: 'user-2',
-    textContent: JSON.stringify(
-      {
-        receiptId: 'BS-INV-2026-99412',
-        vendor: 'BrowserStack Inc.',
-        plan: 'Automate Parallel 5',
-        amount: 249,
-        currency: 'USD',
-        date: '2026-11-11',
-        project: 'CORE',
-        taskId: 'CORE-102',
-      },
-      null,
-      2
-    ),
-    versions: [
-      {
-        version: 1,
-        fileName: 'browserstack-automate-receipt-249usd.json',
-        sizeBytes: 1420,
-        mimeType: 'application/json',
-        uploadedById: 'user-2',
-        uploadedAt: '2026-11-11T09:30:00Z',
-        notes: 'Квитанция прикреплена к расходу exp-3',
-      },
-    ],
-    createdAt: '2026-11-11T09:30:00Z',
-    updatedAt: '2026-11-11T09:30:00Z',
-  },
-  {
     id: 'doc-16',
     title: 'Коммерческая лицензия IconCraft Pro (MobileForge)',
     fileName: 'iconcraft-pro-license-cert.txt',
@@ -3634,7 +2454,6 @@ export const initialDocuments: DocumentItem[] = [
     projectId: 'proj-2',
     companyId: 'comp-4',
     taskId: 'MOB-202',
-    expenseId: 'exp-5',
     description: 'Сертификат коммерческой лицензии на набор UI-иконок и иллюстраций для мобильного клиента.',
     tags: ['Лицензия', 'IconCraft', 'Расход', 'MOB-202'],
     version: 1,
@@ -3668,7 +2487,6 @@ export const initialDocuments: DocumentItem[] = [
     companyId: 'comp-1',
     source: 'Интервью с казначейством ПАО «Северный Капитал Банк» (письмо от 12.11.2026)',
     documentDate: '2026-11-12',
-    isRequirementSource: true,
     description: 'Пользовательские истории и критерии приёмки по разграничению доступа к выгрузке расчётов, счетов и журналов аудита.',
     tags: ['User Story', 'RBAC', 'Экспорт', 'Финансы'],
     version: 1,
@@ -3702,7 +2520,6 @@ export const initialDocuments: DocumentItem[] = [
     companyId: 'comp-4',
     source: 'Бизнес-анализ MobileForge (Встреча продукта 14.11.2026)',
     documentDate: '2026-11-14',
-    isRequirementSource: true,
     description: 'Сводный анализ функциональных разрывов, рисков биометрического входа Passkeys и конфликтов оффлайн-очереди.',
     tags: ['Анализ функциональности', 'WebAuthn', 'Passkeys', 'Offline'],
     version: 1,
@@ -3722,133 +2539,350 @@ export const initialDocuments: DocumentItem[] = [
     createdAt: '2026-11-14T10:15:00Z',
     updatedAt: '2026-11-14T10:15:00Z',
   },
-];
-
-export const initialRequirements: ProjectRequirement[] = [
   {
-    id: 'req-101',
+    id: 'doc-19',
+    title: 'Матрица метрик автотестов Core Platform (неделя 47)',
+    fileName: 'qa-metrics-week47.xlsx',
+    extension: 'xlsx',
+    mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    sizeBytes: 188416,
+    category: 'report',
+    status: 'review',
+    scope: 'project',
     projectId: 'proj-1',
-    code: 'FR-01',
-    type: 'functional',
-    title: 'Двухуровневое распределённое кэширование и инвалидация через Pub/Sub',
-    description:
-      'API Gateway и микросервисы Core 3.0 должны кэшировать горячие чтения в L1 (LRU in-memory) и L2 (Redis Cluster) с согласованной инвалидацией событий в пределах 50 мс.',
-    category: 'Кэширование и API',
-    priority: 'critical',
-    status: 'in_progress',
-    acceptanceCriteria: [
-      'Снижение нагрузки на PostgreSQL не менее чем на 70% при чтении карточек проектов и задач',
-      'Публикация событий инвалидации через Redis Pub/Sub с fallback TTL <= 60 сек',
-      'Все контракты gRPC-Web соответствуют OpenAPI/Protobuf схеме Gateway v2.1',
+    companyId: 'comp-1',
+    description: 'Экспорт метрик автотестов: покрытие, стабильность сьютов, распределение задержек.',
+    tags: ['Метрики', 'QA', 'Core Platform'],
+    version: 1,
+    uploadedById: 'user-5',
+    versions: [
+      {
+        version: 1,
+        fileName: 'qa-metrics-week47.xlsx',
+        sizeBytes: 188416,
+        mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        uploadedById: 'user-5',
+        uploadedAt: '2026-11-20T14:05:00Z',
+        notes: 'Экспорт из CI-дашборда',
+      },
     ],
-    linkedKnowledgeIds: ['kb-101'],
-    sourceDocumentId: 'doc-4',
-    createdAt: '2026-11-01T10:00:00Z',
-    updatedAt: '2026-11-10T14:30:00Z',
-  },
-  {
-    id: 'req-102',
-    projectId: 'proj-1',
-    code: 'NFR-01',
-    type: 'non_functional',
-    title: 'Латентность чтения p95 < 120 мс при нагрузке до 10 000 RPS',
-    description:
-      'В технологических окнах банка ПАО «Северный Капитал» критичные read-эндпоинты обязаны укладываться в SLA p95 < 120 мс и подтверждаться нагрузочным протоколом.',
-    category: 'Производительность и SLA',
-    priority: 'critical',
-    status: 'approved',
-    acceptanceCriteria: [
-      'p95 latency API Gateway <= 120 мс, p99 <= 220 мс по результатам k6/JMeter теста',
-      'Присутствует нагрузочный протокол для приёмки этапа заказчиком',
-    ],
-    linkedKnowledgeIds: ['kb-101', 'kb-108'],
-    sourceDocumentId: 'doc-4',
-    createdAt: '2026-11-01T10:30:00Z',
-    updatedAt: '2026-11-11T16:45:00Z',
-  },
-  {
-    id: 'req-103',
-    projectId: 'proj-1',
-    code: 'NFR-02',
-    type: 'non_functional',
-    title: 'Ограничение initial JS-бандла UI-библиотеки Lit до < 80 KB (gzip)',
-    description:
-      'Модульная архитектура Lit-компонентов с CSS-модулями и Rollup tree-shaking должна обеспечивать быстрый TTI без полифилов и тяжёлых фреймворков.',
-    category: 'Frontend-производительность',
-    priority: 'high',
-    status: 'in_progress',
-    acceptanceCriteria: [
-      'Суммарный initial gzip JS bundle <= 80 KB',
-      'Поддержка тем Light, Dark и Cyberpunk без FOUC при переключении',
-    ],
-    linkedKnowledgeIds: ['kb-102'],
-    sourceDocumentId: 'doc-4',
-    createdAt: '2026-11-02T09:00:00Z',
-    updatedAt: '2026-11-11T09:20:00Z',
-  },
-  {
-    id: 'req-104',
-    projectId: 'proj-1',
-    code: 'FR-02',
-    type: 'functional',
-    title: 'Контролируемый экспорт калькуляций и счетов с записью в аудит',
-    description:
-      'Финансовый контролёр заказчика выгружает согласованные калькуляции и счета в XLSX/CSV с проверкой права finance:calculation:export и выделением non-billable строк (0 ₽).',
-    category: 'Финансы и Аудит',
-    priority: 'high',
-    status: 'approved',
-    acceptanceCriteria: [
-      'Кнопка экспорта доступна только при наличии права finance:calculation:export',
-      'Небиллингуемые позиции (0 ₽) помечаются явным признаком в таблице выгрузки',
-      'Каждая выгрузка фиксируется в журнале аудита с userId и временем операции',
-    ],
-    linkedKnowledgeIds: ['kb-108'],
-    sourceDocumentId: 'doc-17',
-    createdAt: '2026-11-12T16:00:00Z',
-    updatedAt: '2026-11-12T16:00:00Z',
-  },
-  {
-    id: 'req-201',
-    projectId: 'proj-2',
-    code: 'FR-01',
-    type: 'functional',
-    title: 'Оффлайн-очередь изменений задач в IndexedDB с автосинхронизацией',
-    description:
-      'Мобильный клиент должен сохранять все изменения пользователя локально при потере сети и выполнять идемпотентную синхронизацию при восстановлении соединения.',
-    category: 'Оффлайн и синхронизация',
-    priority: 'high',
-    status: 'approved',
-    acceptanceCriteria: [
-      'Фоновая синхронизация черновиков каждые 90 сек при наличии сети',
-      'Компактный неблокирующий баннер статуса синхронизации без потери введённых данных',
-    ],
-    linkedKnowledgeIds: ['kb-103', 'kb-106'],
-    sourceDocumentId: 'doc-8',
-    createdAt: '2026-10-28T12:00:00Z',
-    updatedAt: '2026-10-28T12:00:00Z',
-  },
-  {
-    id: 'req-401',
-    projectId: 'proj-4',
-    code: 'FR-01',
-    type: 'functional',
-    title: 'Почасовые витрины SLA на базе AggregatingMergeTree',
-    description:
-      'Аналитический контур должен агрегировать телеметрию событий по project_id и hour_bucket с расчётом квантиля p95 задержек.',
-    category: 'Витрины данных',
-    priority: 'high',
-    status: 'verified',
-    acceptanceCriteria: [
-      'Материализованное представление mv_sla_hourly использует AggregatingMergeTree с quantileState(0.95)',
-      'Партиционирование таблиц фактов настроено по месяцам toYYYYMM(event_time)',
-    ],
-    linkedKnowledgeIds: ['kb-105'],
-    sourceDocumentId: 'doc-7',
-    createdAt: '2026-10-30T13:15:00Z',
-    updatedAt: '2026-11-01T10:00:00Z',
+    createdAt: '2026-11-20T14:05:00Z',
+    updatedAt: '2026-11-20T14:05:00Z',
   },
 ];
 
+export const initialBlogPosts: BlogPost[] = [
+  {
+    id: 'blog-101',
+    title: 'Как мы перевели интерфейс Core Platform на Shadow DOM и чистые CSS-модули',
+    subtitle: 'Опыт миграции 40+ экранов на веб-компоненты Lit: изоляция стилей, темизация скроллбаров и ускорение сборки esbuild в 3 раза.',
+    content: `## Почему мы отказались от тяжёлого рантайма
+
+Когда число экранов в **ProjectFlow** перевалило за сорок, поддержка монолитных стилей превратилась в постоянную борьбу за специфичность селекторов. Мы решили перенести весь UI на стандартные **Web Components (Lit)** с нативной изоляцией через CSS-модули.
+
+> Главный принцип новой дизайн-системы: *компонент владеет своей вёрсткой и переменными, а глобальная тема управляет только корневыми токенами на \`<html>\`.*
+
+### Что изменилось в цифрах
+
+| Метрика сборки | До миграции | После перехода на Lit + esbuild | Прирост |
+| :--- | :---: | :---: | ---: |
+| Время холодной сборки | 14.2 сек | 3.8 сек | **-73%** |
+| Размер JS-бандла (gzip) | 412 КБ | 164 КБ | **-60%** |
+| Переключение темы (Dark → Cyberpunk) | 95 мс | 4 мс | **24x** |
+
+---
+
+### Приём дня: типографика и таблицы
+
+1. Все денежные суммы и даты оформляем через \`font-variant-numeric: tabular-nums\` — колонки больше не «прыгают» при сортировке.
+2. Заменили россыпь разноцветных пилюль в карточках на спокойные текстовые разделители \`·\`.
+3. Каждый новый компонент сразу получает собственный файл истории для встроенного [Storybook](#/storybook).
+
+\`\`\`ts
+@customElement('app-status-chip')
+export class AppStatusChip extends LitElement {
+  static styles = styles; // чистый CSSResult без Tailwind
+}
+\`\`\`
+
+### Чек-лист при ревью новых view
+- [x] Стили полос прокрутки используют \`var(--scrollbar-thumb)\` и \`var(--scrollbar-track)\`
+- [x] Все строки вынесены в словарь локализации RU/EN
+- [x] Таблицы и карточки делят одну и ту же модель фильтрации`,
+    authorId: 'user-2',
+    category: 'engineering',
+    status: 'published',
+    tags: ['Lit', 'CSS Modules', 'Architecture', 'Frontend'],
+    projectId: 'proj-1',
+    featured: true,
+    likedByUserIds: ['user-1', 'user-3', 'user-4', 'user-6', 'user-8'],
+    bookmarkedByUserIds: ['user-1', 'user-4'],
+    viewsCount: 142,
+    comments: [
+      {
+        id: 'bcom-101-1',
+        postId: 'blog-101',
+        authorId: 'user-1',
+        text: 'Отличный разбор! Переход на CSS-модули полностью снял проблему конфликтов стилей в модальных порталах.',
+        createdAt: '2026-11-16T11:20:00Z',
+      },
+      {
+        id: 'bcom-101-2',
+        postId: 'blog-101',
+        authorId: 'user-6',
+        text: 'Особенно радует падение времени сборки — локальные перезапуски теперь почти мгновенные.',
+        createdAt: '2026-11-16T14:05:00Z',
+      },
+      {
+        id: 'bcom-101-3',
+        postId: 'blog-101',
+        authorId: 'user-4',
+        replyToId: 'bcom-101-1',
+        quote: true,
+        text: 'По порталам полностью согласен: изоляция стилей сняла и конфликт скроллбаров в модалках.',
+        createdAt: '2026-11-16T12:40:00Z',
+      },
+      {
+        id: 'bcom-101-4',
+        postId: 'blog-101',
+        authorId: 'user-6',
+        replyToId: 'bcom-101-3',
+        quote: true,
+        text: 'Тоже заметила: после перехода сборка перезапускается почти мгновенно, и ответ виден в треде.',
+        createdAt: '2026-11-17T10:15:00Z',
+      },
+    ],
+    publishedAt: '2026-11-16T09:30:00Z',
+    createdAt: '2026-11-15T18:10:00Z',
+    updatedAt: '2026-11-16T09:30:00Z',
+  },
+  {
+    id: 'blog-102',
+    title: 'Пять принципов проектирования форм и таблиц без визуального шума',
+    subtitle: 'Почему отказ от лишних бейджей и наслоения фонов делает корпоративный интерфейс быстрее и спокойнее для глаз.',
+    content: `## Усталость от «конфетти из бейджей»
+
+В B2B-системах пользователи проводят по 6–8 часов в день. Когда каждая строка таблицы или карточка контакта обвешана пятью яркими капсулами-пилюлями, взгляд теряет точку фокуса — внимание распыляется на декор вместо данных.
+
+### Три правила, которые мы закрепили в команде дизайна
+
+- **Один главный акцент на блок.** В шапке карточки живёт только статус или роль, остальные атрибуты идут чистым текстом через разделитель \`·\`.
+- **Выравнивание через ghost-лейблы.** Переключатели рядом с полями ввода выравниваются по сетке без подбора пикселей вручную.
+- **Контекст важнее общих оценок.** Вместо декоративных «индексов здоровья» мы показываем фактические цифры: просроченные дни, процент оплаты счёта, число участников.
+
+> *«Хороший корпоративный интерфейс не пытается развлечь — он экономит секунды на каждом клике и не утомляет к вечеру.»*
+
+---
+
+Почитать живые примеры паттернов можно в разделе [Design Tokens](#/design-tokens) или прямо в карточках раздела Контакты.`,
+    authorId: 'user-4',
+    category: 'design',
+    status: 'published',
+    tags: ['UX', 'Design System', 'Typography', 'UI'],
+    projectId: 'proj-1',
+    featured: true,
+    likedByUserIds: ['user-1', 'user-2', 'user-5', 'user-7'],
+    bookmarkedByUserIds: ['user-2', 'user-8'],
+    viewsCount: 98,
+    comments: [
+      {
+        id: 'bcom-102-1',
+        postId: 'blog-102',
+        authorId: 'user-7',
+        text: 'Подтверждаю по обратной связи от финансистов: таблицы счетов и контактов стали читаться в два раза быстрее.',
+        createdAt: '2026-11-14T16:40:00Z',
+      },
+      {
+        id: 'bcom-102-2',
+        postId: 'blog-102',
+        authorId: 'user-5',
+        replyToId: 'bcom-102-1',
+        quote: true,
+        text: 'У бухгалтеров тот же отклик — особенно на колонках с суммами в моноширинном наборе.',
+        createdAt: '2026-11-15T09:25:00Z',
+      },
+    ],
+    publishedAt: '2026-11-14T12:00:00Z',
+    createdAt: '2026-11-13T17:00:00Z',
+    updatedAt: '2026-11-14T12:00:00Z',
+  },
+  {
+    id: 'blog-103',
+    title: 'RFC 5545 на человеческом языке: зачем мы сделали визуальный редактор повторений',
+    subtitle: 'Как превратить сложный стандарт RRULE в понятный конструктор для менеджеров и бухгалтерии — от «каждого буднего дня» до «пятницы 13-го».',
+    content: `## Проблема: мощный стандарт, неудобный синтаксис
+
+Напоминания о продлении договоров, закрытии актов и регламентных проверках требуют нетривиальных правил: *«последний рабочий день месяца»*, *«раз в квартал 1-го числа»* или даже классический тест-кейс *«пятница 13-е»*.
+
+Заставлять сотрудников вручную писать \`RRULE:FREQ=MONTHLY;BYDAY=FR;BYMONTHDAY=13\` — верный способ получить ошибки в расписании.
+
+### Как работает наш визуальный конструктор
+
+1. **Двусторонний парсер** мгновенно разбирает строку RFC 5545 при открытии модального окна.
+2. **Человеческая расшифровка** переводит правило в обычную фразу в реальном времени.
+3. **Предпросмотр ближайших дат** сразу показывает следующие 5 срабатываний, чтобы пользователь убедился в точности расписания.
+
+\`\`\`text
+RRULE:FREQ=MONTHLY;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=-1
+→ Каждый месяц: последний рабочий день периода
+\`\`\`
+
+### Поддерживаемые модификаторы RFC 5545
+- \`FREQ\` от минут до лет и \`INTERVAL\`
+- \`BYDAY\` с порядковыми номерами (\`1MO\`, \`-1FR\`)
+- \`BYMONTHDAY\`, \`BYMONTH\`, \`BYYEARDAY\`, \`BYWEEKNO\`
+- \`BYSETPOS\`, \`COUNT\`, \`UNTIL\` и \`WKST\``,
+    authorId: 'user-1',
+    category: 'product',
+    status: 'published',
+    tags: ['RFC 5545', 'Reminders', 'Product', 'UX'],
+    projectId: 'proj-1',
+    featured: false,
+    likedByUserIds: ['user-2', 'user-3', 'user-6'],
+    bookmarkedByUserIds: ['user-3'],
+    viewsCount: 115,
+    comments: [],
+    publishedAt: '2026-11-12T10:15:00Z',
+    createdAt: '2026-11-11T19:45:00Z',
+    updatedAt: '2026-11-12T10:15:00Z',
+  },
+  {
+    id: 'blog-104',
+    title: 'Релиз CRM 2.4: отдельные реестры Счетов и Контактов, каналы в проектном чате',
+    subtitle: 'Обзор ноябрьского обновления: сквозная навигация между договорами, счетами и платежами, а также архивируемые каналы внутри проектов.',
+    content: `## Что вошло в ноябрьский релиз
+
+Команда закрыла три крупных запроса от руководителей проектов, менеджеров по работе с клиентами и финансового отдела.
+
+### 1. Реестр «Счета» под договорами
+Теперь не нужно заходить в каждый договор по очереди, чтобы проверить дебиторку:
+- Быстрый фильтр **просроченных счетов** в один клик
+- Прогресс-бар оплаты по каждому счёту в реальном времени
+- Прямой переход к договору, контрагенту и связанной калькуляции
+
+### 2. Единый справочник «Контакты»
+Все контактные лица контрагентов собраны в одном месте с мгновенным копированием телефона и email, поиском по должности и отметкой основного контакта.
+
+### 3. Каналы внутри проектного чата
+Участники проекта могут создавать тематические каналы (\`#архитектура\`, \`#релизы\`, \`#дизайн\`), архивировать закрытые ветки обсуждений и возвращаться к ним без удаления истории.
+
+---
+
+### План на следующий спринт
+- [x] Сквозные детальные страницы для платежей, расходов и записей времени
+- [x] Корпоративный блог сотрудников с поддержкой Markdown
+- [ ] Экспорт аналитических сводок с фильтрацией по кварталам`,
+    authorId: 'user-5',
+    category: 'release',
+    status: 'published',
+    tags: ['Release', 'CRM', 'Invoices', 'Chat'],
+    projectId: 'proj-3',
+    featured: false,
+    likedByUserIds: ['user-1', 'user-2', 'user-4', 'user-7', 'user-8'],
+    bookmarkedByUserIds: ['user-5', 'user-7'],
+    viewsCount: 184,
+    comments: [
+      {
+        id: 'bcom-104-1',
+        postId: 'blog-104',
+        authorId: 'user-3',
+        text: 'Каналы в чате — топ, наконец-то отделили обсуждение релизов от ежедневного стендапа!',
+        createdAt: '2026-11-10T15:30:00Z',
+      },
+      {
+        id: 'bcom-104-2',
+        postId: 'blog-104',
+        authorId: 'user-1',
+        replyToId: 'bcom-104-1',
+        quote: true,
+        text: 'Поддерживаю: в канале релизов теперь видно историю решений, а не переписку стендапа.',
+        createdAt: '2026-11-10T16:10:00Z',
+      },
+    ],
+    publishedAt: '2026-11-10T09:00:00Z',
+    createdAt: '2026-11-09T20:00:00Z',
+    updatedAt: '2026-11-10T09:00:00Z',
+  },
+  {
+    id: 'blog-105',
+    title: 'Как у нас проходят инженерные демо по пятницам — и почему слайды запрещены',
+    subtitle: 'Делимся форматом внутренних 20-минутных показов кода и живых фич без презентаций и формальных отчётов.',
+    content: `## Правило трёх минут до первого клика
+
+Полгода назад наши пятничные демо занимали полтора часа и превращались в чтение буллетов со слайдов. Мы пересмотрели формат и ввели одно жёсткое правило: **никаких презентаций — только работающий интерфейс, терминал или открытый PR.**
+
+### Что изменилось в культуре команды
+- Разработчики стали охотнее показывать *недоделанные прототипы* на ранней стадии и получать фидбек до релиза.
+- Продакты и дизайнеры видят реальное поведение граничных состояний (пустые списки, длинные имена, узкие экраны).
+- Средняя длительность встречи сократилась с 85 до **35 минут**, а вовлечённость выросла вдвое.
+
+> Хорошая дискуссия начинается в тот момент, когда кто-то нажимает кнопку в живом браузере и говорит: «Смотрите, а если ввести сюда 500 символов…»
+
+Если вы только присоединились к команде — смело бронируйте 5-минутный слот на следующей неделе, даже с небольшим техническим улучшением!`,
+    authorId: 'user-6',
+    category: 'culture',
+    status: 'published',
+    tags: ['Culture', 'Team', 'Demo', 'Workflow'],
+    featured: false,
+    likedByUserIds: ['user-1', 'user-2', 'user-4'],
+    bookmarkedByUserIds: [],
+    viewsCount: 73,
+    comments: [],
+    publishedAt: '2026-11-06T14:20:00Z',
+    createdAt: '2026-11-06T11:00:00Z',
+    updatedAt: '2026-11-06T14:20:00Z',
+  },
+  {
+    id: 'blog-106',
+    title: 'Чек-лист безопасного деплоя миграций PostgreSQL без даунтайма (черновик)',
+    subtitle: 'Практическое руководство для бэкенд-команды: Expand & Contract, блокировки ALTER TABLE и проверка планов запросов.',
+    content: `## Зачем нужен Expand & Contract
+
+Прямое переименование или удаление колонки в работающем кластере под нагрузкой приводит к падению старых подов в момент rolling update.
+
+### Двухфазный порядок выкладки
+1. **Expand:** добавляем новую колонку как \`NULLABLE\`, начинаем писать в оба поля.
+2. **Backfill:** переносим исторические данные небольшими батчами по 5 000 строк с паузой 50 мс.
+3. **Switch & Contract:** переключаем чтение, ждём сутки и удаляем устаревшее поле.
+
+\`\`\`sql
+-- Безопасное добавление индекса без блокировки записи
+CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_invoices_contract_due
+  ON invoices (contract_id, due_date);
+\`\`\`
+
+### TODO до публикации статьи
+- [ ] Добавить примеры мониторинга \`pg_stat_activity\` для обнаружения долгих lock-очередей
+- [ ] Согласовать финальные таймауты \`lock_timeout = '2s'\` с SRE-командой`,
+    authorId: 'user-3',
+    category: 'tutorial',
+    status: 'draft',
+    tags: ['PostgreSQL', 'Migrations', 'Zero-Downtime', 'Backend'],
+    projectId: 'proj-1',
+    featured: false,
+    likedByUserIds: [],
+    bookmarkedByUserIds: ['user-3'],
+    viewsCount: 12,
+    comments: [],
+    createdAt: '2026-11-18T16:40:00Z',
+    updatedAt: '2026-11-18T17:15:00Z',
+  },
+];
+const REMINDER_SEED_ANCHOR = new Date(2026, 10, 19);
+
+function seedDayDelta(): number {
+  const now = new Date();
+  const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.round((todayMidnight.getTime() - REMINDER_SEED_ANCHOR.getTime()) / 86400000);
+}
+function shiftSeedDate(value: string | undefined, days: number): string | undefined {
+  if (!value) return value;
+  const m = /^(\d{4})-(\d{2})-(\d{2})(.*)$/.exec(value);
+  if (!m) return value;
+  const shifted = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]) + days);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${shifted.getFullYear()}-${pad(shifted.getMonth() + 1)}-${pad(shifted.getDate())}${m[4]}`;
+}
 function seedRec(
   templateCode: string,
   rruleStr: string,
@@ -3867,7 +2901,6 @@ function seedRec(
     occurrenceCount: opts.occurrenceCount,
   });
 }
-
 const reminderSeeds: Reminder[] = [
   {
     id: 'rem-2',
@@ -4245,27 +3278,6 @@ const reminderSeeds: Reminder[] = [
     updatedAt: '2026-11-15T10:00:00Z',
   },
 ];
-
-// Seed dates are authored around 2026-11-19. Shifting every seed date by the day
-// delta from that anchor keeps the demo pattern (overdue / due today / upcoming)
-// valid as real time passes, instead of letting every seed become overdue.
-const REMINDER_SEED_ANCHOR = new Date(2026, 10, 19);
-
-function seedDayDelta(): number {
-  const now = new Date();
-  const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  return Math.round((todayMidnight.getTime() - REMINDER_SEED_ANCHOR.getTime()) / 86400000);
-}
-
-function shiftSeedDate(value: string | undefined, days: number): string | undefined {
-  if (!value) return value;
-  const m = /^(\d{4})-(\d{2})-(\d{2})(.*)$/.exec(value);
-  if (!m) return value;
-  const shifted = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]) + days);
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${shifted.getFullYear()}-${pad(shifted.getMonth() + 1)}-${pad(shifted.getDate())}${m[4]}`;
-}
-
 function shiftReminderSeedsToToday(seeds: Reminder[]): Reminder[] {
   const days = seedDayDelta();
   if (days === 0) return seeds.map((rem) => ({ ...rem }));
@@ -4283,351 +3295,8 @@ function shiftReminderSeedsToToday(seeds: Reminder[]): Reminder[] {
     },
   }));
 }
-
 export const initialReminders: Reminder[] = shiftReminderSeedsToToday(reminderSeeds);
 
-export const initialBlogPosts: BlogPost[] = [
-  {
-    id: 'blog-101',
-    title: 'Как мы перевели интерфейс Core Platform на Shadow DOM и чистые CSS-модули',
-    subtitle: 'Опыт миграции 40+ экранов на веб-компоненты Lit: изоляция стилей, темизация скроллбаров и ускорение сборки esbuild в 3 раза.',
-    content: `## Почему мы отказались от тяжёлого рантайма
-
-Когда число экранов в **ProjectFlow** перевалило за сорок, поддержка монолитных стилей превратилась в постоянную борьбу за специфичность селекторов. Мы решили перенести весь UI на стандартные **Web Components (Lit)** с нативной изоляцией через CSS-модули.
-
-> Главный принцип новой дизайн-системы: *компонент владеет своей вёрсткой и переменными, а глобальная тема управляет только корневыми токенами на \`<html>\`.*
-
-### Что изменилось в цифрах
-
-| Метрика сборки | До миграции | После перехода на Lit + esbuild | Прирост |
-| :--- | :---: | :---: | ---: |
-| Время холодной сборки | 14.2 сек | 3.8 сек | **-73%** |
-| Размер JS-бандла (gzip) | 412 КБ | 164 КБ | **-60%** |
-| Переключение темы (Dark → Cyberpunk) | 95 мс | 4 мс | **24x** |
-
----
-
-### Приём дня: типографика и таблицы
-
-1. Все денежные суммы и даты оформляем через \`font-variant-numeric: tabular-nums\` — колонки больше не «прыгают» при сортировке.
-2. Заменили россыпь разноцветных пилюль в карточках на спокойные текстовые разделители \`·\`.
-3. Каждый новый компонент сразу получает собственный файл истории для встроенного [Storybook](#/storybook).
-
-\`\`\`ts
-@customElement('app-status-chip')
-export class AppStatusChip extends LitElement {
-  static styles = styles; // чистый CSSResult без Tailwind
-}
-\`\`\`
-
-### Чек-лист при ревью новых view
-- [x] Стили полос прокрутки используют \`var(--scrollbar-thumb)\` и \`var(--scrollbar-track)\`
-- [x] Все строки вынесены в словарь локализации RU/EN
-- [x] Таблицы и карточки делят одну и ту же модель фильтрации`,
-    authorId: 'user-2',
-    category: 'engineering',
-    status: 'published',
-    tags: ['Lit', 'CSS Modules', 'Architecture', 'Frontend'],
-    projectId: 'proj-1',
-    featured: true,
-    likedByUserIds: ['user-1', 'user-3', 'user-4', 'user-6', 'user-8'],
-    bookmarkedByUserIds: ['user-1', 'user-4'],
-    viewsCount: 142,
-    comments: [
-      {
-        id: 'bcom-101-1',
-        postId: 'blog-101',
-        authorId: 'user-1',
-        text: 'Отличный разбор! Переход на CSS-модули полностью снял проблему конфликтов стилей в модальных порталах.',
-        createdAt: '2026-11-16T11:20:00Z',
-      },
-      {
-        id: 'bcom-101-2',
-        postId: 'blog-101',
-        authorId: 'user-6',
-        text: 'Особенно радует падение времени сборки — локальные перезапуски теперь почти мгновенные.',
-        createdAt: '2026-11-16T14:05:00Z',
-      },
-      {
-        id: 'bcom-101-3',
-        postId: 'blog-101',
-        authorId: 'user-4',
-        replyToId: 'bcom-101-1',
-        quote: true,
-        text: 'По порталам полностью согласен: изоляция стилей сняла и конфликт скроллбаров в модалках.',
-        createdAt: '2026-11-16T12:40:00Z',
-      },
-      {
-        id: 'bcom-101-4',
-        postId: 'blog-101',
-        authorId: 'user-6',
-        replyToId: 'bcom-101-3',
-        quote: true,
-        text: 'Тоже заметила: после перехода сборка перезапускается почти мгновенно, и ответ виден в треде.',
-        createdAt: '2026-11-17T10:15:00Z',
-      },
-    ],
-    publishedAt: '2026-11-16T09:30:00Z',
-    createdAt: '2026-11-15T18:10:00Z',
-    updatedAt: '2026-11-16T09:30:00Z',
-  },
-  {
-    id: 'blog-102',
-    title: 'Пять принципов проектирования форм и таблиц без визуального шума',
-    subtitle: 'Почему отказ от лишних бейджей и наслоения фонов делает корпоративный интерфейс быстрее и спокойнее для глаз.',
-    content: `## Усталость от «конфетти из бейджей»
-
-В B2B-системах пользователи проводят по 6–8 часов в день. Когда каждая строка таблицы или карточка контакта обвешана пятью яркими капсулами-пилюлями, взгляд теряет точку фокуса — внимание распыляется на декор вместо данных.
-
-### Три правила, которые мы закрепили в команде дизайна
-
-- **Один главный акцент на блок.** В шапке карточки живёт только статус или роль, остальные атрибуты идут чистым текстом через разделитель \`·\`.
-- **Выравнивание через ghost-лейблы.** Переключатели рядом с полями ввода выравниваются по сетке без подбора пикселей вручную.
-- **Контекст важнее общих оценок.** Вместо декоративных «индексов здоровья» мы показываем фактические цифры: просроченные дни, процент оплаты счёта, число участников.
-
-> *«Хороший корпоративный интерфейс не пытается развлечь — он экономит секунды на каждом клике и не утомляет к вечеру.»*
-
----
-
-Почитать живые примеры паттернов можно в разделе [Design Tokens](#/design-tokens) или прямо в карточках раздела Контакты.`,
-    authorId: 'user-4',
-    category: 'design',
-    status: 'published',
-    tags: ['UX', 'Design System', 'Typography', 'UI'],
-    projectId: 'proj-1',
-    featured: true,
-    likedByUserIds: ['user-1', 'user-2', 'user-5', 'user-7'],
-    bookmarkedByUserIds: ['user-2', 'user-8'],
-    viewsCount: 98,
-    comments: [
-      {
-        id: 'bcom-102-1',
-        postId: 'blog-102',
-        authorId: 'user-7',
-        text: 'Подтверждаю по обратной связи от финансистов: таблицы счетов и контактов стали читаться в два раза быстрее.',
-        createdAt: '2026-11-14T16:40:00Z',
-      },
-      {
-        id: 'bcom-102-2',
-        postId: 'blog-102',
-        authorId: 'user-5',
-        replyToId: 'bcom-102-1',
-        quote: true,
-        text: 'У бухгалтеров тот же отклик — особенно на колонках с суммами в моноширинном наборе.',
-        createdAt: '2026-11-15T09:25:00Z',
-      },
-    ],
-    publishedAt: '2026-11-14T12:00:00Z',
-    createdAt: '2026-11-13T17:00:00Z',
-    updatedAt: '2026-11-14T12:00:00Z',
-  },
-  {
-    id: 'blog-103',
-    title: 'RFC 5545 на человеческом языке: зачем мы сделали визуальный редактор повторений',
-    subtitle: 'Как превратить сложный стандарт RRULE в понятный конструктор для менеджеров и бухгалтерии — от «каждого буднего дня» до «пятницы 13-го».',
-    content: `## Проблема: мощный стандарт, неудобный синтаксис
-
-Напоминания о продлении договоров, закрытии актов и регламентных проверках требуют нетривиальных правил: *«последний рабочий день месяца»*, *«раз в квартал 1-го числа»* или даже классический тест-кейс *«пятница 13-е»*.
-
-Заставлять сотрудников вручную писать \`RRULE:FREQ=MONTHLY;BYDAY=FR;BYMONTHDAY=13\` — верный способ получить ошибки в расписании.
-
-### Как работает наш визуальный конструктор
-
-1. **Двусторонний парсер** мгновенно разбирает строку RFC 5545 при открытии модального окна.
-2. **Человеческая расшифровка** переводит правило в обычную фразу в реальном времени.
-3. **Предпросмотр ближайших дат** сразу показывает следующие 5 срабатываний, чтобы пользователь убедился в точности расписания.
-
-\`\`\`text
-RRULE:FREQ=MONTHLY;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=-1
-→ Каждый месяц: последний рабочий день периода
-\`\`\`
-
-### Поддерживаемые модификаторы RFC 5545
-- \`FREQ\` от минут до лет и \`INTERVAL\`
-- \`BYDAY\` с порядковыми номерами (\`1MO\`, \`-1FR\`)
-- \`BYMONTHDAY\`, \`BYMONTH\`, \`BYYEARDAY\`, \`BYWEEKNO\`
-- \`BYSETPOS\`, \`COUNT\`, \`UNTIL\` и \`WKST\``,
-    authorId: 'user-1',
-    category: 'product',
-    status: 'published',
-    tags: ['RFC 5545', 'Reminders', 'Product', 'UX'],
-    projectId: 'proj-1',
-    featured: false,
-    likedByUserIds: ['user-2', 'user-3', 'user-6'],
-    bookmarkedByUserIds: ['user-3'],
-    viewsCount: 115,
-    comments: [],
-    publishedAt: '2026-11-12T10:15:00Z',
-    createdAt: '2026-11-11T19:45:00Z',
-    updatedAt: '2026-11-12T10:15:00Z',
-  },
-  {
-    id: 'blog-104',
-    title: 'Релиз CRM 2.4: отдельные реестры Счетов и Контактов, каналы в проектном чате',
-    subtitle: 'Обзор ноябрьского обновления: сквозная навигация между договорами, счетами и платежами, а также архивируемые каналы внутри проектов.',
-    content: `## Что вошло в ноябрьский релиз
-
-Команда закрыла три крупных запроса от руководителей проектов, менеджеров по работе с клиентами и финансового отдела.
-
-### 1. Реестр «Счета» под договорами
-Теперь не нужно заходить в каждый договор по очереди, чтобы проверить дебиторку:
-- Быстрый фильтр **просроченных счетов** в один клик
-- Прогресс-бар оплаты по каждому счёту в реальном времени
-- Прямой переход к договору, контрагенту и связанной калькуляции
-
-### 2. Единый справочник «Контакты»
-Все контактные лица контрагентов собраны в одном месте с мгновенным копированием телефона и email, поиском по должности и отметкой основного контакта.
-
-### 3. Каналы внутри проектного чата
-Участники проекта могут создавать тематические каналы (\`#архитектура\`, \`#релизы\`, \`#дизайн\`), архивировать закрытые ветки обсуждений и возвращаться к ним без удаления истории.
-
----
-
-### План на следующий спринт
-- [x] Сквозные детальные страницы для платежей, расходов и записей времени
-- [x] Корпоративный блог сотрудников с поддержкой Markdown
-- [ ] Экспорт аналитических сводок с фильтрацией по кварталам`,
-    authorId: 'user-5',
-    category: 'release',
-    status: 'published',
-    tags: ['Release', 'CRM', 'Invoices', 'Chat'],
-    projectId: 'proj-3',
-    featured: false,
-    likedByUserIds: ['user-1', 'user-2', 'user-4', 'user-7', 'user-8'],
-    bookmarkedByUserIds: ['user-5', 'user-7'],
-    viewsCount: 184,
-    comments: [
-      {
-        id: 'bcom-104-1',
-        postId: 'blog-104',
-        authorId: 'user-3',
-        text: 'Каналы в чате — топ, наконец-то отделили обсуждение релизов от ежедневного стендапа!',
-        createdAt: '2026-11-10T15:30:00Z',
-      },
-      {
-        id: 'bcom-104-2',
-        postId: 'blog-104',
-        authorId: 'user-1',
-        replyToId: 'bcom-104-1',
-        quote: true,
-        text: 'Поддерживаю: в канале релизов теперь видно историю решений, а не переписку стендапа.',
-        createdAt: '2026-11-10T16:10:00Z',
-      },
-    ],
-    publishedAt: '2026-11-10T09:00:00Z',
-    createdAt: '2026-11-09T20:00:00Z',
-    updatedAt: '2026-11-10T09:00:00Z',
-  },
-  {
-    id: 'blog-105',
-    title: 'Как у нас проходят инженерные демо по пятницам — и почему слайды запрещены',
-    subtitle: 'Делимся форматом внутренних 20-минутных показов кода и живых фич без презентаций и формальных отчётов.',
-    content: `## Правило трёх минут до первого клика
-
-Полгода назад наши пятничные демо занимали полтора часа и превращались в чтение буллетов со слайдов. Мы пересмотрели формат и ввели одно жёсткое правило: **никаких презентаций — только работающий интерфейс, терминал или открытый PR.**
-
-### Что изменилось в культуре команды
-- Разработчики стали охотнее показывать *недоделанные прототипы* на ранней стадии и получать фидбек до релиза.
-- Продакты и дизайнеры видят реальное поведение граничных состояний (пустые списки, длинные имена, узкие экраны).
-- Средняя длительность встречи сократилась с 85 до **35 минут**, а вовлечённость выросла вдвое.
-
-> Хорошая дискуссия начинается в тот момент, когда кто-то нажимает кнопку в живом браузере и говорит: «Смотрите, а если ввести сюда 500 символов…»
-
-Если вы только присоединились к команде — смело бронируйте 5-минутный слот на следующей неделе, даже с небольшим техническим улучшением!`,
-    authorId: 'user-6',
-    category: 'culture',
-    status: 'published',
-    tags: ['Culture', 'Team', 'Demo', 'Workflow'],
-    featured: false,
-    likedByUserIds: ['user-1', 'user-2', 'user-4'],
-    bookmarkedByUserIds: [],
-    viewsCount: 73,
-    comments: [],
-    publishedAt: '2026-11-06T14:20:00Z',
-    createdAt: '2026-11-06T11:00:00Z',
-    updatedAt: '2026-11-06T14:20:00Z',
-  },
-  {
-    id: 'blog-106',
-    title: 'Чек-лист безопасного деплоя миграций PostgreSQL без даунтайма (черновик)',
-    subtitle: 'Практическое руководство для бэкенд-команды: Expand & Contract, блокировки ALTER TABLE и проверка планов запросов.',
-    content: `## Зачем нужен Expand & Contract
-
-Прямое переименование или удаление колонки в работающем кластере под нагрузкой приводит к падению старых подов в момент rolling update.
-
-### Двухфазный порядок выкладки
-1. **Expand:** добавляем новую колонку как \`NULLABLE\`, начинаем писать в оба поля.
-2. **Backfill:** переносим исторические данные небольшими батчами по 5 000 строк с паузой 50 мс.
-3. **Switch & Contract:** переключаем чтение, ждём сутки и удаляем устаревшее поле.
-
-\`\`\`sql
--- Безопасное добавление индекса без блокировки записи
-CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_invoices_contract_due
-  ON invoices (contract_id, due_date);
-\`\`\`
-
-### TODO до публикации статьи
-- [ ] Добавить примеры мониторинга \`pg_stat_activity\` для обнаружения долгих lock-очередей
-- [ ] Согласовать финальные таймауты \`lock_timeout = '2s'\` с SRE-командой`,
-    authorId: 'user-3',
-    category: 'tutorial',
-    status: 'draft',
-    tags: ['PostgreSQL', 'Migrations', 'Zero-Downtime', 'Backend'],
-    projectId: 'proj-1',
-    featured: false,
-    likedByUserIds: [],
-    bookmarkedByUserIds: ['user-3'],
-    viewsCount: 12,
-    comments: [],
-    createdAt: '2026-11-18T16:40:00Z',
-    updatedAt: '2026-11-18T17:15:00Z',
-  },
-];
-
-export const initialProductionCalendars: ProductionCalendar[] = [
-  {
-    id: 'ru-2026',
-    name: 'Производственный календарь РФ (2026)',
-    region: 'RU',
-    workDays: [1, 2, 3, 4, 5],
-    standardHoursPerDay: 8,
-    entries: [
-      { date: '2026-01-01', kind: 'holiday', title: 'Новогодние каникулы' },
-      { date: '2026-01-02', kind: 'holiday', title: 'Новогодние каникулы' },
-      { date: '2026-01-05', kind: 'holiday', title: 'Новогодние каникулы' },
-      { date: '2026-01-06', kind: 'holiday', title: 'Новогодние каникулы' },
-      { date: '2026-01-07', kind: 'holiday', title: 'Рождество Христово' },
-      { date: '2026-01-08', kind: 'holiday', title: 'Новогодние каникулы' },
-      { date: '2026-01-09', kind: 'holiday', title: 'Новогодние каникулы' },
-      { date: '2026-02-23', kind: 'holiday', title: 'День защитника Отечества' },
-      { date: '2026-03-09', kind: 'holiday', title: 'Международный женский день (перенос)' },
-      { date: '2026-04-30', kind: 'shortened', title: 'Предпраздничный день', hoursDelta: -1 },
-      { date: '2026-05-01', kind: 'holiday', title: 'Праздник Весны и Труда' },
-      { date: '2026-05-08', kind: 'shortened', title: 'Предпраздничный день', hoursDelta: -1 },
-      { date: '2026-05-11', kind: 'holiday', title: 'День Победы (перенос)' },
-      { date: '2026-06-11', kind: 'shortened', title: 'Предпраздничный день', hoursDelta: -1 },
-      { date: '2026-06-12', kind: 'holiday', title: 'День России' },
-      { date: '2026-11-03', kind: 'shortened', title: 'Предпраздничный день', hoursDelta: -1 },
-      { date: '2026-11-04', kind: 'holiday', title: 'День народного единства' },
-      { date: '2026-12-31', kind: 'holiday', title: 'Выходной перед Новым годом' },
-    ],
-  },
-  {
-    id: 'intl-2026',
-    name: 'International 5×8 Calendar (2026)',
-    region: 'INTL',
-    workDays: [1, 2, 3, 4, 5],
-    standardHoursPerDay: 8,
-    entries: [
-      { date: '2026-01-01', kind: 'holiday', title: "New Year's Day" },
-      { date: '2026-05-01', kind: 'holiday', title: 'International Workers Day' },
-      { date: '2026-11-26', kind: 'holiday', title: 'Thanksgiving / Company Holiday' },
-      { date: '2026-12-24', kind: 'shortened', title: 'Christmas Eve', hoursDelta: -1 },
-      { date: '2026-12-25', kind: 'holiday', title: 'Christmas Day' },
-      { date: '2026-12-31', kind: 'shortened', title: "New Year's Eve", hoursDelta: -1 },
-    ],
-  },
-];
 
 export const initialAbsences: EmployeeAbsence[] = [
   {
@@ -4731,7 +3400,50 @@ export const initialAbsences: EmployeeAbsence[] = [
     createdAt: '2026-11-22T15:00:00Z',
   },
 ];
-
+export const initialProductionCalendars: ProductionCalendar[] = [
+  {
+    id: 'ru-2026',
+    name: 'Производственный календарь РФ (2026)',
+    region: 'RU',
+    workDays: [1, 2, 3, 4, 5],
+    standardHoursPerDay: 8,
+    entries: [
+      { date: '2026-01-01', kind: 'holiday', title: 'Новогодние каникулы' },
+      { date: '2026-01-02', kind: 'holiday', title: 'Новогодние каникулы' },
+      { date: '2026-01-05', kind: 'holiday', title: 'Новогодние каникулы' },
+      { date: '2026-01-06', kind: 'holiday', title: 'Новогодние каникулы' },
+      { date: '2026-01-07', kind: 'holiday', title: 'Рождество Христово' },
+      { date: '2026-01-08', kind: 'holiday', title: 'Новогодние каникулы' },
+      { date: '2026-01-09', kind: 'holiday', title: 'Новогодние каникулы' },
+      { date: '2026-02-23', kind: 'holiday', title: 'День защитника Отечества' },
+      { date: '2026-03-09', kind: 'holiday', title: 'Международный женский день (перенос)' },
+      { date: '2026-04-30', kind: 'shortened', title: 'Предпраздничный день', hoursDelta: -1 },
+      { date: '2026-05-01', kind: 'holiday', title: 'Праздник Весны и Труда' },
+      { date: '2026-05-08', kind: 'shortened', title: 'Предпраздничный день', hoursDelta: -1 },
+      { date: '2026-05-11', kind: 'holiday', title: 'День Победы (перенос)' },
+      { date: '2026-06-11', kind: 'shortened', title: 'Предпраздничный день', hoursDelta: -1 },
+      { date: '2026-06-12', kind: 'holiday', title: 'День России' },
+      { date: '2026-11-03', kind: 'shortened', title: 'Предпраздничный день', hoursDelta: -1 },
+      { date: '2026-11-04', kind: 'holiday', title: 'День народного единства' },
+      { date: '2026-12-31', kind: 'holiday', title: 'Выходной перед Новым годом' },
+    ],
+  },
+  {
+    id: 'intl-2026',
+    name: 'International 5×8 Calendar (2026)',
+    region: 'INTL',
+    workDays: [1, 2, 3, 4, 5],
+    standardHoursPerDay: 8,
+    entries: [
+      { date: '2026-01-01', kind: 'holiday', title: "New Year's Day" },
+      { date: '2026-05-01', kind: 'holiday', title: 'International Workers Day' },
+      { date: '2026-11-26', kind: 'holiday', title: 'Thanksgiving / Company Holiday' },
+      { date: '2026-12-24', kind: 'shortened', title: 'Christmas Eve', hoursDelta: -1 },
+      { date: '2026-12-25', kind: 'holiday', title: 'Christmas Day' },
+      { date: '2026-12-31', kind: 'shortened', title: "New Year's Eve", hoursDelta: -1 },
+    ],
+  },
+];
 export const initialExchangeRates: ExchangeRateEntry[] = [
   {
     id: 'fx-usd-2026-01',
@@ -4855,44 +3567,3 @@ export const initialExchangeRates: ExchangeRateEntry[] = [
     createdAt: '2026-11-01T09:00:00Z',
   },
 ];
-
-export const initialTimesheetWeeks: TimesheetWeekRecord[] = [
-  {
-    id: 'user-1__2026-11-09',
-    userId: 'user-1',
-    weekStart: '2026-11-09',
-    status: 'approved',
-    pinnedTaskIds: ['CORE-101', 'SEC-302'],
-    submittedAt: '2026-11-13T18:10:00Z',
-    submittedById: 'user-1',
-    reviewedAt: '2026-11-14T10:00:00Z',
-    reviewedById: 'user-8',
-    updatedAt: '2026-11-14T10:00:00Z',
-  },
-  {
-    id: 'user-2__2026-11-09',
-    userId: 'user-2',
-    weekStart: '2026-11-09',
-    status: 'submitted',
-    pinnedTaskIds: ['CORE-102', 'CORE-103'],
-    submittedAt: '2026-11-13T18:30:00Z',
-    submittedById: 'user-2',
-    updatedAt: '2026-11-13T18:30:00Z',
-  },
-  {
-    id: 'user-3__2026-11-09',
-    userId: 'user-3',
-    weekStart: '2026-11-09',
-    status: 'draft',
-    pinnedTaskIds: ['MOB-201', 'CORE-104'],
-    updatedAt: '2026-11-14T11:25:00Z',
-  },
-];
-
-
-
-
-
-
-
-

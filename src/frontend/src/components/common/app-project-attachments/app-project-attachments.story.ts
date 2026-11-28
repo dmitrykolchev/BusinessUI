@@ -70,7 +70,7 @@ export const meta: ComponentStoryMeta = {
           <app-project-attachments
             readonly
             project-id="proj-1"
-            .documentIds="${['doc-14', 'doc-15']}"
+            .documentIds="${['doc-2', 'doc-4']}"
           ></app-project-attachments>
         </div>
       `,

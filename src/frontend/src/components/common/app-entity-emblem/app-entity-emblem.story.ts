@@ -6,11 +6,10 @@ import { EntityEmblemKind } from './app-entity-emblem';
 const ALL_ENTITIES: EntityEmblemKind[] = [
   'project',
   'task',
-  'requirement',
   'company',
   'counterparty',
   'contract',
-  'calculation',
+  'document',
   'employee',
 ];
 
@@ -21,7 +20,7 @@ const meta: ComponentStoryMeta = {
   description:
     'Графический идентификатор сущности (иконка + семантический цветовой акцент) для заголовков карточек, списков и хлебных крошек.',
   propsDoc: {
-    entity: 'Тип сущности: project | task | requirement | company | counterparty | contract | calculation | employee',
+    entity: 'Тип сущности: project | task | company | counterparty | contract | document | employee',
     size: 'Размер эмблемы: xs | sm | md | lg',
     variant: 'Режим отображения: emblem (квадрат с иконкой) | pill (пилюля с подписью)',
     color: 'Опциональный CSS-цвет акцента (например, цвет проекта)',

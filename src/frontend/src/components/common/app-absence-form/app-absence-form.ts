@@ -210,7 +210,7 @@ export class AppAbsenceForm extends LitElement {
       const sch = getEmployeeSchedule(u);
       return {
         value: u.id,
-        label: `${u.name} (${sch.weeklyNormHours}${t.viewTexts.timeTracking.hoursSuffix})`,
+        label: `${u.name} (${sch.weeklyNormHours}${t.common.hoursSuffix})`,
       };
     });
 

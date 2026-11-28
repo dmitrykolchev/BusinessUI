@@ -11,27 +11,15 @@ export type StatusDomain =
   | 'counterparty'
   | 'counterpartyType'
   | 'contract'
-  | 'calculation'
-  | 'invoice'
-  | 'payment'
-  | 'paymentDirection'
-  | 'expense'
-  | 'timeEntry'
   | 'employee'
   | 'document'
-  | 'requirement'
-  | 'requirementPriority'
   | 'reminder'
   | 'reminderPriority'
   | 'blog'
   | 'dueControl'
   | 'absenceStatus'
   | 'absenceType'
-  | 'productionDay'
-  | 'timesheetWeek'
-  | 'reconciliation'
-  | 'sprint'
-  | 'decompositionStatus';
+  | 'productionDay';
 
 export interface StatusToken {
   /** Badge variant used by app-status-chip / app-badge. */
@@ -84,46 +72,6 @@ export const STATUS_TOKENS: Record<StatusDomain, Record<string, StatusToken>> = 
     completed: { variant: 'info', label: { ru: 'Исполнен', en: 'Completed' } },
     terminated: { variant: 'danger', label: { ru: 'Расторгнут', en: 'Terminated' } },
   },
-  calculation: {
-    draft: { variant: 'default', i18nPath: ['calculations', 'statuses'] },
-    sent: { variant: 'warning', i18nPath: ['calculations', 'statuses'] },
-    approved: { variant: 'success', i18nPath: ['calculations', 'statuses'] },
-    invoiced: { variant: 'info', i18nPath: ['calculations', 'statuses'] },
-    rejected: { variant: 'danger', i18nPath: ['calculations', 'statuses'] },
-  },
-  invoice: {
-    draft: { variant: 'default', i18nPath: ['invoices', 'statuses'] },
-    issued: { variant: 'info', i18nPath: ['invoices', 'statuses'] },
-    sent: { variant: 'warning', i18nPath: ['invoices', 'statuses'] },
-    partially_paid: { variant: 'warning', i18nPath: ['invoices', 'statuses'] },
-    paid: { variant: 'success', i18nPath: ['invoices', 'statuses'] },
-    overdue: { variant: 'danger', i18nPath: ['invoices', 'statuses'] },
-    cancelled: { variant: 'default', i18nPath: ['invoices', 'statuses'] },
-  },
-  payment: {
-    pending: { variant: 'warning' },
-    partial: { variant: 'warning' },
-    paid: { variant: 'success' },
-    overdue: { variant: 'danger' },
-  },
-  paymentDirection: {
-    incoming: { variant: 'success', i18nPath: ['payments', 'directions'] },
-    outgoing: { variant: 'warning', i18nPath: ['payments', 'directions'] },
-  },
-  expense: {
-    draft: { variant: 'default', i18nPath: ['expenses', 'statuses'] },
-    pending: { variant: 'warning', i18nPath: ['expenses', 'statuses'] },
-    approved: { variant: 'success', i18nPath: ['expenses', 'statuses'] },
-    reimbursed: { variant: 'info', i18nPath: ['expenses', 'statuses'] },
-    rejected: { variant: 'danger', i18nPath: ['expenses', 'statuses'] },
-    locked: { variant: 'primary', i18nPath: ['expenses', 'statuses'] },
-  },
-  timeEntry: {
-    logged: { variant: 'default', i18nPath: ['timeTracking', 'statuses'] },
-    submitted: { variant: 'warning', i18nPath: ['timeTracking', 'statuses'] },
-    approved: { variant: 'success', i18nPath: ['timeTracking', 'statuses'] },
-    locked: { variant: 'primary', i18nPath: ['timeTracking', 'statuses'] },
-  },
   employee: {
     active: { variant: 'success', label: { ru: 'В штате', en: 'Active' } },
     remote: { variant: 'info', label: { ru: 'Удалённо', en: 'Remote' } },
@@ -135,19 +83,6 @@ export const STATUS_TOKENS: Record<StatusDomain, Record<string, StatusToken>> = 
     review: { variant: 'warning', i18nPath: ['documents', 'statuses'] },
     approved: { variant: 'success', i18nPath: ['documents', 'statuses'] },
     archived: { variant: 'default', i18nPath: ['documents', 'statuses'] },
-  },
-  requirement: {
-    draft: { variant: 'default', i18nPath: ['requirements', 'statuses'] },
-    approved: { variant: 'info', i18nPath: ['requirements', 'statuses'] },
-    in_progress: { variant: 'warning', i18nPath: ['requirements', 'statuses'] },
-    implemented: { variant: 'primary', i18nPath: ['requirements', 'statuses'] },
-    verified: { variant: 'success', i18nPath: ['requirements', 'statuses'] },
-  },
-  requirementPriority: {
-    low: { variant: 'default', i18nPath: ['requirements', 'priorities'] },
-    medium: { variant: 'info', i18nPath: ['requirements', 'priorities'] },
-    high: { variant: 'warning', i18nPath: ['requirements', 'priorities'] },
-    critical: { variant: 'danger', i18nPath: ['requirements', 'priorities'] },
   },
   reminder: {
     active: { variant: 'primary', i18nPath: ['reminders', 'statuses'] },
@@ -192,31 +127,6 @@ export const STATUS_TOKENS: Record<StatusDomain, Record<string, StatusToken>> = 
     holiday: { variant: 'danger', i18nPath: ['productionCalendar', 'kinds'] },
     shortened: { variant: 'warning', i18nPath: ['productionCalendar', 'kinds'] },
     working_weekend: { variant: 'info', i18nPath: ['productionCalendar', 'kinds'] },
-  },
-  timesheetWeek: {
-    draft: { variant: 'default', i18nPath: ['timeTracking', 'weekStatuses'] },
-    submitted: { variant: 'warning', i18nPath: ['timeTracking', 'weekStatuses'] },
-    approved: { variant: 'success', i18nPath: ['timeTracking', 'weekStatuses'] },
-    rejected: { variant: 'danger', i18nPath: ['timeTracking', 'weekStatuses'] },
-  },
-  reconciliation: {
-    exact_match: { variant: 'success', i18nPath: ['payments', 'reconcileStatuses'] },
-    probable_match: { variant: 'info', i18nPath: ['payments', 'reconcileStatuses'] },
-    partial_match: { variant: 'warning', i18nPath: ['payments', 'reconcileStatuses'] },
-    duplicate: { variant: 'default', i18nPath: ['payments', 'reconcileStatuses'] },
-    unmatched: { variant: 'danger', i18nPath: ['payments', 'reconcileStatuses'] },
-  },
-  sprint: {
-    planning: { variant: 'info', i18nPath: ['sprintStatuses'] },
-    active: { variant: 'primary', i18nPath: ['sprintStatuses'] },
-    closed: { variant: 'success', i18nPath: ['sprintStatuses'] },
-  },
-  decompositionStatus: {
-    draft: { variant: 'default', i18nPath: ['decompositionStatuses'] },
-    planned: { variant: 'info', i18nPath: ['decompositionStatuses'] },
-    in_progress: { variant: 'warning', i18nPath: ['decompositionStatuses'] },
-    completed: { variant: 'success', i18nPath: ['decompositionStatuses'] },
-    archived: { variant: 'default', i18nPath: ['decompositionStatuses'] },
   },
 };
 

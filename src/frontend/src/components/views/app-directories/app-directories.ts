@@ -80,12 +80,8 @@ const MODULE_ROUTE_MAP: Record<string, ActiveView> = {
   employees: 'employees',
   counterparties: 'counterparties',
   projects: 'projects',
-  timeTracking: 'time-tracking',
-  calculations: 'calculations',
   companies: 'companies',
   contracts: 'contracts',
-  payments: 'payments',
-  expenses: 'expenses',
   documents: 'documents',
   knowledgeBase: 'knowledge-base',
   reminders: 'reminders',
@@ -753,7 +749,7 @@ export class AppDirectories extends LitElement {
 
             <app-select
               size="sm"
-              label="${t.viewTexts.expenses.labelCurrency}"
+              label="${t.common.currency}"
               .value="${selectedCheckCurr}"
               .options="${foreignCurrencies}"
               @change="${(e: CustomEvent) => {
@@ -791,7 +787,7 @@ export class AppDirectories extends LitElement {
                   <thead>
                     <tr>
                       <th>${t.viewTexts.directories.fxEffectiveDateLabel}</th>
-                      <th>${t.viewTexts.expenses.labelCurrency}</th>
+                      <th>${t.common.currency}</th>
                       <th class="align-right">${t.viewTexts.directories.fxRateToRubLabel}</th>
                       <th>${t.viewTexts.directories.fxSourceLabel}</th>
                       <th>${t.viewTexts.directories.fxNoteLabel}</th>
@@ -892,7 +888,7 @@ export class AppDirectories extends LitElement {
         <app-form-grid columns="2">
           <div>
             <app-select
-              label="${t.viewTexts.expenses.labelCurrency}"
+              label="${t.common.currency}"
               .value="${this.fxFormCurrency}"
               .options="${currOptions}"
               @change="${(e: CustomEvent) => {

@@ -1,7 +1,6 @@
 import { LitElement, html } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import { store } from '../../../state/store';
-import { TIME_QUANTUM_OPTIONS } from '../../../domain/time';
 import { getTranslation } from '../../../i18n';
 import { ActiveView } from '../../../types';
 import { iconClock, iconGlobe, iconLogOut, iconShieldCheck, iconUser, iconZap } from '../../common/icons';
@@ -165,53 +164,7 @@ export class AppProfileSettings extends LitElement {
           </div>
         </app-section-card>
 
-        <!-- Time accounting policy -->
-        <app-section-card variant="panel" caption="${t.profileSettings.timeTitle}">
-          <span slot="icon">${iconClock(17)}</span>
-          <div class="section-blocks">
-            <div class="profile-field-group">
-              <app-select
-                label="${t.profileSettings.quantumLabel}"
-                .value="${String(this.custom.timeQuantumMin)}"
-                .options="${TIME_QUANTUM_OPTIONS.map((q) => ({
-                  value: String(q),
-                  label: t.profileSettings.quantumMinutes(q),
-                }))}"
-                @change="${(e: CustomEvent<{ value: string }>) =>
-                  store.setUserTimePolicy(Number(eventValue(e)), this.custom.timeRoundingMode)}"
-              ></app-select>
-            </div>
-
-            <div class="profile-field-group">
-              <app-select
-                label="${t.profileSettings.roundingLabel}"
-                .value="${this.custom.timeRoundingMode}"
-                .options="${[
-                  { value: 'up', label: t.profileSettings.roundUp },
-                  { value: 'down', label: t.profileSettings.roundDown },
-                ]}"
-                @change="${(e: CustomEvent<{ value: string }>) =>
-                  store.setUserTimePolicy(this.custom.timeQuantumMin, eventValue(e) as 'up' | 'down')}"
-              ></app-select>
-              <span class="field-hint">${t.profileSettings.timeHint}</span>
-            </div>
-
-            <div class="profile-field-group">
-              <app-select
-                label="${t.profileSettings.displayLabel}"
-                .value="${this.custom.timeDisplay}"
-                .options="${[
-                  { value: 'decimal', label: t.profileSettings.displayDecimal },
-                  { value: 'hhmm', label: t.profileSettings.displayHhmm },
-                ]}"
-                @change="${(e: CustomEvent<{ value: string }>) =>
-                  store.setUserTimeDisplay(eventValue(e) as 'decimal' | 'hhmm')}"
-              ></app-select>
-            </div>
-          </div>
-        </app-section-card>
-
-        <!-- Default project -->
+    <!-- Default project -->
         <app-section-card variant="panel" caption="${t.profileSettings.projectLabel}">
           <span slot="icon">${iconZap(17)}</span>
           <div class="profile-field-group">
@@ -226,28 +179,6 @@ export class AppProfileSettings extends LitElement {
                 store.updateCustomization({ defaultProjectId: eventValue(e) })}"
             ></app-select>
             <span class="field-hint">${t.profileSettings.projectHint}</span>
-          </div>
-        </app-section-card>
-
-        <!-- Sprint Planning defaults -->
-        <app-section-card variant="panel" caption="${t.profileSettings.sprintTitle}">
-          <span slot="icon">${iconZap(17)}</span>
-          <div class="profile-field-group">
-            <app-select
-              label="${t.profileSettings.sprintDurationLabel}"
-              .value="${String(this.custom.defaultSprintDurationWeeks || 2)}"
-              .options="${[1, 2, 4].map((w) => ({
-                value: String(w),
-                label: t.profileSettings.sprintDurationOption(w),
-              }))}"
-              @change="${(e: CustomEvent<{ value: string }>) => {
-                const weeks = Number(eventValue(e));
-                if (weeks === 1 || weeks === 2 || weeks === 4) {
-                  store.updateCustomization({ defaultSprintDurationWeeks: weeks });
-                }
-              }}"
-            ></app-select>
-            <span class="field-hint">${t.profileSettings.sprintDurationHint}</span>
           </div>
         </app-section-card>
 

@@ -48,8 +48,8 @@ export const meta: ComponentStoryMeta = {
       description: 'Dot indicator and md size',
       render: () => html`
         <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
-          <app-status-chip domain="invoice" status="paid" dot></app-status-chip>
-          <app-status-chip domain="invoice" status="overdue" dot size="md"></app-status-chip>
+          <app-status-chip domain="contract" status="active" dot></app-status-chip>
+          <app-status-chip domain="contract" status="terminated" dot size="md"></app-status-chip>
           <app-status-chip domain="counterparty" status="blocked" dot></app-status-chip>
         </div>
       `,

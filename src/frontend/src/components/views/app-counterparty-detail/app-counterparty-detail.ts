@@ -471,9 +471,7 @@ export class AppCounterpartyDetail extends LitElement {
                              <div class="rows-list">
                                ${cpProjects.map((proj) => {
                                  const statusKey = proj.status || 'active';
-                                 const canSeeBudget =
-                                   store.canInProject('finance:contract:view', proj.id) ||
-                                   store.canInProject('finance:invoice:view', proj.id);
+                                 const canSeeBudget = store.canInProject('finance:contract:view', proj.id);
                                  const canChat = store.canInProject('knowledge:chat:view', proj.id);
                                  return html`
                                    <div class="list-row clickable" @click="${() => store.openProjectDetail(proj.id)}">

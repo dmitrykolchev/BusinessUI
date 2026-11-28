@@ -674,18 +674,6 @@ export class AppDocuments extends LitElement {
                 </app-link>
               `
             : html`<span>${linked.label}</span>`}
-          ${doc.timeEntryId || doc.expenseId
-            ? html`
-                <div style="display: flex; gap: 0.25rem; flex-wrap: wrap;">
-                  ${doc.timeEntryId
-                    ? html`<app-badge variant="info" appearance="soft" size="sm">${t.viewTexts.documents.sourceTimeEntry}</app-badge>`
-                    : ''}
-                  ${doc.expenseId
-                    ? html`<app-badge variant="warning" appearance="soft" size="sm">${t.viewTexts.documents.sourceExpense}</app-badge>`
-                    : ''}
-                </div>
-              `
-            : ''}
         </div>
       `;
     };

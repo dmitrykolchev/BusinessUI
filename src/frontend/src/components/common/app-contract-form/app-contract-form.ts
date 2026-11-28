@@ -2,21 +2,11 @@ import { LitElement, html } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { store } from '../../../state/store';
 import {
-  CalculationFrequency,
   Contract,
-  ContractBillingMode,
-  ContractBillingSchedule,
-  ContractBillingTarget,
   ContractStatus,
   ContractType,
 } from '../../../types';
 import { getTranslation } from '../../../i18n';
-import {
-  describeContractSchedule,
-  inferFrequencyFromRRule,
-  previewBillingOccurrences,
-} from '../../../domain/contract-billing';
-import { iconCalendar, iconRepeat } from '../icons';
 import styles from './app-contract-form.css';
 
 // detail of the `saved` event (named event-detail interface, AGENTS.md §6)
@@ -39,7 +29,6 @@ import '../app-number-input/app-number-input';
 import '../app-date-input/app-date-input';
 import '../app-textarea/app-textarea';
 import '../app-switch/app-switch';
-import '../app-recurrence-editor/app-recurrence-editor';
 import '../app-button/app-button';
 
 /**
@@ -74,19 +63,7 @@ export class AppContractForm extends LitElement {
   @state() private fStartDate = '';
   @state() private fEndDate = '';
   @state() private fStatus: ContractStatus = 'draft';
-  @state() private fFrequency: CalculationFrequency = 'monthly';
   @state() private fDescription = '';
-  @state() private fBillingEnabled = false;
-  @state() private fBillingTarget: ContractBillingTarget = 'invoice_draft';
-  @state() private fBillingMode: ContractBillingMode = 'fixed_retainer';
-  @state() private fRetainerAmount = 150000;
-  @state() private fVatRate: 0 | 10 | 20 = 20;
-  @state() private fPaymentTermDays = 14;
-  @state() private fLineTitle = '';
-  @state() private fScheduleStartDate = '';
-  @state() private fBillingRrule = 'FREQ=MONTHLY;BYMONTHDAY=1';
-  @state() private fSkipWeekends = true;
-  @state() private fAutoGenerateOnLoad = false;
   @state() private formError = '';
 
   private unsubscribe?: () => void;
@@ -142,20 +119,7 @@ export class AppContractForm extends LitElement {
       this.fStartDate = ctr.startDate;
       this.fEndDate = ctr.endDate;
       this.fStatus = ctr.status;
-      this.fFrequency = ctr.billingFrequency || 'monthly';
       this.fDescription = ctr.description;
-      const sch = ctr.billingSchedule;
-      this.fBillingEnabled = Boolean(sch?.enabled);
-      this.fBillingTarget = sch?.target || 'invoice_draft';
-      this.fBillingMode = sch?.billingMode || 'fixed_retainer';
-      this.fRetainerAmount = sch?.retainerAmount ?? Math.max(0, Math.round(ctr.amount / 12));
-      this.fVatRate = sch?.vatRate ?? 20;
-      this.fPaymentTermDays = sch?.paymentTermDays ?? 14;
-      this.fLineTitle = sch?.lineTitle || '';
-      this.fScheduleStartDate = sch?.startDate || ctr.startDate || today;
-      this.fBillingRrule = sch?.rrule || 'FREQ=MONTHLY;BYMONTHDAY=1';
-      this.fSkipWeekends = sch?.skipWeekends ?? true;
-      this.fAutoGenerateOnLoad = Boolean(sch?.autoGenerateOnLoad);
     } else {
       const accessibleProjects = store.getAccessibleProjects();
       const linkedProject =
@@ -177,19 +141,7 @@ export class AppContractForm extends LitElement {
       this.fStartDate = today;
       this.fEndDate = `${year}-12-31`;
       this.fStatus = this.presetStatus;
-      this.fFrequency = 'monthly';
       this.fDescription = '';
-      this.fBillingEnabled = false;
-      this.fBillingTarget = 'invoice_draft';
-      this.fBillingMode = 'fixed_retainer';
-      this.fRetainerAmount = 150000;
-      this.fVatRate = 20;
-      this.fPaymentTermDays = 14;
-      this.fLineTitle = '';
-      this.fScheduleStartDate = today;
-      this.fBillingRrule = 'FREQ=MONTHLY;BYMONTHDAY=1';
-      this.fSkipWeekends = true;
-      this.fAutoGenerateOnLoad = false;
     }
     this.formError = '';
   }
@@ -201,26 +153,6 @@ export class AppContractForm extends LitElement {
     }
 
     const startDateVal = this.fStartDate || new Date().toISOString().slice(0, 10);
-    const existingSchedule = this.contract?.billingSchedule;
-    const billingSchedule: ContractBillingSchedule | undefined =
-      this.fBillingEnabled || existingSchedule
-        ? {
-            enabled: this.fBillingEnabled,
-            rrule: this.fBillingRrule || 'FREQ=MONTHLY;BYMONTHDAY=1',
-            startDate: this.fScheduleStartDate || startDateVal,
-            skipWeekends: this.fSkipWeekends,
-            target: this.fBillingTarget,
-            billingMode: this.fBillingMode,
-            retainerAmount: Math.max(0, Number(this.fRetainerAmount) || 0),
-            lineTitle: this.fLineTitle.trim() || undefined,
-            vatRate: this.fVatRate,
-            paymentTermDays: Math.max(0, Number(this.fPaymentTermDays) || 0),
-            autoGenerateOnLoad: this.fAutoGenerateOnLoad,
-            lastRunAt: existingSchedule?.lastRunAt,
-            generatedPeriods: existingSchedule?.generatedPeriods,
-          }
-        : undefined;
-
     const payload = {
       number: this.fNumber.trim(),
       title: this.fTitle.trim() || this.fNumber.trim(),
@@ -234,8 +166,6 @@ export class AppContractForm extends LitElement {
       startDate: startDateVal,
       endDate: this.fEndDate || new Date().toISOString().slice(0, 10),
       status: this.fStatus,
-      billingFrequency: this.fFrequency,
-      billingSchedule,
       description: this.fDescription.trim(),
     };
 
@@ -287,14 +217,6 @@ export class AppContractForm extends LitElement {
       { value: 'RUB', label: 'RUB (₽)' },
       { value: 'USD', label: 'USD ($)' },
       { value: 'EUR', label: 'EUR (€)' },
-    ];
-
-    const frequencyOptions = [
-      { value: 'weekly', label: t.calculations.frequencies.weekly },
-      { value: 'biweekly', label: t.calculations.frequencies.biweekly },
-      { value: 'monthly', label: t.calculations.frequencies.monthly },
-      { value: 'quarterly', label: t.calculations.frequencies.quarterly },
-      { value: 'custom', label: t.calculations.frequencies.custom },
     ];
 
     const companyOptions = mapCompanyOptions(store.companies, t);
@@ -354,7 +276,7 @@ export class AppContractForm extends LitElement {
 
           <div>
             <app-entity-selector
-              label="${t.viewTexts.payments.thCounterparty}"
+              label="${t.common.counterparty}"
               .value="${this.fCounterpartyId}"
               .options="${counterpartyOptions}"
               @change="${(e: CustomEvent<{ value: string }>) =>
@@ -364,7 +286,7 @@ export class AppContractForm extends LitElement {
 
           <div>
             <app-entity-selector
-              label="${t.viewTexts.timeTracking.labelProject}"
+              label="${t.common.project}"
               placeholder="${t.viewTexts.contracts.optionNoProject}"
               clearable
               .value="${this.fProjectId}"
@@ -398,7 +320,7 @@ export class AppContractForm extends LitElement {
 
           <div>
             <app-select
-              label="${t.viewTexts.expenses.labelCurrency}"
+              label="${t.common.currency}"
               .value="${this.fCurrency}"
               .options="${currencyOptions}"
               @change="${(e: CustomEvent<{ value: string }>) =>
@@ -434,16 +356,6 @@ export class AppContractForm extends LitElement {
             ></app-select>
           </div>
 
-          <div>
-            <app-select
-              label="${t.viewTexts.counterpartyDetail.labelCalcCycle}"
-              .value="${this.fFrequency}"
-              .options="${frequencyOptions}"
-              @change="${(e: CustomEvent<{ value: string }>) =>
-                (this.fFrequency = eventValue(e) as CalculationFrequency)}"
-            ></app-select>
-          </div>
-
           <div class="col-span-2">
             <app-textarea
               label="${t.viewTexts.contracts.labelConditions}"
@@ -453,179 +365,6 @@ export class AppContractForm extends LitElement {
             ></app-textarea>
           </div>
 
-          <div class="col-span-2 billing-schedule-divider">
-            <div class="billing-schedule-head">
-              <span class="billing-schedule-title">
-                ${iconRepeat(15)}
-                <span>${t.viewTexts.contractForm.billingScheduleSection}</span>
-              </span>
-              <app-switch
-                size="md"
-                .checked="${this.fBillingEnabled}"
-                label="${t.viewTexts.contractForm.billingScheduleEnable}"
-                @change="${(e: CustomEvent<{ checked: boolean }>) => {
-                  this.fBillingEnabled = Boolean(e.detail?.checked);
-                }}"
-              ></app-switch>
-            </div>
-          </div>
-
-          ${this.fBillingEnabled
-            ? html`
-                <div>
-                  <app-select
-                    label="${t.viewTexts.contractForm.billingTargetLabel}"
-                    .value="${this.fBillingTarget}"
-                    .options="${[
-                      { value: 'invoice_draft', label: t.viewTexts.contractForm.targetInvoiceDraft },
-                      { value: 'calculation_draft', label: t.viewTexts.contractForm.targetCalculationDraft },
-                    ]}"
-                    @change="${(e: CustomEvent<{ value: string }>) =>
-                      (this.fBillingTarget = eventValue(e) as ContractBillingTarget)}"
-                  ></app-select>
-                </div>
-
-                <div>
-                  <app-select
-                    label="${t.viewTexts.contractForm.billingModeLabel}"
-                    .value="${this.fBillingMode}"
-                    .options="${[
-                      { value: 'fixed_retainer', label: t.viewTexts.contractForm.modeFixedRetainer },
-                      { value: 'unbilled_time_expenses', label: t.viewTexts.contractForm.modeUnbilledTimeExpenses },
-                    ]}"
-                    @change="${(e: CustomEvent<{ value: string }>) =>
-                      (this.fBillingMode = eventValue(e) as ContractBillingMode)}"
-                  ></app-select>
-                </div>
-
-                ${this.fBillingMode === 'fixed_retainer'
-                  ? html`
-                      <div>
-                        <app-number-input
-                          label="${t.viewTexts.contractForm.retainerAmountLabel} (${this.fCurrency})"
-                          .value="${this.fRetainerAmount}"
-                          min="0"
-                          step="10000"
-                          @change="${(e: CustomEvent<{ value: number }>) =>
-                            (this.fRetainerAmount = eventValue(e))}"
-                        ></app-number-input>
-                      </div>
-                    `
-                  : ''}
-
-                <div>
-                  <app-select
-                    label="${t.viewTexts.contractDetail.labelVatRate}"
-                    .value="${String(this.fVatRate)}"
-                    .options="${[
-                      { value: '0', label: t.invoices.vatNone },
-                      { value: '10', label: t.invoices.vat10 },
-                      { value: '20', label: t.invoices.vat20 },
-                    ]}"
-                    @change="${(e: CustomEvent<{ value: string }>) =>
-                      (this.fVatRate = Number(eventValue(e)) as 0 | 10 | 20)}"
-                  ></app-select>
-                </div>
-
-                <div>
-                  <app-date-input
-                    label="${t.viewTexts.contractForm.scheduleStartLabel}"
-                    .value="${this.fScheduleStartDate || this.fStartDate}"
-                    @change="${(e: CustomEvent<{ value: string }>) =>
-                      (this.fScheduleStartDate = eventValue(e))}"
-                  ></app-date-input>
-                </div>
-
-                <div>
-                  <app-number-input
-                    label="${t.viewTexts.contractForm.paymentTermDaysLabel}"
-                    .value="${this.fPaymentTermDays}"
-                    min="0"
-                    max="180"
-                    step="1"
-                    @change="${(e: CustomEvent<{ value: number }>) =>
-                      (this.fPaymentTermDays = eventValue(e))}"
-                  ></app-number-input>
-                </div>
-
-                ${this.fBillingMode === 'fixed_retainer'
-                  ? html`
-                      <div class="col-span-2">
-                        <app-input
-                          label="${t.viewTexts.contractForm.lineTitleLabel}"
-                          placeholder="${t.viewTexts.contractForm.lineTitlePlaceholder}"
-                          .value="${this.fLineTitle}"
-                          @input="${(e: CustomEvent<{ value: string }>) =>
-                            (this.fLineTitle = eventValue(e))}"
-                        ></app-input>
-                      </div>
-                    `
-                  : ''}
-
-                <div>
-                  <app-switch
-                    size="md"
-                    frame="transparent"
-                    field-label-style="ghost"
-                    field-label="${t.viewTexts.contractForm.skipWeekendsLabel}"
-                    label="${t.viewTexts.contractForm.skipWeekendsLabel}"
-                    .checked="${this.fSkipWeekends}"
-                    @change="${(e: CustomEvent<{ checked: boolean }>) => {
-                      this.fSkipWeekends = Boolean(e.detail?.checked);
-                    }}"
-                  ></app-switch>
-                </div>
-
-                <div>
-                  <app-switch
-                    size="md"
-                    frame="transparent"
-                    field-label-style="ghost"
-                    field-label="${t.viewTexts.contractForm.autoGenerateOnLoadLabel}"
-                    label="${t.viewTexts.contractForm.autoGenerateOnLoadLabel}"
-                    .checked="${this.fAutoGenerateOnLoad}"
-                    @change="${(e: CustomEvent<{ checked: boolean }>) => {
-                      this.fAutoGenerateOnLoad = Boolean(e.detail?.checked);
-                    }}"
-                  ></app-switch>
-                </div>
-
-                <div class="col-span-2">
-                  <app-recurrence-editor
-                    .value="${this.fBillingRrule}"
-                    start-date="${this.fScheduleStartDate || this.fStartDate}"
-                    .allowOneTime="${false}"
-                    compact
-                    @change="${(e: CustomEvent<{ rrule: string }>) => {
-                      this.fBillingRrule = e.detail.rrule;
-                      this.fFrequency = inferFrequencyFromRRule(e.detail.rrule, this.fFrequency);
-                    }}"
-                  ></app-recurrence-editor>
-                </div>
-
-                <div class="col-span-2 billing-preview-box">
-                  <div class="billing-preview-summary">
-                    ${iconCalendar()}
-                    <span>${describeContractSchedule(this.fBillingRrule, this.currentLang)}</span>
-                  </div>
-                  <div class="billing-preview-dates">
-                    <span class="billing-preview-label">${t.viewTexts.contractForm.upcomingOccurrencesLabel}:</span>
-                    ${(() => {
-                      const dates = previewBillingOccurrences(
-                        this.fBillingRrule,
-                        this.fScheduleStartDate || this.fStartDate || new Date().toISOString().slice(0, 10),
-                        this.fSkipWeekends,
-                        this.fEndDate || undefined,
-                        4
-                      );
-                      return dates.length > 0
-                        ? dates.map((d) => html`<span class="billing-date-chip">${d}</span>`)
-                        : html`<span class="billing-preview-label">—</span>`;
-                    })()}
-                  </div>
-                </div>
-              `
-            : ''}
         </app-form-grid>
 
         <div slot="footer">

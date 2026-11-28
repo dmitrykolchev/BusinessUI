@@ -1,14 +1,9 @@
 import type {
-  AnalysisDecompositionItem,
   Company,
   DocumentItem,
   KnowledgeArticle,
   KnowledgeCategory,
   Project,
-  ProjectRequirement,
-  RequirementPriority,
-  RequirementType,
-  Sprint,
   SupportedLang,
   Task,
   TaskAiAnalysis,
@@ -46,7 +41,7 @@ export type TaskContextMatchReason = 'direct' | 'project' | 'company' | 'keyword
 
 export interface TaskAiContextItem {
   key: string; // `${kind}:${id}`
-  kind: 'knowledge' | 'document' | 'requirement';
+  kind: 'knowledge' | 'document';
   id: string;
   title: string;
   subtitle: string;
@@ -71,7 +66,6 @@ export interface TaskContextInput {
   dueDate?: string;
   tags?: string[];
   subtasks?: { id: string; title: string; completed: boolean }[];
-  requirementIds?: string[];
   knowledgeArticleIds?: string[];
 }
 
@@ -822,133 +816,6 @@ export async function analyzeTaskWithContext(params: {
   };
 }
 
-export interface RequirementAnalysisResult {
-  overview: string;
-  risks: string[];
-  recommendations: string[];
-  clarification: string;
-  decomposition: AnalysisDecompositionItem[];
-  contextSources: TaskAiContextRef[];
-  model: string;
-}
-
-export async function analyzeRequirementWithContext(params: {
-  requirement: ProjectRequirement;
-  project?: Project;
-  sourceDoc?: DocumentItem;
-  linkedKnowledge: KnowledgeArticle[];
-  linkedTasks: Task[];
-  contextItems: TaskAiContextItem[];
-  lang: SupportedLang;
-  baseUrl?: string;
-  model?: string;
-  signal?: AbortSignal;
-}): Promise<RequirementAnalysisResult> {
-  const { requirement, project, sourceDoc, linkedKnowledge, linkedTasks, contextItems, lang } = params;
-  const langName = lang === 'en' ? 'English' : 'Russian';
-
-  const systemPrompt = [
-    'You are a Principal Product Analyst & Systems Architect analyzing one project requirement against the corporate Knowledge Base and Document Library.',
-    `Write all output text in ${langName}.`,
-    'Return ONLY a valid JSON object with exact schema:',
-    '{',
-    '  "overview": "<3-4 sentence executive assessment of completeness, ambiguities and dependencies referencing relevant context docs>",',
-    '  "risks": ["<ambiguity, edge case or delivery risk 1>", "<risk 2>", "<risk 3>"],',
-    '  "recommendations": ["<concrete analyst/architect action 1>", "<step 2>", "<step 3>"],',
-    '  "clarification": "<refined requirement statement: precise scope, testable acceptance criteria additions, measurable NFR thresholds>",',
-    '  "decomposition": [ { "title": "<concise actionable engineering task 1>", "estimatedHours": 8 }, { "title": "<task 2>", "estimatedHours": 4 } ]',
-    '}',
-    'Produce 2 to 6 focused decomposition tasks sized for delivery.',
-  ].join('\n');
-
-  const reqBlock = [
-    `Requirement ID: ${requirement.id}`,
-    `Code: ${requirement.code} — ${requirement.title}`,
-    `Type: ${requirement.type === 'functional' ? 'Functional (FR)' : 'Non-Functional (NFR)'} | Category: ${requirement.category} | Priority: ${requirement.priority} | Status: ${requirement.status}`,
-    project ? `Project: [${project.key}] ${project.name}` : '',
-    requirement.description?.trim() ? `Description:\n${requirement.description.trim()}` : 'Description: (none)',
-    requirement.acceptanceCriteria.length
-      ? `Current Acceptance Criteria:\n${requirement.acceptanceCriteria.map((c, idx) => `${idx + 1}. ${c}`).join('\n')}`
-      : 'Current Acceptance Criteria: None yet',
-    sourceDoc ? `Source Specification Document:\n${extractDocumentTextContext(sourceDoc).slice(0, 2600)}` : '',
-    linkedKnowledge.length
-      ? `Linked Knowledge Base Articles:\n${linkedKnowledge
-          .map((k) => `- ${k.title}: ${k.summary || k.content.slice(0, 500)}`)
-          .join('\n')}`
-      : '',
-    linkedTasks.length
-      ? `Linked Tasks:\n${linkedTasks
-          .map((tk) => `- [${tk.id}] ${tk.title} (${tk.status}, ${tk.priority}, ${tk.estimatedHours}h)`)
-          .join('\n')}`
-      : '',
-  ]
-    .filter(Boolean)
-    .join('\n\n');
-
-  const userPrompt = [
-    'Analyze this requirement using the corporate Knowledge Base and Documents context below:',
-    '',
-    '### REQUIREMENT DETAILS',
-    reqBlock,
-    '',
-    '### KNOWLEDGE BASE & DOCUMENTS CONTEXT',
-    formatContextForPrompt(contextItems),
-  ].join('\n');
-
-  const { content, model } = await chatCompletion({
-    baseUrl: params.baseUrl,
-    model: params.model,
-    messages: [
-      { role: 'system', content: systemPrompt },
-      { role: 'user', content: userPrompt },
-    ],
-    temperature: 0.25,
-    signal: params.signal,
-  });
-
-  const parsed = extractJsonObject<{
-    overview?: unknown;
-    risks?: unknown;
-    recommendations?: unknown;
-    clarification?: unknown;
-    decomposition?: unknown;
-  }>(content);
-
-  if (parsed && typeof parsed.overview === 'string' && parsed.overview.trim()) {
-    const decomposition: AnalysisDecompositionItem[] = Array.isArray(parsed.decomposition)
-      ? parsed.decomposition
-          .filter((d) => d && typeof (d as { title?: unknown }).title === 'string' && (d as { title: string }).title.trim())
-          .slice(0, 6)
-          .map((d) => {
-            const rec = d as { title: string; estimatedHours?: unknown };
-            return {
-              title: rec.title.trim().slice(0, 120),
-              estimatedHours: typeof rec.estimatedHours === 'number' && rec.estimatedHours > 0 ? Math.round(rec.estimatedHours) : undefined,
-            };
-          })
-      : [];
-    return {
-      overview: parsed.overview.trim(),
-      risks: sanitizeStringArray(parsed.risks, 6),
-      recommendations: sanitizeStringArray(parsed.recommendations, 6),
-      clarification: typeof parsed.clarification === 'string' ? parsed.clarification.trim().slice(0, 1500) : '',
-      decomposition,
-      contextSources: contextItems.map((c) => ({ kind: c.kind, id: c.id, title: c.title, reason: c.reason })),
-      model,
-    };
-  }
-
-  return {
-    overview: content.replace(/```/g, '').trim().slice(0, 1200),
-    risks: [],
-    recommendations: [],
-    clarification: '',
-    decomposition: [],
-    contextSources: contextItems.map((c) => ({ kind: c.kind, id: c.id, title: c.title, reason: c.reason })),
-    model,
-  };
-}
-
 export interface BlueprintKnowledgeDraft {
   tempKey: string;
   title: string;
@@ -958,32 +825,9 @@ export interface BlueprintKnowledgeDraft {
   tags: string[];
 }
 
-export interface BlueprintRequirementDraft {
-  code: string;
-  type: RequirementType;
-  title: string;
-  description: string;
-  category: string;
-  priority: RequirementPriority;
-  acceptanceCriteria: string[];
-  knowledgeKeys: string[];
-}
-
 export interface GeneratedProjectBlueprint {
   knowledgeArticles: BlueprintKnowledgeDraft[];
-  requirements: BlueprintRequirementDraft[];
   model: string;
-}
-
-export interface DecomposedTaskDraft {
-  title: string;
-  description: string;
-  priority: TaskPriority;
-  estimatedHours: number;
-  tags: string[];
-  subtasks: string[];
-  requirementIds: string[];
-  knowledgeArticleIds: string[];
 }
 
 const VALID_KB_CATEGORIES = new Set<KnowledgeCategory>([
@@ -998,26 +842,6 @@ const VALID_KB_CATEGORIES = new Set<KnowledgeCategory>([
 function normalizeKbCategory(raw: unknown): KnowledgeCategory {
   const val = String(raw || '').trim().toLowerCase() as KnowledgeCategory;
   return VALID_KB_CATEGORIES.has(val) ? val : 'architecture';
-}
-
-function normalizeReqType(raw: unknown): RequirementType {
-  const val = String(raw || '').trim().toLowerCase();
-  if (val.includes('non') || val === 'nfr' || val.includes('нефункц')) return 'non_functional';
-  return 'functional';
-}
-
-function normalizeReqPriority(raw: unknown): RequirementPriority {
-  const val = String(raw || '').trim().toLowerCase();
-  if (val === 'critical' || val === 'high' || val === 'medium' || val === 'low') return val;
-  if (val === 'urgent') return 'critical';
-  return 'medium';
-}
-
-function normalizeTaskPriority(raw: unknown): TaskPriority {
-  const val = String(raw || '').trim().toLowerCase();
-  if (val === 'urgent' || val === 'high' || val === 'medium' || val === 'low') return val;
-  if (val === 'critical') return 'urgent';
-  return 'medium';
 }
 
 export async function generateProjectBlueprintFromSpec(params: {
@@ -1041,8 +865,8 @@ export async function generateProjectBlueprintFromSpec(params: {
 
   const systemPrompt = [
     'You are a Principal Product & Solutions Architect.',
-    'Given a project source document (product specification, user story, feature analysis summary, or meeting notes), produce a structured Knowledge Base AND a comprehensive set of Functional (FR) and Non-Functional (NFR) requirements derived from it.',
-    `Write all human-readable titles, summaries, markdown contents, descriptions, categories, and acceptance criteria in ${langName}.`,
+    'Given a project source document (product specification, user story, feature analysis summary, or meeting notes), produce a structured Knowledge Base derived from it.',
+    `Write all human-readable titles, summaries, markdown contents, and categories in ${langName}.`,
     'Return ONLY a valid JSON object with exact schema:',
     '{',
     '  "knowledgeArticles": [',
@@ -1054,21 +878,9 @@ export async function generateProjectBlueprintFromSpec(params: {
     '      "category": "architecture" | "runbook" | "decision" | "client_context" | "onboarding",',
     '      "tags": ["tag1", "tag2"]',
     '    }',
-    '  ],',
-    '  "requirements": [',
-    '    {',
-    '      "code": "FR-01",',
-    '      "type": "functional" | "non_functional",',
-    '      "title": "<short clear requirement title>",',
-    '      "description": "<detailed requirement specification>",',
-    '      "category": "<domain e.g. Auth, API, Security, Performance, Billing, UX>",',
-    '      "priority": "critical" | "high" | "medium" | "low",',
-    '      "acceptanceCriteria": ["<verifiable criterion 1>", "<criterion 2>"],',
-    '      "knowledgeKeys": ["kb-1"]',
-    '    }',
     '  ]',
     '}',
-    'Generate 3 to 5 rich Knowledge Base articles (e.g. Architecture Overview, Domain Rules, Security & SLA Constraints) and 5 to 10 requirements (including BOTH functional FR-xx and non_functional NFR-xx items) linked via knowledgeKeys.',
+    'Generate 3 to 5 rich Knowledge Base articles (e.g. Architecture Overview, Domain Rules, Security & SLA Constraints).',
   ].join('\n');
 
   const userPrompt = [
@@ -1094,7 +906,6 @@ export async function generateProjectBlueprintFromSpec(params: {
 
   const parsed = extractJsonObject<{
     knowledgeArticles?: Array<Record<string, unknown>>;
-    requirements?: Array<Record<string, unknown>>;
   }>(content);
 
   if (!parsed) {
@@ -1121,199 +932,14 @@ export async function generateProjectBlueprintFromSpec(params: {
     .filter((x): x is BlueprintKnowledgeDraft => Boolean(x))
     .slice(0, 8);
 
-  const rawReqs = Array.isArray(parsed.requirements) ? parsed.requirements : [];
-  let frCounter = 1;
-  let nfrCounter = 1;
-  const requirements: BlueprintRequirementDraft[] = rawReqs
-    .map((item): BlueprintRequirementDraft | null => {
-      const title = String(item?.title || '').trim();
-      if (!title) return null;
-      const type = normalizeReqType(item?.type);
-      const defaultCode =
-        type === 'functional'
-          ? `FR-${String(frCounter++).padStart(2, '0')}`
-          : `NFR-${String(nfrCounter++).padStart(2, '0')}`;
-      const code = String(item?.code || defaultCode).trim().toUpperCase() || defaultCode;
-      const knowledgeKeys = Array.isArray(item?.knowledgeKeys)
-        ? item.knowledgeKeys.map((k) => String(k || '').trim()).filter(Boolean)
-        : [];
-      return {
-        code,
-        type,
-        title,
-        description: String(item?.description || title).trim(),
-        category: String(item?.category || 'General').trim() || 'General',
-        priority: normalizeReqPriority(item?.priority),
-        acceptanceCriteria: sanitizeStringArray(item?.acceptanceCriteria, 6),
-        knowledgeKeys,
-      };
-    })
-    .filter((x): x is BlueprintRequirementDraft => Boolean(x))
-    .slice(0, 16);
-
-  if (knowledgeArticles.length === 0 && requirements.length === 0) {
+  if (knowledgeArticles.length === 0) {
     throw new AiClientError('PARSE_ERROR', 'Blueprint returned empty lists');
   }
 
   return {
     knowledgeArticles,
-    requirements,
     model,
   };
-}
-
-export async function decomposeRequirementsToTasks(params: {
-  project: Project;
-  requirements: ProjectRequirement[];
-  knowledgeArticles: KnowledgeArticle[];
-  documents?: DocumentItem[];
-  lang: SupportedLang;
-  baseUrl?: string;
-  model?: string;
-  signal?: AbortSignal;
-}): Promise<{ tasks: DecomposedTaskDraft[]; model: string }> {
-  const { project, requirements, knowledgeArticles, documents = [], lang } = params;
-  const langName = lang === 'en' ? 'English' : 'Russian';
-
-  const validReqIds = new Set(requirements.map((r) => r.id));
-  const validKbIds = new Set(knowledgeArticles.map((k) => k.id));
-
-  const systemPrompt = [
-    'You are a Principal Engineering Lead decomposing functional and non-functional requirements into actionable engineering tasks.',
-    `Write all task titles, descriptions, tags, and subtasks in ${langName}.`,
-    'Every generated task MUST reference exact requirement IDs in "requirementIds" and exact knowledge article IDs in "knowledgeArticleIds" from the provided inputs.',
-    'Return ONLY a valid JSON object with exact schema:',
-    '{',
-    '  "tasks": [',
-    '    {',
-    '      "title": "<concise action-oriented task title>",',
-    '      "description": "<clear technical scope referencing requirement codes and architecture notes>",',
-    '      "priority": "urgent" | "high" | "medium" | "low",',
-    '      "estimatedHours": 8,',
-    '      "tags": ["backend", "api"],',
-    '      "subtasks": ["<subtask 1>", "<subtask 2>", "<subtask 3>"],',
-    '      "requirementIds": ["<exact requirement.id>"],',
-    '      "knowledgeArticleIds": ["<exact knowledgeArticle.id>"]',
-    '    }',
-    '  ]',
-    '}',
-    'Produce 1 to 3 focused tasks per requirement (grouped cleanly when requirements overlap, up to 10 tasks total).',
-  ].join('\n');
-
-  const reqBlock = requirements
-    .map((r) =>
-      [
-        `- id: "${r.id}" | code: ${r.code} | type: ${r.type} | priority: ${r.priority} | category: ${r.category}`,
-        `  title: ${r.title}`,
-        `  description: ${r.description}`,
-        r.acceptanceCriteria.length
-          ? `  acceptanceCriteria: ${r.acceptanceCriteria.join(' ; ')}`
-          : '',
-        r.linkedKnowledgeIds.length
-          ? `  linkedKnowledgeIds: ${r.linkedKnowledgeIds.join(', ')}`
-          : '',
-      ]
-        .filter(Boolean)
-        .join('\n')
-    )
-    .join('\n\n');
-
-  const kbBlock = knowledgeArticles
-    .filter((k) => k.projectId === project.id || requirements.some((r) => r.linkedKnowledgeIds.includes(k.id)))
-    .slice(0, 10)
-    .map((k) => `- id: "${k.id}" | title: ${k.title} | summary: ${k.summary}`)
-    .join('\n');
-
-  const docBlock = documents
-    .filter((d) => d.projectId === project.id || d.id === project.specDocumentId)
-    .slice(0, 5)
-    .map((d) => `- ${d.title} (${d.fileName}): ${d.description}`)
-    .join('\n');
-
-  const userPrompt = [
-    `Project: [${project.key}] ${project.name}`,
-    project.description ? `Project Summary: ${project.description}` : '',
-    '',
-    '### SELECTED REQUIREMENTS TO DECOMPOSE',
-    reqBlock,
-    '',
-    kbBlock ? `### PROJECT KNOWLEDGE BASE\n${kbBlock}` : '',
-    docBlock ? `### PROJECT DOCUMENTS\n${docBlock}` : '',
-  ]
-    .filter(Boolean)
-    .join('\n\n');
-
-  const { content, model } = await chatCompletion({
-    baseUrl: params.baseUrl,
-    model: params.model,
-    messages: [
-      { role: 'system', content: systemPrompt },
-      { role: 'user', content: userPrompt },
-    ],
-    temperature: 0.25,
-    signal: params.signal,
-  });
-
-  const parsed = extractJsonObject<{ tasks?: Array<Record<string, unknown>> }>(content);
-  if (!parsed || !Array.isArray(parsed.tasks)) {
-    throw new AiClientError('PARSE_ERROR', 'Could not parse decomposed tasks JSON');
-  }
-
-  const fallbackReqIds = requirements.slice(0, 2).map((r) => r.id);
-  const fallbackKbIdsFromReqs = Array.from(
-    new Set(requirements.flatMap((r) => r.linkedKnowledgeIds || []))
-  ).filter((id) => validKbIds.has(id));
-
-  const tasks: DecomposedTaskDraft[] = parsed.tasks
-    .map((item): DecomposedTaskDraft | null => {
-      const title = String(item?.title || '').trim();
-      if (!title) return null;
-
-      const reqIds = Array.isArray(item?.requirementIds)
-        ? item.requirementIds
-            .map((id) => String(id || '').trim())
-            .filter((id) => validReqIds.has(id))
-        : [];
-      const resolvedReqIds = reqIds.length > 0 ? reqIds : fallbackReqIds;
-
-      const rawKbIds = Array.isArray(item?.knowledgeArticleIds)
-        ? item.knowledgeArticleIds
-            .map((id) => String(id || '').trim())
-            .filter((id) => validKbIds.has(id))
-        : [];
-      const reqAutoKbs = Array.from(
-        new Set(
-          requirements
-            .filter((r) => resolvedReqIds.includes(r.id))
-            .flatMap((r) => r.linkedKnowledgeIds || [])
-        )
-      ).filter((id) => validKbIds.has(id));
-      const resolvedKbIds =
-        rawKbIds.length > 0
-          ? Array.from(new Set([...rawKbIds, ...reqAutoKbs]))
-          : reqAutoKbs.length > 0
-          ? reqAutoKbs
-          : fallbackKbIdsFromReqs.slice(0, 3);
-
-      const estNum = Number(item?.estimatedHours);
-      const estimatedHours =
-        Number.isFinite(estNum) && estNum > 0 ? Math.min(Math.round(estNum), 240) : 8;
-
-      return {
-        title,
-        description: String(item?.description || title).trim(),
-        priority: normalizeTaskPriority(item?.priority),
-        estimatedHours,
-        tags: sanitizeTags(item?.tags),
-        subtasks: sanitizeStringArray(item?.subtasks, 6),
-        requirementIds: resolvedReqIds,
-        knowledgeArticleIds: resolvedKbIds,
-      };
-    })
-    .filter((x): x is DecomposedTaskDraft => Boolean(x))
-    .slice(0, 12);
-
-  return { tasks, model };
 }
 
 export async function clarifyTaskWithContext(params: {
@@ -1375,273 +1001,6 @@ export async function clarifyTaskWithContext(params: {
 
   return {
     reply: content.replace(/^```(?:markdown|md|txt)?\s*/i, '').replace(/```\s*$/i, '').trim(),
-    model,
-  };
-}
-
-export async function clarifyRequirementWithContext(params: {
-  requirement: ProjectRequirement;
-  project?: Project;
-  sourceDoc?: DocumentItem;
-  linkedKnowledge: KnowledgeArticle[];
-  linkedTasks: Task[];
-  history: TaskAiClarificationMessage[];
-  question: string;
-  lang: SupportedLang;
-  baseUrl?: string;
-  model?: string;
-  signal?: AbortSignal;
-}): Promise<{ reply: string; model: string }> {
-  const {
-    requirement,
-    project,
-    sourceDoc,
-    linkedKnowledge,
-    linkedTasks,
-    history,
-    question,
-    lang,
-  } = params;
-  const langName = lang === 'en' ? 'English' : 'Russian';
-
-  const systemPrompt = [
-    'You are a Principal Product Analyst & Systems Architect collaborating with a product/engineering specialist to refine a requirement.',
-    `Respond in ${langName} clearly, structurally, and practically.`,
-    'Always ground your feedback in the requirement specification, acceptance criteria, project source specification, linked Knowledge Base articles, and linked tasks.',
-    'Highlight ambiguities, missing edge cases, testable acceptance criteria, NFR impacts (performance, security, observability), and dependencies.',
-    'Do not wrap the whole reply in markdown code fences.',
-  ].join('\n');
-
-  const reqContextParts = [
-    `Requirement: ${requirement.code} — ${requirement.title}`,
-    `Type: ${requirement.type === 'functional' ? 'Functional (FR)' : 'Non-Functional (NFR)'}`,
-    `Category: ${requirement.category} | Priority: ${requirement.priority} | Status: ${requirement.status}`,
-    project ? `Project: [${project.key}] ${project.name}${project.description ? ` — ${project.description}` : ''}` : '',
-    requirement.description?.trim() ? `Description:\n${requirement.description.trim()}` : '',
-    requirement.acceptanceCriteria.length
-      ? `Current Acceptance Criteria:\n${requirement.acceptanceCriteria.map((c, idx) => `${idx + 1}. ${c}`).join('\n')}`
-      : 'Current Acceptance Criteria: None yet',
-    sourceDoc ? `Source Specification Document:\n${extractDocumentTextContext(sourceDoc).slice(0, 2600)}` : '',
-    linkedKnowledge.length
-      ? `Linked Knowledge Base Articles:\n${linkedKnowledge
-          .map((k) => `- ${k.title}: ${k.summary || k.content.slice(0, 500)}`)
-          .join('\n')}`
-      : '',
-    linkedTasks.length
-      ? `Linked Tasks:\n${linkedTasks
-          .map((tk) => `- [${tk.id}] ${tk.title} (${tk.status}, ${tk.priority}, ${tk.estimatedHours}h)`)
-          .join('\n')}`
-      : '',
-  ]
-    .filter(Boolean)
-    .join('\n\n');
-
-  const recentHistory = history.slice(-8).map((m) => ({
-    role: m.role,
-    content: m.content,
-  }));
-
-  const messages: OpenAIChatMessage[] = [
-    { role: 'system', content: systemPrompt },
-    { role: 'user', content: `Requirement & project context:\n\n${reqContextParts}` },
-    ...recentHistory,
-    { role: 'user', content: question.trim() },
-  ];
-
-  const { content, model } = await chatCompletion({
-    baseUrl: params.baseUrl,
-    model: params.model,
-    messages,
-    temperature: 0.3,
-    signal: params.signal,
-  });
-
-  return {
-    reply: content.replace(/^```(?:markdown|md|txt)?\s*/i, '').replace(/```\s*$/i, '').trim(),
-    model,
-  };
-}
-
-export async function suggestSprintGoal(params: {
-  project: Project;
-  sprintName: string;
-  tasks: Task[];
-  lang: SupportedLang;
-  baseUrl?: string;
-  model?: string;
-  signal?: AbortSignal;
-}): Promise<{ goal: string; model: string }> {
-  const { project, sprintName, tasks, lang } = params;
-  const langName = lang === 'en' ? 'English' : 'Russian';
-
-  const systemPrompt = [
-    'You are an experienced Agile Delivery Lead and Engineering Manager.',
-    `Write a concise, outcome-oriented Sprint Goal in ${langName} (1-2 clear sentences, under 220 characters, no quotes or markdown wrapping).`,
-    'Synthesize the business or engineering outcome achieved if the listed tasks are completed together.',
-  ].join('\n');
-
-  const taskLines = tasks
-    .slice(0, 25)
-    .map(
-      (tk) =>
-        `- [${tk.id}] ${tk.title} (priority: ${tk.priority}, est: ${tk.estimatedHours}h${
-          tk.tags.length ? `, tags: ${tk.tags.join(', ')}` : ''
-        })`
-    )
-    .join('\n');
-
-  const userPrompt = [
-    `Project: [${project.key}] ${project.name}`,
-    project.description ? `Project context: ${project.description}` : '',
-    `Sprint: ${sprintName}`,
-    '',
-    'Planned tasks:',
-    taskLines || '(No tasks yet)',
-  ]
-    .filter(Boolean)
-    .join('\n');
-
-  const { content, model } = await chatCompletion({
-    baseUrl: params.baseUrl,
-    model: params.model,
-    messages: [
-      { role: 'system', content: systemPrompt },
-      { role: 'user', content: userPrompt },
-    ],
-    temperature: 0.35,
-    signal: params.signal,
-  });
-
-  return {
-    goal: content.replace(/^["'«»`]+|["'«»`]+$/g, '').trim(),
-    model,
-  };
-}
-
-export async function suggestSprintComposition(params: {
-  project: Project;
-  sprintName: string;
-  goal: string;
-  capacityHours: number;
-  backlogTasks: Task[];
-  lang: SupportedLang;
-  baseUrl?: string;
-  model?: string;
-  signal?: AbortSignal;
-}): Promise<{ taskIds: string[]; rationale: string; model: string }> {
-  const { project, sprintName, goal, capacityHours, backlogTasks, lang } = params;
-  const langName = lang === 'en' ? 'English' : 'Russian';
-  const validIds = new Set(backlogTasks.map((t) => t.id));
-
-  const systemPrompt = [
-    'You are a Senior Scrum Master & Engineering Planner.',
-    'Given a Sprint Goal, team capacity in hours, and available project backlog tasks, pick an optimal subset of tasks that aligns with the goal and fits within capacity.',
-    `Write the rationale in ${langName}.`,
-    'Return ONLY a valid JSON object with exact schema:',
-    '{ "taskIds": ["TASK-1", "TASK-2"], "rationale": "<short 1-2 sentence explanation>" }',
-  ].join('\n');
-
-  const taskLines = backlogTasks
-    .slice(0, 40)
-    .map(
-      (tk) =>
-        `- id: "${tk.id}" | title: ${tk.title} | priority: ${tk.priority} | est: ${tk.estimatedHours}h | due: ${tk.dueDate}${
-          tk.dependencies?.length
-            ? ` | deps: ${tk.dependencies.map((d) => `${d.predecessorId}:${d.type}`).join(',')}`
-            : ''
-        }`
-    )
-    .join('\n');
-
-  const userPrompt = [
-    `Project: [${project.key}] ${project.name}`,
-    `Sprint: ${sprintName}`,
-    `Target Goal: ${goal || 'Maximize high-priority delivery value'}`,
-    `Team Capacity: ${capacityHours > 0 ? `${capacityHours}h` : 'unspecified (target ~80h)'}`,
-    '',
-    'Backlog Tasks:',
-    taskLines,
-  ].join('\n');
-
-  const { content, model } = await chatCompletion({
-    baseUrl: params.baseUrl,
-    model: params.model,
-    messages: [
-      { role: 'system', content: systemPrompt },
-      { role: 'user', content: userPrompt },
-    ],
-    temperature: 0.2,
-    signal: params.signal,
-  });
-
-  const parsed = extractJsonObject<{ taskIds?: unknown; rationale?: unknown }>(content);
-  if (!parsed || !Array.isArray(parsed.taskIds)) {
-    throw new AiClientError('PARSE_ERROR', 'Could not parse sprint composition JSON');
-  }
-
-  const taskIds = Array.from(
-    new Set(
-      parsed.taskIds
-        .map((x) => String(x || '').trim())
-        .filter((id) => validIds.has(id))
-    )
-  );
-
-  return {
-    taskIds,
-    rationale: String(parsed.rationale || '').trim(),
-    model,
-  };
-}
-
-export async function generateSprintRetroDigest(params: {
-  project: Project;
-  sprint: Sprint;
-  sprintTasks: Task[];
-  lang: SupportedLang;
-  baseUrl?: string;
-  model?: string;
-  signal?: AbortSignal;
-}): Promise<{ notes: string; model: string }> {
-  const { project, sprint, sprintTasks, lang } = params;
-  const langName = lang === 'en' ? 'English' : 'Russian';
-
-  const done = sprintTasks.filter((t) => t.status === 'done');
-  const unfinished = sprintTasks.filter((t) => t.status !== 'done');
-  const scopeChangesCount = (sprint.scopeChanges || []).filter((s) => !s.removedAt).length;
-
-  const systemPrompt = [
-    'You are an Agile Delivery Lead preparing a concise Sprint Review & Retrospective summary.',
-    `Respond in ${langName} in crisp structured plain text (3 short sections: Delivered, Carryover/Blockers, Next Sprint Focus).`,
-    'Do not wrap the response in markdown code fences.',
-  ].join('\n');
-
-  const userPrompt = [
-    `Project: [${project.key}] ${project.name}`,
-    `Sprint #${sprint.number}: ${sprint.name} (${sprint.startDate}..${sprint.endDate})`,
-    `Goal: ${sprint.goal}`,
-    `Committed hours: ${sprint.committedHours ?? 0}h | Capacity: ${sprint.capacityHours ?? 0}h | Scope additions after start: ${scopeChangesCount}`,
-    '',
-    `Completed (${done.length}):`,
-    ...done.slice(0, 20).map((t) => `- [${t.id}] ${t.title} (${t.estimatedHours}h est / ${t.loggedHours}h logged)`),
-    '',
-    `Unfinished (${unfinished.length}):`,
-    ...unfinished.slice(0, 20).map((t) => `- [${t.id}] ${t.title} (status: ${t.status}, ${t.estimatedHours}h est)`),
-  ].join('\n');
-
-  const { content, model } = await chatCompletion({
-    baseUrl: params.baseUrl,
-    model: params.model,
-    messages: [
-      { role: 'system', content: systemPrompt },
-      { role: 'user', content: userPrompt },
-    ],
-    temperature: 0.3,
-    signal: params.signal,
-  });
-
-  return {
-    notes: content.replace(/^```(?:markdown|md|txt)?\s*/i, '').replace(/```\s*$/i, '').trim(),
     model,
   };
 }

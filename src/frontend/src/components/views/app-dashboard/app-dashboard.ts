@@ -198,7 +198,7 @@ export class AppDashboard extends LitElement {
             value="${String(urgentCount)}"
             delta="${urgentCount > 0 ? (t.viewTexts.dashboard.focusWord) : (t.viewTexts.dashboard.clearWord)}"
             trend="${urgentCount > 2 ? 'down' : 'neutral'}"
-            subtitle="${t.analytics.urgentTasks}"
+            subtitle="${t.dashboard.urgentTasks}"
             accentColor="#ef4444"
           ></app-metric-card>
         </div>

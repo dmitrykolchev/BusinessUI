@@ -9,7 +9,7 @@ const pdfDoc = initialDocuments.find((d) => d.id === 'doc-3') || initialDocument
 const csvDoc = initialDocuments.find((d) => d.id === 'doc-11') || initialDocuments[0];
 const jsonDoc = initialDocuments.find((d) => d.id === 'doc-4') || initialDocuments[0];
 const sqlDoc = initialDocuments.find((d) => d.id === 'doc-7') || initialDocuments[0];
-const binaryDoc = initialDocuments.find((d) => d.id === 'doc-9') || initialDocuments[0];
+const binaryDoc = initialDocuments.find((d) => d.id === 'doc-19') || initialDocuments[0];
 
 export const meta: ComponentStoryMeta = {
   title: 'Common/Document Previewer',

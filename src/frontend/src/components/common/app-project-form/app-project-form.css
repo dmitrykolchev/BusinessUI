@@ -174,22 +174,9 @@
   color: #c084fc;
 }
 
-.sprint-mode-box {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  padding: 0.6rem 0.75rem;
-  border-radius: var(--radius-md, 8px);
-  background: var(--bg-subtle, #1a2438);
-  border: 1px solid var(--border-subtle, #1e293b);
-}
 
-.sprint-mode-hint {
-  font-size: 0.74rem;
-  color: var(--text-secondary, #94a3b8);
-  padding-left: 2.6rem;
-  line-height: 1.35;
-}
+
+
 
 .decomposition-mode-box {
   display: flex;

@@ -204,7 +204,7 @@ export class AppTaskDetail extends LitElement {
 
     // 5. Audit items (status changes / updates not duplicated as raw create)
     for (const log of activityItems) {
-      if (log.targetType === 'time_entry' || log.targetType === 'expense' || log.targetType === 'chat') {
+      if (log.targetType === 'chat') {
         continue; // Already represented richly above
       }
       const ms = Date.parse(log.timestamp) || Date.now();
@@ -1473,7 +1473,7 @@ export class AppTaskDetail extends LitElement {
     return html`
       <app-section-card
         variant="tabbed"
-        caption="${t.viewTexts.taskDetail.requirementsSectionTitle}"
+        caption="${t.viewTexts.taskDetail.knowledgeSectionTitle}"
       >
         <span slot="icon">${iconLayers(16)}</span>
         ${canViewKb

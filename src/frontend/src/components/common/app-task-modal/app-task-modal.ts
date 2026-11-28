@@ -1,7 +1,7 @@
 import { LitElement, html } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import { store } from '../../../state/store';
-import { DocumentItem, Task, TaskDependency, TaskPriority, TaskStatus } from '../../../types';
+import { DocumentItem, Task, TaskPriority, TaskStatus } from '../../../types';
 import { getTranslation } from '../../../i18n';
 import { iconArrowUpRight, iconBookOpen, iconDownload, iconX } from '../icons';
 import styles from './app-task-modal.css';
@@ -51,7 +51,6 @@ export class AppTaskModal extends LitElement {
   @state() private errors: Record<string, string> = {};
   @state() private knowledgeArticleIds: string[] = [];
   @state() private isMilestone: boolean = false;
-  @state() private dependencies: TaskDependency[] = [];
 
   // Quick Time Entry & Task Expense inline state
   @state() private previewDoc: DocumentItem | null = null;
@@ -101,7 +100,6 @@ export class AppTaskModal extends LitElement {
           new Set([...(this.editingTask.knowledgeArticleIds || []), ...kbsFromLinks])
         );
         this.isMilestone = Boolean(this.editingTask.isMilestone);
-        this.dependencies = (this.editingTask.dependencies || []).map((d) => ({ ...d }));
       } else {
         this.editingTask = null;
         this.taskTitle = '';
@@ -120,7 +118,6 @@ export class AppTaskModal extends LitElement {
         this.subtasks = [];
         this.knowledgeArticleIds = [];
         this.isMilestone = false;
-        this.dependencies = [];
       }
       this.errors = {};
     }
@@ -292,7 +289,7 @@ export class AppTaskModal extends LitElement {
               .value="${this.estimatedHours}"
               min="1"
               max="200"
-              unit="${t.viewTexts.timeTracking.hoursUnit}"
+              unit="${t.common.hours}"
               @change="${(e: Event) => { const v = this.readVal(e); if (v !== undefined) this.estimatedHours = Number(v); }}"
             ></app-number-input>
           </div>
@@ -565,7 +562,6 @@ export class AppTaskModal extends LitElement {
         tags: this.tags,
         subtasks: this.subtasks,
         isMilestone: this.isMilestone,
-        dependencies: this.dependencies.map((d) => ({ ...d })),
         knowledgeArticleIds: [...this.knowledgeArticleIds],
       });
     } else {
@@ -583,7 +579,6 @@ export class AppTaskModal extends LitElement {
         tags: this.tags,
         subtasks: this.subtasks,
         isMilestone: this.isMilestone,
-        dependencies: this.dependencies.map((d) => ({ ...d })),
         knowledgeArticleIds: [...this.knowledgeArticleIds],
       });
       if (!created) return;

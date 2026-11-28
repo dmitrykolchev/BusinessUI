@@ -253,7 +253,7 @@ export function createInitialDirectories(): DirectoryDefinition[] {
       group: 'operations',
       schemaType: 'extended',
       catalogKey: 'activity_types',
-      usedInKeys: ['timeTracking', 'calculations'],
+      usedInKeys: [],
       isSystem: true,
       fields: [
         {
@@ -328,7 +328,7 @@ export function createInitialDirectories(): DirectoryDefinition[] {
       group: 'operations',
       schemaType: 'extended',
       catalogKey: 'expense_types',
-      usedInKeys: ['expenses', 'calculations', 'payments'],
+      usedInKeys: [],
       isSystem: true,
       fields: [
         {
@@ -412,7 +412,7 @@ export function createInitialDirectories(): DirectoryDefinition[] {
       group: 'operations',
       schemaType: 'extended',
       catalogKey: 'recurrence_templates',
-      usedInKeys: ['reminders', 'contracts', 'payments'],
+      usedInKeys: ['reminders', 'contracts'],
       isSystem: true,
       fields: [
         {
@@ -541,7 +541,7 @@ export function createInitialDirectories(): DirectoryDefinition[] {
       group: 'finance',
       schemaType: 'extended',
       catalogKey: 'currencies',
-      usedInKeys: ['companies', 'contracts', 'calculations', 'payments', 'expenses'],
+      usedInKeys: ['companies', 'contracts'],
       isSystem: true,
       fields: [
         {
@@ -628,7 +628,7 @@ export function createInitialDirectories(): DirectoryDefinition[] {
       group: 'finance',
       schemaType: 'extended',
       catalogKey: 'billing_frequencies',
-      usedInKeys: ['contracts', 'calculations'],
+      usedInKeys: ['contracts'],
       isSystem: true,
       fields: [
         {
@@ -714,7 +714,7 @@ export function createInitialDirectories(): DirectoryDefinition[] {
       group: 'finance',
       schemaType: 'simple',
       catalogKey: 'payment_methods',
-      usedInKeys: ['payments'],
+      usedInKeys: [],
       isSystem: true,
       fields: [],
       updatedAt: BASE_TIME,
@@ -731,7 +731,7 @@ export function createInitialDirectories(): DirectoryDefinition[] {
       group: 'finance',
       schemaType: 'extended',
       catalogKey: 'vat_rates',
-      usedInKeys: ['calculations', 'payments'],
+      usedInKeys: [],
       isSystem: true,
       fields: [
         {
@@ -796,7 +796,7 @@ export function createInitialDirectories(): DirectoryDefinition[] {
       group: 'measurements',
       schemaType: 'extended',
       catalogKey: 'units_of_measure',
-      usedInKeys: ['calculations', 'timeTracking', 'contracts'],
+      usedInKeys: ['contracts'],
       isSystem: true,
       fields: [
         {

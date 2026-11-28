@@ -296,7 +296,7 @@ export class AppEmployeeForm extends LitElement {
               min="4"
               max="60"
               step="1"
-              unit="${t.viewTexts.calculations.hoursUnitShort}"
+              unit="${t.common.hours}"
               @change="${(e: CustomEvent<{ value: number }>) => (this.fWeeklyNormHours = eventValue(e))}"
             ></app-number-input>
           </div>

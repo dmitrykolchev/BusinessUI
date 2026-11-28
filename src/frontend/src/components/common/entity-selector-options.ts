@@ -4,13 +4,9 @@ import {
   Company,
   Contract,
   Counterparty,
-  DecompositionItemStatus,
   DocumentItem,
   KnowledgeArticle,
   Project,
-  ProjectEpic,
-  ProjectFeature,
-  ProjectRequirement,
   Task,
   User,
 } from '../../types';
@@ -101,7 +97,7 @@ export function mapTaskOptions(
       code: tk.id,
       label: tk.title,
       subtitle: subtitleParts.join(' · '),
-      meta: `${tk.loggedHours}/${tk.estimatedHours}${t.viewTexts.timeTracking.hoursUnit}`,
+      meta: `${tk.loggedHours}/${tk.estimatedHours}${t.common.hours}`,
       badge: t.status[tk.status],
       badgeColor: TASK_STATUS_COLORS[tk.status],
       color: proj?.color,
@@ -210,9 +206,7 @@ export function mapDocumentOptions(
       code: doc.extension.toUpperCase(),
       label: doc.title,
       subtitle: subtitleParts.join(' · '),
-      meta: doc.isRequirementSource
-        ? `${t.documents.requirementSourceShort} · v${doc.version}`
-        : `v${doc.version}`,
+      meta: `v${doc.version}`,
       badge: t.documents.categories[doc.category],
       badgeColor: DOC_STATUS_COLORS[doc.status],
       keywords: [
@@ -224,35 +218,6 @@ export function mapDocumentOptions(
         proj?.name || '',
         comp?.name || '',
       ].filter(Boolean),
-    };
-  });
-}
-
-const REQ_STATUS_COLORS: Record<ProjectRequirement['status'], string> = {
-  draft: '#64748b',
-  approved: '#0284c7',
-  in_progress: '#f59e0b',
-  implemented: '#8b5cf6',
-  verified: '#10b981',
-};
-
-export function mapRequirementOptions(
-  requirements: ProjectRequirement[],
-  t: TranslationDict
-): EntitySelectorOption[] {
-  return requirements.map((req) => {
-    const proj = store.projects.find((p) => p.id === req.projectId);
-    const typeLabel =
-      req.type === 'functional' ? t.requirements.frShort : t.requirements.nfrShort;
-    return {
-      value: req.id,
-      code: req.code,
-      label: req.title,
-      subtitle: [typeLabel, req.category, proj ? `[${proj.key}]` : undefined].filter(Boolean).join(' · '),
-      badge: t.requirements.statuses[req.status],
-      badgeColor: REQ_STATUS_COLORS[req.status],
-      color: req.type === 'functional' ? '#0284c7' : '#8b5cf6',
-      keywords: [req.code, req.category, req.description, ...req.acceptanceCriteria].filter(Boolean),
     };
   });
 }
@@ -275,64 +240,3 @@ export function mapKnowledgeOptions(
     };
   });
 }
-
-const DECOMPOSITION_STATUS_COLORS: Record<DecompositionItemStatus, string> = {
-  draft: '#64748b',
-  planned: '#0284c7',
-  in_progress: '#f59e0b',
-  completed: '#10b981',
-  archived: '#475569',
-};
-
-export function mapEpicOptions(
-  epics: ProjectEpic[],
-  t: TranslationDict
-): EntitySelectorOption[] {
-  return epics.map((epic) => {
-    const owner = epic.ownerId ? store.users.find((u) => u.id === epic.ownerId) : undefined;
-    return {
-      value: epic.id,
-      code: epic.code,
-      label: epic.title,
-      subtitle: [owner?.name, epic.targetDate].filter(Boolean).join(' · ') || t.viewTexts.decomposition.badgeEpic,
-      badge: t.decompositionStatuses[epic.status],
-      badgeColor: DECOMPOSITION_STATUS_COLORS[epic.status],
-      color: epic.color,
-      keywords: [epic.code, epic.title, epic.description || '', owner?.name || ''].filter(Boolean),
-    };
-  });
-}
-
-export function mapFeatureOptions(
-  features: ProjectFeature[],
-  epics: ProjectEpic[],
-  t: TranslationDict
-): EntitySelectorOption[] {
-  return features.map((feat) => {
-    const parentEpic = feat.epicId ? epics.find((e) => e.id === feat.epicId) : undefined;
-    const owner = feat.ownerId ? store.users.find((u) => u.id === feat.ownerId) : undefined;
-    const subtitleParts = [
-      parentEpic ? `[${parentEpic.code}] ${parentEpic.title}` : undefined,
-      owner?.name,
-    ].filter(Boolean);
-    return {
-      value: feat.id,
-      code: feat.code,
-      label: feat.title,
-      subtitle: subtitleParts.join(' · ') || t.viewTexts.decomposition.badgeFeature,
-      badge: t.decompositionStatuses[feat.status],
-      badgeColor: DECOMPOSITION_STATUS_COLORS[feat.status],
-      color: parentEpic?.color || '#0284c7',
-      keywords: [
-        feat.code,
-        feat.title,
-        feat.description || '',
-        parentEpic?.code || '',
-        parentEpic?.title || '',
-        owner?.name || '',
-      ].filter(Boolean),
-    };
-  });
-}
-
-

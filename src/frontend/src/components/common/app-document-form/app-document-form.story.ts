@@ -20,7 +20,6 @@ export const meta: ComponentStoryMeta = {
     presetCategory: 'Category prefilled for a quick upload (spec by default)',
     presetStatus: 'Status prefilled for a quick upload (draft by default)',
     presetTags: 'Tags prefilled for a quick upload (empty by default)',
-    presetIsRequirementSource: 'Marks the document as a project requirement source by default',
     contextTitle: 'Modal title override for context-bound openings',
   },
   eventsDoc: {

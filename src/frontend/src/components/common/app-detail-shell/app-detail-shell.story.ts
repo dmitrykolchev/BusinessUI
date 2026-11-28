@@ -10,34 +10,34 @@ import '../app-status-chip/app-status-chip';
 import { iconChevronLeft, iconEdit, iconFileText, iconTrash } from '../icons';
 import { EntitySelectorOption } from '../app-entity-selector/app-entity-selector';
 
-const SAMPLE_EXPENSES: EntitySelectorOption[] = [
+const SAMPLE_DOCUMENTS: EntitySelectorOption[] = [
   {
-    value: 'exp-1',
+    value: 'doc-1',
     code: '2026-11-14',
     label: 'Лицензия Figma Enterprise',
     subtitle: '[PF-1] Платформа ProjectFlow · Vendor: Figma Inc.',
-    meta: '38 000 ₽',
+    meta: 'PDF · 2.4 MB',
     badge: 'Одобрено',
     badgeColor: '#10b981',
     keywords: ['figma', 'license', 'design'],
   },
   {
-    value: 'exp-2',
+    value: 'doc-2',
     code: '2026-11-08',
     label: 'Аренда сервера Hetzner',
     subtitle: '[PF-2] Миграция ERP · Vendor: Hetzner Cloud',
-    meta: '12 400 ₽',
-    badge: 'Ожидает',
+    meta: 'PDF · 1.1 MB',
+    badge: 'На проверке',
     badgeColor: '#f59e0b',
     keywords: ['hosting', 'infra'],
   },
   {
-    value: 'exp-3',
+    value: 'doc-3',
     code: '2026-10-27',
     label: 'Консультация по безопасности',
     subtitle: '[PF-3] Аудит доступа · Vendor: SecureLine',
-    meta: '96 000 ₽',
-    badge: 'Оплачено',
+    meta: 'DOCX · 480 KB',
+    badge: 'В архиве',
     badgeColor: '#0284c7',
     keywords: ['security', 'audit'],
   },
@@ -196,17 +196,17 @@ export const meta: ComponentStoryMeta = {
   },
   stories: [
     {
-      name: 'Expense Detail Skeleton',
+      name: 'Document Detail Skeleton',
       description:
         'Full shell: navigation bar with back button, switcher and actions; hero with emblem, meta row, title, sub line and a status control; four KPI cells; context grid with linked meta fields; section card below.',
       render: () => html`
         ${slottedStyles}
         <app-detail-shell
-          entity="expense"
-          backLabel="К списку расходов"
-          switcherPlaceholder="Выбрать расход"
-          .switcherOptions="${SAMPLE_EXPENSES}"
-          switcherValue="exp-1"
+          entity="document"
+          backLabel="К списку документов"
+          switcherPlaceholder="Выбрать документ"
+          .switcherOptions="${SAMPLE_DOCUMENTS}"
+          switcherValue="doc-1"
         >
           <app-button slot="nav-actions" size="sm" variant="outline">
             <span slot="icon-start">${iconFileText(14)}</span>
@@ -222,7 +222,7 @@ export const meta: ComponentStoryMeta = {
 
           <app-entity-emblem
             slot="hero-meta"
-            entity="expense"
+            entity="document"
             variant="pill"
             size="sm"
           ></app-entity-emblem>
@@ -241,13 +241,13 @@ export const meta: ComponentStoryMeta = {
           <h1 slot="title" class="demo-title">Лицензия Figma Enterprise</h1>
           <app-status-chip
             slot="title"
-            domain="expense"
+            domain="document"
             status="approved"
             appearance="soft"
             size="md"
           ></app-status-chip>
           <app-badge slot="title" variant="info" appearance="soft" size="sm">
-            Подлежит ребиллингу
+            В реестре документов
           </app-badge>
 
           <div slot="hero-sub" class="demo-sub">
@@ -266,19 +266,19 @@ export const meta: ComponentStoryMeta = {
           </div>
 
           <div slot="kpi" class="kpi-cell">
-            <span class="kpi-label">Сумма</span>
-            <span class="kpi-val accent">38 000 ₽</span>
-            <span class="kpi-hint">RUB · 2026-11-14</span>
+            <span class="kpi-label">Тип</span>
+            <span class="kpi-val accent">PDF</span>
+            <span class="kpi-hint">2.4 MB · 2026-11-14</span>
           </div>
           <div slot="kpi" class="kpi-cell">
-            <span class="kpi-label">Эквивалент в ₽</span>
-            <span class="kpi-val success">38 000 ₽</span>
-            <span class="kpi-hint">ПО и лицензии</span>
+            <span class="kpi-label">Версия</span>
+            <span class="kpi-val success">v3</span>
+            <span class="kpi-hint">Актуальная</span>
           </div>
           <div slot="kpi" class="kpi-cell">
-            <span class="kpi-label">Ребиллинг</span>
-            <span class="kpi-val">Да</span>
-            <span class="kpi-hint">Включается в смету проекта</span>
+            <span class="kpi-label">Срок хранения</span>
+            <span class="kpi-val">5 лет</span>
+            <span class="kpi-hint">Регламент документооборота</span>
           </div>
           <div slot="kpi" class="kpi-cell">
             <span class="kpi-label">Файлы</span>
@@ -301,7 +301,7 @@ export const meta: ComponentStoryMeta = {
             </app-link>
           </div>
           <div slot="context" class="meta-box">
-            <span class="meta-label">Подал</span>
+            <span class="meta-label">Загрузил</span>
             <app-link class="link-btn meta-link" size="md" variant="primary">
               <span>Алексей Смирнов</span>
             </app-link>
@@ -312,11 +312,11 @@ export const meta: ComponentStoryMeta = {
             <span class="meta-val mono">14 нояб. 2026, 10:42</span>
           </div>
 
-          <app-section-card caption="Обоснование">
+          <app-section-card caption="Описание">
             <span slot="icon">${iconFileText(18)}</span>
             <p class="notes-text">
-              Продление корпоративной лицензии: 12 мест, скидка 18% при оплате
-              за год.
+              Корпоративная лицензия Figma Enterprise: 12 мест, срок действия
+              до 14 ноября 2027 года.
             </p>
           </app-section-card>
         </app-detail-shell>

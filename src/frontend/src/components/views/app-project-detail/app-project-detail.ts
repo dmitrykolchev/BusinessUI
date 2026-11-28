@@ -1,7 +1,6 @@
 import { LitElement, html } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import { store } from '../../../state/store';
-import {  } from '../../../domain/time';
 import {
   formatYmd,
   getAbsencesOnDate,

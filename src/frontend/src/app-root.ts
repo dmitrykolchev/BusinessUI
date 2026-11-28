@@ -77,22 +77,6 @@ const VIEW_LOADERS: Record<ActiveView, () => Promise<unknown>> = {
   storybook: () => import('./components/views/app-storybook/app-storybook'),
   'design-tokens': () => import('./components/views/app-design-tokens/app-design-tokens'),
   'material-icons': () => import('./components/views/app-material-icons/app-material-icons'),
-  // finance & planning views are not part of this template: keep the Record exhaustive,
-  // they are never routed to (sidebar items and render cases removed)
-  analytics: () => Promise.resolve(),
-  calculations: () => Promise.resolve(),
-  'calculation-detail': () => Promise.resolve(),
-  invoices: () => Promise.resolve(),
-  'invoice-detail': () => Promise.resolve(),
-  payments: () => Promise.resolve(),
-  'payment-detail': () => Promise.resolve(),
-  expenses: () => Promise.resolve(),
-  'expense-detail': () => Promise.resolve(),
-  'time-tracking': () => Promise.resolve(),
-  'timeentry-detail': () => Promise.resolve(),
-  requirements: () => Promise.resolve(),
-  'requirement-detail': () => Promise.resolve(),
-  gantt: () => Promise.resolve(),
 };
 
 @customElement('app-root')

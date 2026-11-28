@@ -1,7 +1,6 @@
 import {
   AbsenceStatus,
   AccentColor,
-  ActiveTimerState,
   ActiveView,
   ActivityLogItem,
   AiUsageDay,
@@ -16,12 +15,8 @@ import {
   BlogComment,
   BlogPost,
   BlogPostStatus,
-  Calculation,
-  CalculationItem,
-  CalculationStatus,
   Company,
   Contract,
-  ContractBillingGeneratedRecord,
   Counterparty,
   CounterpartyContact,
   DirectoryDefinition,
@@ -33,16 +28,10 @@ import {
   EmployeeAbsence,
   ExchangeRateEntry,
   ExchangeRateSource,
-  Expense,
-  Invoice,
-  InvoiceLineItem,
-  InvoicePayment,
-  InvoiceStatus,
   BankCurrency,
   KnowledgeArticle,
   KnowledgeScope,
   NotificationItem,
-  PaymentDirection,
   PermissionCheckTrace,
   PermissionKey,
   PresenceStatus,
@@ -51,10 +40,7 @@ import {
   Project,
   ProjectChatChannel,
   ProjectChatMessage,
-  ProjectEpic,
-  ProjectFeature,
   ProjectMember,
-  ProjectRequirement,
   ProjectRole,
   ProjectRolePolicy,
   RbacPolicyState,
@@ -64,21 +50,11 @@ import {
   ReminderRecurrence,
   ReminderNotificationRule,
   SidebarGroupMode,
-  Sprint,
-  SprintMode,
-  SprintScopeChange,
-  SprintStatus,
   Task,
   TaskAiAnalysis,
   TaskStatus,
   ThemeBaseColors,
   ThemeMode,
-  TimeEntry,
-  TimeEntryCategory,
-  TimeDisplayMode,
-  TimeRoundingMode,
-  TimesheetWeekRecord,
-  TimesheetWeekStatus,
   User,
   UserCustomization,
   WorkspaceBackupInspection,
@@ -117,12 +93,6 @@ import {
   getUserHourlyRateRub as financeGetUserHourlyRateRub,
 } from '../domain/finance';
 import {
-  computeBillingPeriodWindow,
-  getDueContractOccurrences,
-  getUpcomingContractOccurrences,
-  inferFrequencyFromRRule,
-} from '../domain/contract-billing';
-import {
   formatLocalDateTime as formatRfcLocalDateTime,
   getNextRRuleOccurrence,
   getUpcomingRRuleOccurrences,
@@ -132,7 +102,6 @@ import {
 import {
   initialAbsences,
   initialBlogPosts,
-  initialCalculations,
   initialChatChannels,
   initialChatMessages,
   initialCompanies,
@@ -140,35 +109,21 @@ import {
   initialCounterparties,
   initialDocuments,
   initialExchangeRates,
-  initialExpenses,
-  initialInvoices,
   initialKnowledgeArticles,
-  initialPayments,
   initialProductionCalendars,
   initialProjects,
   initialReminders,
-  initialRequirements,
   initialTasks,
-  initialTimeEntries,
-  initialTimesheetWeeks,
   initialUsers,
 } from './mock-data';
 import { createInitialDirectories } from './directories-data';
 import { locationToPath, pathToLocation, NavLocation } from '../domain/navigation';
-import { DEFAULT_TIME_POLICY, resolveTimePolicy, roundToQuantum, TIME_QUANTUM_OPTIONS } from '../domain/time';
 import {
   getAbsencesOnDate,
   getEmployeePeriodCapacity as computeEmployeePeriodCapacity,
   PeriodCapacitySummary,
   resolveProductionCalendar,
 } from '../domain/capacity';
-import {
-  addDaysYmd,
-  computeSprintCapacity,
-  computeSprintEndDate,
-  getNextMondayYmd,
-  resolveSprintDurationWeeks,
-} from '../domain/sprints';
 import { getTranslation } from '../i18n';
 
 const STORAGE_KEY_CUSTOMIZATION = 'businessui_customization_v1';
@@ -180,32 +135,21 @@ const STORAGE_KEY_COMPANIES = 'businessui_companies_v1';
 const STORAGE_KEY_EMPLOYEES = 'businessui_employees_v1';
 const STORAGE_KEY_COUNTERPARTIES = 'businessui_counterparties_v1';
 const STORAGE_KEY_CONTRACTS = 'businessui_contracts_v1';
-const STORAGE_KEY_CALCULATIONS = 'businessui_calculations_v1';
-const STORAGE_KEY_INVOICES = 'businessui_invoices_v1';
-const STORAGE_KEY_PAYMENTS = 'businessui_payments_v1';
-const STORAGE_KEY_TIME_ENTRIES = 'businessui_time_entries_v1';
-const STORAGE_KEY_EXPENSES = 'businessui_expenses_v1';
 const STORAGE_KEY_CHAT = 'businessui_chat_v1';
 const STORAGE_KEY_CHAT_CHANNELS = 'businessui_chat_channels_v1';
 const STORAGE_KEY_CHAT_STATE = 'businessui_chat_state_v1';
 const STORAGE_KEY_KNOWLEDGE = 'businessui_knowledge_v1';
 const STORAGE_KEY_BLOG = 'businessui_blog_v1';
 const STORAGE_KEY_DOCUMENTS = 'businessui_documents_v1';
-const STORAGE_KEY_REQUIREMENTS = 'businessui_requirements_v1';
 const STORAGE_KEY_DIRECTORIES = 'businessui_directories_v1';
 const STORAGE_KEY_REMINDERS = 'businessui_reminders_v1';
 const STORAGE_KEY_ABSENCES = 'businessui_absences_v1';
 const STORAGE_KEY_PROD_CALENDARS = 'businessui_prod_calendars_v1';
-const STORAGE_KEY_TIMESHEET_WEEKS = 'businessui_timesheet_weeks_v1';
 const STORAGE_KEY_EXCHANGE_RATES = 'businessui_exchange_rates_v1';
 const STORAGE_KEY_AUTH_SESSION = 'businessui_auth_session_v1';
 const STORAGE_KEY_TRUSTED_DEVICES = 'businessui_trusted_2fa_v1';
 const STORAGE_KEY_AUTH_ACCOUNTS = 'businessui_auth_accounts_v1';
-const STORAGE_KEY_ACTIVE_TIMER = 'businessui_active_timer_v1';
 const STORAGE_KEY_RBAC = 'businessui_rbac_policy_v1';
-const STORAGE_KEY_SPRINTS = 'businessui_sprints_v1';
-const STORAGE_KEY_EPICS = 'businessui_epics_v1';
-const STORAGE_KEY_FEATURES = 'businessui_features_v1';
 
 const defaultCustomization: UserCustomization = {
   theme: 'dark',
@@ -227,11 +171,7 @@ const defaultCustomization: UserCustomization = {
   aiBudget: { dailyRequests: 0, dailyTokens: 0 },
   timezone: 'Europe/Moscow',
   defaultProjectId: '',
-  timeQuantumMin: 15,
-  timeRoundingMode: 'up',
-  timeDisplay: 'decimal',
   productionCalendarId: 'ru-2026',
-  defaultSprintDurationWeeks: 2,
   viewModes: {},
   pinnedHeaders: {},
   gridColumns: {
@@ -477,7 +417,6 @@ export class AppStore {
   public editingTask: Task | null = null;
   public newTaskDefaultStatus: TaskStatus = 'todo';
   public newTaskDefaultDate: string = '';
-  public newTaskDefaultSprintId: string = '';
   public rbacPolicy: RbacPolicyState = createDefaultRbacPolicyState();
   public impersonatingFromUserId: string | null = null;
 
@@ -545,22 +484,6 @@ export class AppStore {
         }
         if (typeof this.customization.defaultProjectId !== 'string') {
           this.customization.defaultProjectId = defaultCustomization.defaultProjectId;
-        }
-        if (!TIME_QUANTUM_OPTIONS.includes(this.customization.timeQuantumMin)) {
-          this.customization.timeQuantumMin = DEFAULT_TIME_POLICY.quantumMin;
-        }
-        if (this.customization.timeRoundingMode !== 'up' && this.customization.timeRoundingMode !== 'down') {
-          this.customization.timeRoundingMode = DEFAULT_TIME_POLICY.rounding;
-        }
-        if (this.customization.timeDisplay !== 'decimal' && this.customization.timeDisplay !== 'hhmm') {
-          this.customization.timeDisplay = 'decimal';
-        }
-        if (
-          this.customization.defaultSprintDurationWeeks !== 1 &&
-          this.customization.defaultSprintDurationWeeks !== 2 &&
-          this.customization.defaultSprintDurationWeeks !== 4
-        ) {
-          this.customization.defaultSprintDurationWeeks = 2;
         }
         if (
           !this.customization.pinnedHeaders ||
@@ -804,24 +727,10 @@ export class AppStore {
           return {
             ...doc,
             dataUrl: doc.dataUrl || seed?.dataUrl,
-            timeEntryId: doc.timeEntryId ?? seed?.timeEntryId,
-            expenseId: doc.expenseId ?? seed?.expenseId,
             source: doc.source ?? seed?.source,
             documentDate: doc.documentDate ?? seed?.documentDate,
-            isRequirementSource: doc.isRequirementSource ?? seed?.isRequirementSource,
           };
         });
-        const existingDocIds = new Set(docsList.map((d) => d.id));
-        const reqSourceMigratedKey = 'businessui_migrated_req_sources_v1';
-        if (!localStorage.getItem(reqSourceMigratedKey)) {
-          for (const seedDoc of initialDocuments) {
-            if (seedDoc.isRequirementSource && !existingDocIds.has(seedDoc.id)) {
-              docsList.push({ ...seedDoc });
-              existingDocIds.add(seedDoc.id);
-            }
-          }
-          localStorage.setItem(reqSourceMigratedKey, '1');
-        }
         this.documents = docsList;
       } else {
         this.documents = [...initialDocuments];
@@ -1630,33 +1539,6 @@ export class AppStore {
     this.notify();
   }
 
-  /** user-level accounting policy: used for tracking outside projects and by projects without their own quantum */
-  public setUserTimePolicy(quantumMin: number, rounding: TimeRoundingMode): void {
-    const nextQuantum = TIME_QUANTUM_OPTIONS.includes(quantumMin)
-      ? quantumMin
-      : DEFAULT_TIME_POLICY.quantumMin;
-    const nextRounding = rounding === 'down' ? 'down' : 'up';
-    if (this.customization.timeQuantumMin === nextQuantum && this.customization.timeRoundingMode === nextRounding) {
-      return;
-    }
-    this.customization = {
-      ...this.customization,
-      timeQuantumMin: nextQuantum,
-      timeRoundingMode: nextRounding,
-    };
-    this.saveCustomization();
-    this.notify();
-  }
-
-  /** display format of logged time across the app: decimal hours or hh:mm */
-  public setUserTimeDisplay(mode: TimeDisplayMode): void {
-    const next = mode === 'hhmm' ? 'hhmm' : 'decimal';
-    if (this.customization.timeDisplay === next) return;
-    this.customization = { ...this.customization, timeDisplay: next };
-    this.saveCustomization();
-    this.notify();
-  }
-
   public setAccentColor(accent: AccentColor): void {
     this.customization.accentColor = accent;
     const theme = this.customization.theme;
@@ -1684,8 +1566,6 @@ export class AppStore {
       view === 'dashboard' ||
       view === 'projects' ||
       view === 'project-detail' ||
-      view === 'requirements' ||
-      view === 'requirement-detail' ||
       view === 'project-chat' ||
       view === 'knowledge-base' ||
       view === 'blog' ||
@@ -1693,16 +1573,11 @@ export class AppStore {
       view === 'reminders' ||
       view === 'reminder-detail' ||
       view === 'task-detail' ||
-      view === 'kanban' ||
-      view === 'gantt' ||
-      view === 'time-tracking' ||
-      view === 'timeentry-detail' ||
-      view === 'expenses' ||
-      view === 'expense-detail'
+      view === 'kanban'
     ) {
       return 'workspace';
     }
-    if (view === 'grid' || view === 'calendar' || view === 'analytics') return 'views';
+    if (view === 'grid' || view === 'calendar') return 'views';
     if (
       view === 'companies' ||
       view === 'company-detail' ||
@@ -1713,12 +1588,6 @@ export class AppStore {
       view === 'contacts' ||
       view === 'contracts' ||
       view === 'contract-detail' ||
-      view === 'invoices' ||
-      view === 'invoice-detail' ||
-      view === 'calculations' ||
-      view === 'calculation-detail' ||
-      view === 'payments' ||
-      view === 'payment-detail' ||
       view === 'directories'
     ) {
       return 'directory';
@@ -3022,7 +2891,7 @@ export class AppStore {
   }
 
   // --- Modal Helpers ---
-  public openCreateTaskModal(defaults?: { status?: TaskStatus; date?: string; projectId?: string; sprintId?: string }): void {
+  public openCreateTaskModal(defaults?: { status?: TaskStatus; date?: string; projectId?: string }): void {
     const targetProjId = defaults?.projectId || (this.selectedProjectId !== 'all' ? this.selectedProjectId : undefined);
     const allowed = targetProjId
       ? this.canInProject('tasks:task:create', targetProjId)
@@ -3034,14 +2903,12 @@ export class AppStore {
     this.editingTask = null;
     this.newTaskDefaultStatus = defaults?.status || 'todo';
     this.newTaskDefaultDate = defaults?.date || new Date().toISOString().slice(0, 10);
-    this.newTaskDefaultSprintId = defaults?.sprintId || '';
     this.isTaskModalOpen = true;
     this.notify();
   }
 
   public openEditTaskModal(task: Task): void {
     this.editingTask = { ...task };
-    this.newTaskDefaultSprintId = '';
     this.isTaskModalOpen = true;
     this.notify();
   }
@@ -3049,7 +2916,6 @@ export class AppStore {
   public closeTaskModal(): void {
     this.isTaskModalOpen = false;
     this.editingTask = null;
-    this.newTaskDefaultSprintId = '';
     this.notify();
   }
 
@@ -3617,27 +3483,6 @@ export class AppStore {
     this.notify();
   }
 
-  /** Sets the accounting policy of a project. null clears the field: the project inherits the user setting. */
-  public setProjectTimePolicy(
-    projectId: string,
-    quantumMin: number | null,
-    rounding: TimeRoundingMode | null
-  ): void {
-    if (!this.requirePerm('workspace:project:edit', { projectId })) return;
-    const target = this.projects.find((p) => p.id === projectId);
-    if (!target) return;
-    const nextQuantum = quantumMin !== null && TIME_QUANTUM_OPTIONS.includes(quantumMin) ? quantumMin : undefined;
-    const nextRounding = rounding === 'up' || rounding === 'down' ? rounding : undefined;
-    this.projects = this.projects.map((p) =>
-      p.id === projectId
-        ? { ...p, timeQuantumMin: nextQuantum, timeRoundingMode: nextRounding }
-        : p
-    );
-    this.saveProjects();
-    this.logActivity('update', 'project', target.name, this.texts().projects.paramsUpdated);
-    this.notify();
-  }
-
   public deleteProject(id: string): void {
     if (!this.requirePerm('workspace:project:delete', { projectId: id })) return;
     const target = this.projects.find((p) => p.id === id);
@@ -3673,7 +3518,7 @@ export class AppStore {
     this.notify();
   }
 
-  // --- Sprint Planning CRUD & Lifecycle ---
+  // --- Backlog ordering (kanban) ---
 
 
 
@@ -3689,7 +3534,6 @@ export class AppStore {
 
 
   public reorderBacklogTasks(projectId: string, orderedTaskIds: string[]): void {
-    if (!this.requirePerm('tasks:sprint:plan', { projectId })) return;
     const orderMap = new Map<string, number>();
     orderedTaskIds.forEach((id, idx) => orderMap.set(id, idx + 1));
     this.tasks = this.tasks.map((tk) =>
@@ -3808,65 +3652,6 @@ export class AppStore {
     }
   }
 
-  private syncEntryDocuments(opts: {
-    projectId: string;
-    taskId?: string;
-    timeEntryId?: string;
-    expenseId?: string;
-    documentIds?: string[];
-  }): string[] {
-    const cleanIds = Array.from(new Set((opts.documentIds || []).filter(Boolean)));
-    const idSet = new Set(cleanIds);
-    const proj = this.projects.find((p) => p.id === opts.projectId);
-    let docsChanged = false;
-
-    this.documents = this.documents.map((doc) => {
-      const isAttached = idSet.has(doc.id);
-      if (isAttached) {
-        const nextProjectId = doc.projectId || opts.projectId;
-        const nextCompanyId = doc.companyId || proj?.companyId;
-        const nextTaskId = doc.taskId || opts.taskId || undefined;
-        const nextTimeEntryId = opts.timeEntryId ? doc.timeEntryId || opts.timeEntryId : doc.timeEntryId;
-        const nextExpenseId = opts.expenseId ? doc.expenseId || opts.expenseId : doc.expenseId;
-        if (
-          nextProjectId !== doc.projectId ||
-          nextCompanyId !== doc.companyId ||
-          nextTaskId !== doc.taskId ||
-          nextTimeEntryId !== doc.timeEntryId ||
-          nextExpenseId !== doc.expenseId
-        ) {
-          docsChanged = true;
-          return {
-            ...doc,
-            projectId: nextProjectId,
-            companyId: nextCompanyId,
-            taskId: nextTaskId,
-            timeEntryId: nextTimeEntryId,
-            expenseId: nextExpenseId,
-          };
-        }
-        return doc;
-      }
-
-      if (
-        (opts.timeEntryId && doc.timeEntryId === opts.timeEntryId) ||
-        (opts.expenseId && doc.expenseId === opts.expenseId)
-      ) {
-        docsChanged = true;
-        return {
-          ...doc,
-          timeEntryId: opts.timeEntryId && doc.timeEntryId === opts.timeEntryId ? undefined : doc.timeEntryId,
-          expenseId: opts.expenseId && doc.expenseId === opts.expenseId ? undefined : doc.expenseId,
-        };
-      }
-      return doc;
-    });
-
-    if (docsChanged) {
-      this.saveDocuments();
-    }
-    return cleanIds;
-  }
 
 
 
@@ -3907,32 +3692,6 @@ export class AppStore {
     return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
   }
 
-  public wouldCreateTaskDependencyCycle(taskId: string, candidatePredecessorId: string): boolean {
-    if (!taskId || !candidatePredecessorId) return false;
-    if (taskId === candidatePredecessorId) return true;
-
-    const taskMap = new Map(this.tasks.map((t) => [t.id, t]));
-    const visited = new Set<string>();
-    const stack: string[] = [candidatePredecessorId];
-
-    while (stack.length > 0) {
-      const current = stack.pop()!;
-      if (current === taskId) return true;
-      if (visited.has(current)) continue;
-      visited.add(current);
-      const t = taskMap.get(current);
-      if (t?.dependencies) {
-        for (const dep of t.dependencies) {
-          if (!visited.has(dep.predecessorId)) {
-            stack.push(dep.predecessorId);
-          }
-        }
-      }
-    }
-    return false;
-  }
-
-  // --- Expenses CRUD ---
 
 
 

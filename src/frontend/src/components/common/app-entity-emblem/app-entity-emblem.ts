@@ -4,43 +4,25 @@ import { store } from '../../../state/store';
 import { getTranslation } from '../../../i18n';
 import {
   iconBell,
-  iconBookmark,
   iconBuilding,
-  iconCalculator,
-  iconClock,
-  iconCreditCard,
   iconFileText,
   iconFolder,
   iconHandshake,
   iconKanban,
-  iconLayers,
-  iconReceipt,
-  iconRepeat,
-  iconTag,
   iconUser,
   iconUsers,
-  iconWallet,
 } from '../icons';
 import styles from './app-entity-emblem.css';
 
 export type EntityEmblemKind =
   | 'project'
   | 'task'
-  | 'requirement'
-  | 'epic'
-  | 'feature'
   | 'company'
   | 'counterparty'
   | 'contact'
   | 'contract'
-  | 'calculation'
-  | 'invoice'
-  | 'payment'
   | 'document'
-  | 'timeEntry'
-  | 'expense'
   | 'reminder'
-  | 'sprint'
   | 'employee';
 
 @customElement('app-entity-emblem')
@@ -101,12 +83,6 @@ export class AppEntityEmblem extends LitElement {
         return iconFolder(iconSize);
       case 'task':
         return iconKanban(iconSize);
-      case 'requirement':
-        return iconLayers(iconSize);
-      case 'epic':
-        return iconBookmark(iconSize);
-      case 'feature':
-        return iconTag(iconSize);
       case 'company':
         return iconBuilding(iconSize);
       case 'counterparty':
@@ -115,22 +91,10 @@ export class AppEntityEmblem extends LitElement {
         return iconUsers(iconSize);
       case 'contract':
         return iconFileText(iconSize);
-      case 'calculation':
-        return iconCalculator(iconSize);
-      case 'invoice':
-        return iconReceipt(iconSize);
-      case 'payment':
-        return iconCreditCard(iconSize);
       case 'document':
         return iconFileText(iconSize);
-      case 'timeEntry':
-        return iconClock(iconSize);
-      case 'expense':
-        return iconWallet(iconSize);
       case 'reminder':
         return iconBell(iconSize);
-      case 'sprint':
-        return iconRepeat(iconSize);
       case 'employee':
       default:
         return iconUser(iconSize);

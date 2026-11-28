@@ -118,11 +118,7 @@ export class AppEmployees extends LitElement {
     const canCreate = store.can('crm:employee:create');
     const canEdit = store.can('crm:employee:edit');
     const canDelete = store.can('crm:employee:delete');
-    const canViewRates =
-      canEdit ||
-      store.canInAnyProject('finance:contract:view') ||
-      store.canInAnyProject('finance:calculation:view') ||
-      store.canInAnyProject('finance:invoice:view');
+    const canViewRates = canEdit || store.canInAnyProject('finance:contract:view');
     const filtered = this.getFilteredEmployees();
     const activeOnline = this.employees.filter((e) => (e.status || 'active') !== 'vacation').length;
     const departments = new Set(this.employees.map((e) => e.department).filter(Boolean)).size;

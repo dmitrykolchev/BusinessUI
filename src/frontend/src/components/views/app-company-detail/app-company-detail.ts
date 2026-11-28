@@ -336,7 +336,7 @@ export class AppCompanyDetail extends LitElement {
                   <span>${company.legalName}</span>
                   <span aria-hidden="true">·</span>
                   <span class="mono">
-                    ${t.viewTexts.calculations.innLabel} ${company.inn}${company.kpp ? ` / ${company.kpp}` : ''}
+                    ${t.common.inn} ${company.inn}${company.kpp ? ` / ${company.kpp}` : ''}
                   </span>
                   <span aria-hidden="true">·</span>
                   <span>${company.city}</span>
@@ -707,9 +707,7 @@ export class AppCompanyDetail extends LitElement {
                       const cp = proj.counterpartyId
                         ? store.counterparties.find((c) => c.id === proj.counterpartyId)
                         : undefined;
-                      const canSeeBudget =
-                        store.canInProject('finance:contract:view', proj.id) ||
-                        store.canInProject('finance:invoice:view', proj.id);
+                      const canSeeBudget = store.canInProject('finance:contract:view', proj.id);
                       const canChat = store.canInProject('knowledge:chat:view', proj.id);
                       return html`
                         <tr>

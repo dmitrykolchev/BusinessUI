@@ -57,7 +57,6 @@ export const PERMISSIONS_CATALOG: PermissionDefinition[] = [
   perm('workspace', 'calendar', 'view', 'global'),
   perm('workspace', 'production_calendar', 'view', 'global'),
   perm('workspace', 'production_calendar', 'manage', 'global'),
-  perm('workspace', 'analytics', 'view', 'both'),
   perm('workspace', 'project', 'view', 'both'),
   perm('workspace', 'project', 'create', 'global'),
   perm('workspace', 'project', 'edit', 'both'),
@@ -74,56 +73,19 @@ export const PERMISSIONS_CATALOG: PermissionDefinition[] = [
   perm('tasks', 'task', 'edit', 'both', { supportsOwnership: true }),
   perm('tasks', 'task', 'delete', 'both', { supportsOwnership: true }),
   perm('tasks', 'task', 'use_ai', 'both'),
-  perm('tasks', 'requirement', 'view', 'both'),
-  perm('tasks', 'requirement', 'create', 'both'),
-  perm('tasks', 'requirement', 'edit', 'both', { supportsOwnership: true }),
-  perm('tasks', 'requirement', 'approve', 'both'),
-  perm('tasks', 'requirement', 'delete', 'both', { supportsOwnership: true }),
-  perm('tasks', 'requirement', 'use_ai', 'both'),
-  perm('tasks', 'sprint', 'view', 'both'),
-  perm('tasks', 'sprint', 'create', 'both'),
-  perm('tasks', 'sprint', 'edit', 'both'),
-  perm('tasks', 'sprint', 'delete', 'both'),
-  perm('tasks', 'sprint', 'plan', 'both'),
-  perm('tasks', 'sprint', 'close', 'both'),
 
   // 3. Time & Expenses
-  perm('time_expenses', 'time_entry', 'view', 'both', { supportsOwnership: true }),
-  perm('time_expenses', 'time_entry', 'create', 'both'),
-  perm('time_expenses', 'time_entry', 'edit', 'both', { supportsOwnership: true }),
-  perm('time_expenses', 'time_entry', 'approve', 'both'),
-  perm('time_expenses', 'time_entry', 'delete', 'both', { supportsOwnership: true }),
-  perm('time_expenses', 'expense', 'view', 'both', { supportsOwnership: true }),
-  perm('time_expenses', 'expense', 'create', 'both'),
-  perm('time_expenses', 'expense', 'edit', 'both', { supportsOwnership: true }),
-  perm('time_expenses', 'expense', 'approve', 'both'),
-  perm('time_expenses', 'expense', 'delete', 'both', { supportsOwnership: true }),
   perm('time_expenses', 'absence', 'view', 'global', { supportsOwnership: true }),
   perm('time_expenses', 'absence', 'create', 'global', { supportsOwnership: true }),
   perm('time_expenses', 'absence', 'edit', 'global', { supportsOwnership: true }),
   perm('time_expenses', 'absence', 'approve', 'global'),
   perm('time_expenses', 'absence', 'delete', 'global', { supportsOwnership: true }),
-  perm('time_expenses', 'timesheet', 'view', 'global', { supportsOwnership: true }),
-  perm('time_expenses', 'timesheet', 'edit', 'global', { supportsOwnership: true }),
 
-  // 4. Finance & Billing (Project-linked + Global Financier scope)
+  // 4. Finance (Project-linked contracts scope)
   perm('finance', 'contract', 'view', 'both', { projectFinance: true, supportsOwnership: true }),
   perm('finance', 'contract', 'create', 'both', { projectFinance: true }),
   perm('finance', 'contract', 'edit', 'both', { projectFinance: true, supportsOwnership: true }),
   perm('finance', 'contract', 'delete', 'both', { projectFinance: true, supportsOwnership: true }),
-  perm('finance', 'calculation', 'view', 'both', { projectFinance: true }),
-  perm('finance', 'calculation', 'create', 'both', { projectFinance: true }),
-  perm('finance', 'calculation', 'edit', 'both', { projectFinance: true }),
-  perm('finance', 'calculation', 'approve', 'both', { projectFinance: true }),
-  perm('finance', 'calculation', 'delete', 'both', { projectFinance: true }),
-  perm('finance', 'invoice', 'view', 'both', { projectFinance: true }),
-  perm('finance', 'invoice', 'create', 'both', { projectFinance: true }),
-  perm('finance', 'invoice', 'edit', 'both', { projectFinance: true }),
-  perm('finance', 'invoice', 'issue', 'both', { projectFinance: true }),
-  perm('finance', 'invoice', 'delete', 'both', { projectFinance: true }),
-  perm('finance', 'payment', 'view', 'both', { projectFinance: true }),
-  perm('finance', 'payment', 'record_payment', 'both', { projectFinance: true }),
-  perm('finance', 'payment', 'delete', 'both', { projectFinance: true }),
 
   // 5. CRM & Organization
   perm('crm', 'company', 'view', 'global'),
@@ -229,7 +191,6 @@ export function createDefaultApplicationRoles(): ApplicationRole[] {
         'workspace:calendar:view',
         'workspace:production_calendar:view',
         'workspace:production_calendar:manage',
-        'workspace:analytics:view',
         'workspace:project:view',
         'workspace:project:create',
         'workspace:project:edit',
@@ -243,40 +204,13 @@ export function createDefaultApplicationRoles(): ApplicationRole[] {
         'tasks:task:edit',
         'tasks:task:delete',
         'tasks:task:use_ai',
-        'tasks:requirement:view',
-        'tasks:requirement:create',
-        'tasks:requirement:edit',
-        'tasks:requirement:approve',
-        'tasks:requirement:delete',
-        'tasks:requirement:use_ai',
-        'tasks:sprint:view',
-        'tasks:sprint:create',
-        'tasks:sprint:edit',
-        'tasks:sprint:delete',
-        'tasks:sprint:plan',
-        'tasks:sprint:close',
-        'time_expenses:time_entry:view',
-        'time_expenses:time_entry:create',
-        'time_expenses:time_entry:edit',
-        'time_expenses:time_entry:approve',
-        'time_expenses:expense:view',
-        'time_expenses:expense:create',
-        'time_expenses:expense:edit',
-        'time_expenses:expense:approve',
         'time_expenses:absence:view',
         'time_expenses:absence:create',
         'time_expenses:absence:edit',
         'time_expenses:absence:approve',
         'time_expenses:absence:delete',
-        'time_expenses:timesheet:view',
-        'time_expenses:timesheet:edit',
         'finance:contract:view',
         'finance:contract:create',
-        'finance:calculation:view',
-        'finance:calculation:create',
-        'finance:calculation:approve',
-        'finance:invoice:view',
-        'finance:payment:view',
         'crm:company:view',
         'crm:counterparty:view',
         'crm:counterparty:create',
@@ -322,35 +256,16 @@ export function createDefaultApplicationRoles(): ApplicationRole[] {
         'workspace:dashboard:view',
         'workspace:calendar:view',
         'workspace:production_calendar:view',
-        'workspace:analytics:view',
         'workspace:project:view',
         'workspace:reminder:view',
         'workspace:reminder:create',
         'workspace:reminder:edit',
         'workspace:reminder:delete',
-        'time_expenses:time_entry:view',
-        'time_expenses:time_entry:approve',
-        'time_expenses:expense:view',
-        'time_expenses:expense:approve',
         'time_expenses:absence:view',
-        'time_expenses:timesheet:view',
         'finance:contract:view',
         'finance:contract:create',
         'finance:contract:edit',
         'finance:contract:delete',
-        'finance:calculation:view',
-        'finance:calculation:create',
-        'finance:calculation:edit',
-        'finance:calculation:approve',
-        'finance:calculation:delete',
-        'finance:invoice:view',
-        'finance:invoice:create',
-        'finance:invoice:edit',
-        'finance:invoice:issue',
-        'finance:invoice:delete',
-        'finance:payment:view',
-        'finance:payment:record_payment',
-        'finance:payment:delete',
         'crm:company:view',
         'crm:company:create',
         'crm:company:edit',
@@ -390,7 +305,6 @@ export function createDefaultApplicationRoles(): ApplicationRole[] {
         'workspace:dashboard:view',
         'workspace:calendar:view',
         'workspace:production_calendar:view',
-        'workspace:analytics:view',
         'workspace:project:view',
         'workspace:reminder:view',
         'workspace:reminder:create',
@@ -403,8 +317,6 @@ export function createDefaultApplicationRoles(): ApplicationRole[] {
         'time_expenses:absence:create',
         'time_expenses:absence:edit',
         'time_expenses:absence:delete',
-        'time_expenses:timesheet:view',
-        'time_expenses:timesheet:edit',
         'knowledge:article:view',
         'knowledge:article:create',
         'knowledge:article:edit',
@@ -422,8 +334,6 @@ export function createDefaultApplicationRoles(): ApplicationRole[] {
         'time_expenses:absence:create': 'own',
         'time_expenses:absence:edit': 'own',
         'time_expenses:absence:delete': 'own',
-        'time_expenses:timesheet:view': 'own',
-        'time_expenses:timesheet:edit': 'own',
         'knowledge:article:edit': 'own',
         'knowledge:blog:edit': 'own',
         'knowledge:blog:delete': 'own',
@@ -445,20 +355,11 @@ export function createDefaultApplicationRoles(): ApplicationRole[] {
         'workspace:dashboard:view',
         'workspace:calendar:view',
         'workspace:production_calendar:view',
-        'workspace:analytics:view',
         'workspace:project:view',
         'workspace:reminder:view',
         'tasks:task:view',
-        'tasks:requirement:view',
-        'tasks:sprint:view',
-        'time_expenses:time_entry:view',
-        'time_expenses:expense:view',
         'time_expenses:absence:view',
-        'time_expenses:timesheet:view',
         'finance:contract:view',
-        'finance:calculation:view',
-        'finance:invoice:view',
-        'finance:payment:view',
         'crm:company:view',
         'crm:counterparty:view',
         'crm:employee:view',
@@ -478,13 +379,7 @@ export function createDefaultApplicationRoles(): ApplicationRole[] {
 
 const DELIVERY_CORE_READ = [
   'workspace:project:view',
-  'workspace:analytics:view',
   'tasks:task:view',
-  'tasks:requirement:view',
-  'tasks:sprint:view',
-  'time_expenses:time_entry:view',
-  'time_expenses:time_entry:create',
-  'time_expenses:time_entry:edit',
   'knowledge:document:view',
   'knowledge:article:view',
   'knowledge:chat:view',
@@ -496,11 +391,6 @@ const DELIVERY_CONTRIBUTOR = [
   'tasks:task:create',
   'tasks:task:edit',
   'tasks:task:use_ai',
-  'time_expenses:time_entry:delete',
-  'time_expenses:expense:view',
-  'time_expenses:expense:create',
-  'time_expenses:expense:edit',
-  'time_expenses:expense:delete',
   'knowledge:document:create',
   'knowledge:document:edit',
   'knowledge:article:create',
@@ -509,10 +399,6 @@ const DELIVERY_CONTRIBUTOR = [
 
 const CONTRIBUTOR_OWN_SCOPES: Record<string, RecordOwnershipScope> = {
   'tasks:task:edit': 'own',
-  'time_expenses:time_entry:edit': 'own',
-  'time_expenses:time_entry:delete': 'own',
-  'time_expenses:expense:edit': 'own',
-  'time_expenses:expense:delete': 'own',
   'knowledge:document:edit': 'own',
   'knowledge:article:edit': 'own',
   'knowledge:chat:create': 'own',
@@ -521,23 +407,11 @@ const CONTRIBUTOR_OWN_SCOPES: Record<string, RecordOwnershipScope> = {
 const LEAD_PERMISSIONS = [
   ...DELIVERY_CONTRIBUTOR,
   'tasks:task:delete',
-  'tasks:requirement:create',
-  'tasks:requirement:edit',
-  'tasks:requirement:approve',
-  'tasks:requirement:use_ai',
-  'tasks:sprint:create',
-  'tasks:sprint:edit',
-  'tasks:sprint:plan',
-  'time_expenses:time_entry:approve',
   'knowledge:article:approve',
   'knowledge:chat:manage',
 ];
 
 const LEAD_SCOPES: Record<string, RecordOwnershipScope> = {
-  'time_expenses:time_entry:edit': 'own',
-  'time_expenses:time_entry:delete': 'own',
-  'time_expenses:expense:edit': 'own',
-  'time_expenses:expense:delete': 'own',
   'tasks:task:delete': 'own',
   'knowledge:chat:create': 'own',
 };
@@ -546,10 +420,6 @@ const PM_BASE_PERMISSIONS = [
   ...LEAD_PERMISSIONS,
   'workspace:project:edit',
   'workspace:project_member:manage',
-  'tasks:requirement:delete',
-  'tasks:sprint:delete',
-  'tasks:sprint:close',
-  'time_expenses:expense:approve',
   'knowledge:document:delete',
   'knowledge:article:delete',
 ];
@@ -558,16 +428,6 @@ const PROJECT_FINANCE_CREATE_EDIT = [
   'finance:contract:view',
   'finance:contract:create',
   'finance:contract:edit',
-  'finance:calculation:view',
-  'finance:calculation:create',
-  'finance:calculation:edit',
-  'finance:calculation:approve',
-  'finance:invoice:view',
-  'finance:invoice:create',
-  'finance:invoice:edit',
-  'finance:invoice:issue',
-  'finance:payment:view',
-  'finance:payment:record_payment',
 ];
 
 export const DEFAULT_PROJECT_TYPE_CODES = [
@@ -622,17 +482,13 @@ export function buildProjectRoleTemplateData(
           : [
               ...PM_BASE_PERMISSIONS,
               'finance:contract:view',
-              'finance:calculation:view',
-              'finance:calculation:create',
-              'finance:invoice:view',
-              'finance:payment:view',
             ],
         permissionScopes: {},
       };
     case 'lead':
       return {
         permissions: isCommercialStyle
-          ? [...LEAD_PERMISSIONS, 'finance:contract:view', 'finance:calculation:view']
+          ? [...LEAD_PERMISSIONS, 'finance:contract:view']
           : [...LEAD_PERMISSIONS],
         permissionScopes: { ...LEAD_SCOPES },
       };
@@ -646,11 +502,7 @@ export function buildProjectRoleTemplateData(
       return {
         permissions: [
           'workspace:project:view',
-          'workspace:analytics:view',
           'tasks:task:view',
-          'tasks:requirement:view',
-          'tasks:sprint:view',
-          'time_expenses:time_entry:view',
           'knowledge:document:view',
           'knowledge:article:view',
           'knowledge:chat:view',
@@ -682,7 +534,7 @@ export function buildProjectRolePolicyDataForType(
     case 'creative_director':
       return isCommercialOrSupport || projectType === 'construction' || projectType === 'marketing'
         ? {
-            permissions: [...LEAD_PERMISSIONS, 'finance:contract:view', 'finance:calculation:view'],
+            permissions: [...LEAD_PERMISSIONS, 'finance:contract:view'],
             permissionScopes: { ...LEAD_SCOPES },
           }
         : isRnd
@@ -690,8 +542,6 @@ export function buildProjectRolePolicyDataForType(
             permissions: [
               ...LEAD_PERMISSIONS,
               'workspace:project:edit',
-              'time_expenses:expense:approve',
-              'finance:calculation:view',
             ],
             permissionScopes: { ...LEAD_SCOPES },
           }
@@ -714,7 +564,6 @@ export function buildProjectRolePolicyDataForType(
         permissions: [
           ...LEAD_PERMISSIONS,
           'finance:contract:view',
-          'finance:calculation:view',
         ],
         permissionScopes: { ...LEAD_SCOPES },
       };
@@ -725,16 +574,8 @@ export function buildProjectRolePolicyDataForType(
       return {
         permissions: [
           ...DELIVERY_CONTRIBUTOR,
-          'tasks:requirement:create',
-          'tasks:requirement:edit',
-          'time_expenses:expense:approve',
           'finance:contract:view',
           'finance:contract:edit',
-          'finance:calculation:view',
-          'finance:calculation:create',
-          'finance:calculation:edit',
-          'finance:invoice:view',
-          'finance:payment:view',
         ],
         permissionScopes: {
           ...CONTRIBUTOR_OWN_SCOPES,
@@ -749,12 +590,9 @@ export function buildProjectRolePolicyDataForType(
           ...DELIVERY_CORE_READ,
           'knowledge:document:create',
           'knowledge:document:edit',
-          'tasks:requirement:approve',
           'finance:contract:view',
           'finance:contract:create',
           'finance:contract:edit',
-          'finance:calculation:view',
-          'finance:invoice:view',
         ],
         permissionScopes: {
           ...CONTRIBUTOR_OWN_SCOPES,
@@ -767,13 +605,10 @@ export function buildProjectRolePolicyDataForType(
       return {
         permissions: [
           ...DELIVERY_CONTRIBUTOR,
-          'time_expenses:expense:approve',
           'finance:contract:view',
-          'finance:payment:view',
         ],
         permissionScopes: {
           ...CONTRIBUTOR_OWN_SCOPES,
-          'time_expenses:expense:edit': 'any',
         },
       };
 
@@ -781,11 +616,8 @@ export function buildProjectRolePolicyDataForType(
       return {
         permissions: [
           ...DELIVERY_CONTRIBUTOR,
-          'tasks:requirement:create',
-          'tasks:requirement:edit',
-          'tasks:requirement:use_ai',
           ...(isCommercialOrSupport || projectType === 'consulting'
-            ? ['finance:contract:view', 'finance:calculation:view', 'finance:calculation:create', 'finance:invoice:view']
+            ? ['finance:contract:view']
             : []),
         ],
         permissionScopes: {
@@ -801,7 +633,6 @@ export function buildProjectRolePolicyDataForType(
       return {
         permissions: [
           ...DELIVERY_CONTRIBUTOR,
-          'tasks:requirement:approve',
           'knowledge:article:approve',
         ],
         permissionScopes: { ...CONTRIBUTOR_OWN_SCOPES },
@@ -815,10 +646,7 @@ export function buildProjectRolePolicyDataForType(
     case 'media_buyer':
     case 'event_coordinator':
       return {
-        permissions:
-          isInternal || isRnd
-            ? [...DELIVERY_CONTRIBUTOR, 'tasks:requirement:create', 'tasks:requirement:edit']
-            : [...DELIVERY_CONTRIBUTOR],
+        permissions: [...DELIVERY_CONTRIBUTOR],
         permissionScopes: { ...CONTRIBUTOR_OWN_SCOPES },
       };
 
@@ -826,11 +654,9 @@ export function buildProjectRolePolicyDataForType(
       return {
         permissions: [
           ...DELIVERY_CONTRIBUTOR,
-          ...(projectType === 'support' ? ['tasks:requirement:edit', 'knowledge:article:approve'] : []),
         ],
         permissionScopes: {
           ...CONTRIBUTOR_OWN_SCOPES,
-          'time_expenses:expense:edit': 'any',
         },
       };
 
@@ -1212,24 +1038,12 @@ export function canViewNavTarget(ctx: RbacEvaluationContext, view: ActiveView): 
     case 'projects':
     case 'project-detail':
       return canInAnyProject(ctx, 'workspace:project:view');
-    case 'requirements':
-    case 'requirement-detail':
-      return canInAnyProject(ctx, 'tasks:requirement:view');
     case 'kanban':
-    case 'gantt':
     case 'grid':
     case 'task-detail':
       return canInAnyProject(ctx, 'tasks:task:view');
     case 'calendar':
       return evaluatePermission(ctx, 'workspace:calendar:view').allowed;
-    case 'analytics':
-      return canInAnyProject(ctx, 'workspace:analytics:view');
-    case 'time-tracking':
-    case 'timeentry-detail':
-      return canInAnyProject(ctx, 'time_expenses:time_entry:view');
-    case 'expenses':
-    case 'expense-detail':
-      return canInAnyProject(ctx, 'time_expenses:expense:view');
     case 'project-chat':
       return canInAnyProject(ctx, 'knowledge:chat:view');
     case 'knowledge-base':
@@ -1254,15 +1068,6 @@ export function canViewNavTarget(ctx: RbacEvaluationContext, view: ActiveView): 
     case 'contracts':
     case 'contract-detail':
       return canInAnyProject(ctx, 'finance:contract:view');
-    case 'calculations':
-    case 'calculation-detail':
-      return canInAnyProject(ctx, 'finance:calculation:view');
-    case 'invoices':
-    case 'invoice-detail':
-      return canInAnyProject(ctx, 'finance:invoice:view');
-    case 'payments':
-    case 'payment-detail':
-      return canInAnyProject(ctx, 'finance:payment:view');
     case 'directories':
       return evaluatePermission(ctx, 'system:directory:view').allowed;
     case 'settings':

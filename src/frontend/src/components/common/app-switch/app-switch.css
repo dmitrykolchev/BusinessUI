@@ -80,6 +80,8 @@
 .switch-container.frame-transparent {
   background: transparent;
   border-color: transparent;
+  /* size-md transparent: no horizontal padding in the box (sm/lg keep their own paddings below) */
+  padding: var(--switch-frame-padding, 0);
 }
 
 /* canonical control size scale sm|md|lg (docs/ComponentApiSpecs.md, Priority E): md is the historical

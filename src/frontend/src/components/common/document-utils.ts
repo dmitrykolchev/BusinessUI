@@ -1,26 +1,7 @@
 import { getTranslation } from '../../i18n';
-import { DocumentCategory, DocumentItem, Project, ProjectRequirement } from '../../types';
+import { DocumentItem } from '../../types';
 
 export const MAX_PREVIEW_BYTES = Math.round(1.5 * 1024 * 1024); // 1.5 MB
-
-export const REQUIREMENT_SOURCE_CATEGORIES: ReadonlySet<DocumentCategory> = new Set([
-  'spec',
-  'user_story',
-  'feature_analysis',
-  'meeting_notes',
-]);
-
-export function isRequirementSourceDoc(
-  doc: DocumentItem,
-  project?: Project | null,
-  requirements?: ProjectRequirement[]
-): boolean {
-  if (doc.isRequirementSource) return true;
-  if (REQUIREMENT_SOURCE_CATEGORIES.has(doc.category)) return true;
-  if (project && project.specDocumentId === doc.id) return true;
-  if (requirements && requirements.some((r) => r.sourceDocumentId === doc.id)) return true;
-  return false;
-}
 
 const TEXT_EXTENSIONS = new Set([
   'md',

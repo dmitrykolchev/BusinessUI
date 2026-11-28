@@ -220,6 +220,33 @@ export interface Project {
   /** project type code (references DICT_PROJECT_TYPES directory, e.g. commercial, internal, rnd, support) */
   projectType?: string;
   /** accounting quantum in minutes (TIME_QUANTUM_OPTIONS); absent = inherit user setting */
+  sprintMode?: SprintMode;
+}
+
+export type TaskDependencyType = 'FS' | 'SS' | 'FF';
+
+export interface TaskDependency {
+  predecessorId: string;
+  type: TaskDependencyType;
+}
+
+export type SprintMode = 'none' | 'sprints';
+export type SprintStatus = 'planning' | 'active' | 'closed';
+
+/** Sprint data record (data layer only; the Gantt sprint bands read it via store.getProjectSprints) */
+export interface Sprint {
+  id: string;
+  projectId: string;
+  number: number;
+  name: string;
+  goal: string;
+  startDate: string; // YYYY-MM-DD
+  endDate: string; // YYYY-MM-DD
+  status: SprintStatus;
+  capacityHours?: number;
+  committedHours?: number;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface Task {
@@ -246,6 +273,8 @@ export interface Task {
   aiDescription?: string;
   aiAnalyses?: AnalysisSummary[];
   aiClarifications?: TaskAiClarificationMessage[];
+  /** task-to-task dependencies (Gantt link layer) */
+  dependencies?: TaskDependency[];
 }
 
 export interface TaskAiContextRef {

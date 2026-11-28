@@ -83,6 +83,7 @@ import bankAccountCardMeta from '../../common/app-bank-account-card/app-bank-acc
 import bankRequisitesMeta from '../../common/app-bank-requisites/app-bank-requisites.story';
 import contactCardMeta from '../../common/app-contact-card/app-contact-card.story';
 import counterpartyContactsMeta from '../../common/app-counterparty-contacts/app-counterparty-contacts.story';
+import ganttMeta from '../../common/app-gantt/app-gantt.story';
 import projectAttachmentsMeta from '../../common/app-project-attachments/app-project-attachments.story';
 import bankSummaryMeta from '../../common/app-bank-summary/app-bank-summary.story';
 import analysisSummaryMeta from '../../common/app-analysis-summary/app-analysis-summary.story';
@@ -222,6 +223,7 @@ const ALL_STORIES: ComponentStoryMeta[] = [
   bankRequisitesMeta,
   contactCardMeta,
   counterpartyContactsMeta,
+  ganttMeta,
   projectAttachmentsMeta,
   bankSummaryMeta,
   analysisSummaryMeta,

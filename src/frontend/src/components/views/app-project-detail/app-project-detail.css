@@ -73,6 +73,18 @@
   min-width: 0;
 }
 
+.gantt-frame {
+  display: flex;
+  border: 1px solid var(--border-subtle, #1e293b);
+  border-radius: var(--radius-lg, 12px);
+  overflow: hidden;
+}
+
+.gantt-frame app-gantt {
+  flex: 1;
+  min-width: 0;
+}
+
 .top-nav-bar {
   display: flex;
   align-items: center;

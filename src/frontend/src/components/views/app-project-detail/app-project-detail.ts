@@ -15,6 +15,7 @@ import {
   iconEdit,
   iconEye,
   iconFolderOpen,
+  iconGantt,
   iconKanban,
   iconMessageSquare,
   iconPlus,
@@ -45,6 +46,7 @@ import '../../common/app-doc-library/app-doc-library';
 import '../../common/app-modal/app-modal';
 import '../../common/app-entity-reminders/app-entity-reminders';
 import '../../common/app-tabs/app-tabs';
+import '../../common/app-gantt/app-gantt';
 import type { TabsChangeDetail } from '../../common/app-tabs/app-tabs';
 import '../../common/app-tab-item/app-tab-item';
 import '../../common/app-filter-bar/app-filter-bar';
@@ -55,7 +57,7 @@ import '../../common/app-action-row/app-action-row';
 import styles from './app-project-detail.css';
 import { eventValue } from '../../common/event-value';
 
-type ProjectDetailTab = 'overview' | 'tasks' | 'team' | 'documents';
+type ProjectDetailTab = 'overview' | 'tasks' | 'gantt' | 'team' | 'documents';
 
 const TASK_STATUS_COLORS: Record<TaskStatus, string> = {
   backlog: '#64748b',
@@ -202,7 +204,7 @@ export class AppProjectDetail extends LitElement {
 
     const availableTabs: ProjectDetailTab[] = [
       'overview',
-      ...(canViewTasks ? (['tasks'] as const) : []),
+      ...(canViewTasks ? (['tasks', 'gantt'] as const) : []),
       'team',
       ...(canViewDocs ? (['documents'] as const) : []),
     ];
@@ -466,6 +468,18 @@ export class AppProjectDetail extends LitElement {
 
 
 
+            ${canViewTasks
+              ? html`
+                  <app-tab-item value="gantt">
+                    <span slot="start">${iconGantt()}</span>
+                    <span>${t.viewTexts.projectDetail.tabGantt}</span>
+                    <app-badge slot="end" variant="default" appearance="soft" size="sm">
+                      ${projectTasks.length}
+                    </app-badge>
+                  </app-tab-item>
+                `
+              : ''}
+
             <app-tab-item value="team">
               <span slot="start">${iconUsers(15)}</span>
               <span>${t.viewTexts.projectDetail.tabTeam}</span>
@@ -547,6 +561,14 @@ export class AppProjectDetail extends LitElement {
           ctx.todayStr,
           ctx.t
         );
+      case 'gantt':
+        return html`
+          <div class="tab-panel">
+            <div class="gantt-frame" style="height: 520px;">
+              <app-gantt .tasksData="${ctx.projectTasks}" virtual></app-gantt>
+            </div>
+          </div>
+        `;
       case 'team':
         return this.renderTeamTab(
           ctx.proj,

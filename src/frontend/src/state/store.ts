@@ -49,6 +49,7 @@ import {
   ReminderRecurrence,
   ReminderNotificationRule,
   SidebarGroupMode,
+  Sprint,
   Task,
   TaskAiAnalysis,
   TaskStatus,
@@ -2776,6 +2777,11 @@ export class AppStore {
   }
 
   // --- Task CRUD ---
+  // Gantt sprint bands data source; BusinessUI seeds no sprints, so the band layer stays empty
+  public getProjectSprints(_projectId: string): Sprint[] {
+    return [];
+  }
+
   public isTaskOwner(task: Task, userId: string = this.currentUserId): boolean {
     if (!userId) return false;
     return task.createdById === userId || task.assigneeId === userId;

@@ -544,8 +544,6 @@ export class AppTaskModal extends LitElement {
       ? this.dueDate
       : effectiveStart;
 
-    let savedTaskId = this.editingTask?.id || '';
-
     if (this.editingTask) {
       store.updateTask({
         ...this.editingTask,
@@ -582,7 +580,6 @@ export class AppTaskModal extends LitElement {
         knowledgeArticleIds: [...this.knowledgeArticleIds],
       });
       if (!created) return;
-      savedTaskId = created.id;
     }
 
     store.closeTaskModal();

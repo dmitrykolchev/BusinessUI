@@ -7,7 +7,7 @@ import {
   getEmployeeProjectAllocations,
 } from '../../../domain/capacity';
 import { getTranslation } from '../../../i18n';
-import { DocumentItem, Project, ProjectRole, ProjectStatus, Task, TaskStatus } from '../../../types';
+import { Project, ProjectRole, ProjectStatus, Task, TaskStatus } from '../../../types';
 import {
   iconBookOpen,
   iconChevronLeft,

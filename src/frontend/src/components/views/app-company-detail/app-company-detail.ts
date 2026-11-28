@@ -8,9 +8,6 @@ import {
   downloadDocumentFile,
   formatFileSize,
   getSafeExternalUrl,
-  isImageMimeOrExt,
-  isPdfMimeOrExt,
-  isTextMimeOrExt,
 } from '../../common/document-utils';
 import {
   BankRequisite,
@@ -31,7 +28,6 @@ import {
   iconCpu,
   iconDownload,
   iconEdit,
-  iconEye,
   iconFileText,
   iconFolder,
   iconFolderOpen,
@@ -105,7 +101,6 @@ export class AppCompanyDetail extends LitElement {
   @state() private uploadDocModalOpen = false;
 
   // Embedded Company Library & Preview Modal state
-  @state() private selectedDocId = '';
   @state() private previewDoc: DocumentItem | null = null;
   @state() private aiPreviewLoading = false;
   @state() private aiPreviewError = '';
@@ -910,61 +905,6 @@ export class AppCompanyDetail extends LitElement {
     `;
   }
 
-  private getExtBadgeVariant(doc: DocumentItem): string {
-    if (isPdfMimeOrExt(doc.mimeType, doc.extension)) return 'is-pdf';
-    if (isImageMimeOrExt(doc.mimeType, doc.extension)) return 'is-image';
-    if (isTextMimeOrExt(doc.mimeType, doc.extension)) return 'is-code';
-    return '';
-  }
-
-  private renderDocumentRow(doc: DocumentItem, t: ReturnType<typeof getTranslation>) {
-    const extLabel = (doc.extension || 'file').toUpperCase();
-    return html`
-      <div
-        class="list-row clickable"
-        @click="${() => {
-          this.selectedDocId = doc.id;
-          this.openDocPreviewModal(doc);
-        }}"
-      >
-        <div class="row-main">
-          <div class="row-title">
-            <span class="ext-badge ${this.getExtBadgeVariant(doc)}">${extLabel}</span>
-            <span>${doc.title}</span>
-            <app-status-chip domain="document" status="${doc.status}" appearance="soft" size="sm"></app-status-chip>
-          </div>
-          <div class="row-sub">
-            <span class="mono">${doc.fileName}</span>
-            <span>· ${t.documents.categories[doc.category]}</span>
-            <span class="mono">· v${doc.version}</span>
-            <span class="mono">· ${formatFileSize(doc.sizeBytes, t)}</span>
-          </div>
-        </div>
-        <div class="row-right" @click="${(e: Event) => e.stopPropagation()}">
-          <app-button
-            size="sm"
-            variant="icon"
-            title="${t.documents.previewTitle}"
-            @click="${() => {
-              this.selectedDocId = doc.id;
-              this.openDocPreviewModal(doc);
-            }}"
-          >
-            <span slot="start">${iconEye(14)}</span>
-          </app-button>
-          <app-button
-            size="sm"
-            variant="icon"
-            title="${t.documents.downloadFile}"
-            @click="${() => downloadDocumentFile(doc)}"
-          >
-            <span slot="start">${iconDownload(14)}</span>
-          </app-button>
-        </div>
-      </div>
-    `;
-  }
-
   private renderKnowledgeSection(
     company: Company,
     companyArticles: KnowledgeArticle[],
@@ -1082,8 +1022,7 @@ export class AppCompanyDetail extends LitElement {
         .presetTags="${company.name.toLowerCase()}"
         .contextTitle="${t.companyDetail.uploadDocument}"
         @close="${() => (this.uploadDocModalOpen = false)}"
-        @saved="${(e: CustomEvent<{ document: DocumentItem }>) => {
-          this.selectedDocId = e.detail.document.id;
+        @saved="${() => {
           this.activeTab = 'documents';
           this.uploadDocModalOpen = false;
         }}"
@@ -1273,17 +1212,6 @@ export class AppCompanyDetail extends LitElement {
 
   private openQuickProjectModal() {
     this.projectModalOpen = true;
-  }
-
-  private openUploadDocModal(_company: Company) {
-    this.uploadDocModalOpen = true;
-  }
-
-  private openDocPreviewModal(doc: DocumentItem) {
-    this.aiPreviewLoading = false;
-    this.aiPreviewError = '';
-    this.aiPreviewSuggestion = null;
-    this.previewDoc = doc;
   }
 
   private async handleGeneratePreviewAi(doc: DocumentItem, company?: Company) {

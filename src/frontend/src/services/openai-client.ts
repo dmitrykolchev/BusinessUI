@@ -5,11 +5,9 @@ import type {
   KnowledgeCategory,
   Project,
   SupportedLang,
-  Task,
   TaskAiAnalysis,
   TaskAiClarificationMessage,
   TaskAiContextRef,
-  TaskPriority,
 } from '../types';
 import type { getTranslation } from '../i18n';
 import { store } from '../state/store';

@@ -2,7 +2,7 @@ import { LitElement, html } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { store } from '../../../state/store';
 import { getTranslation } from '../../../i18n';
-import { iconArrowUpRight, iconBookOpen, iconFileText, iconLayers } from '../icons';
+import { iconArrowUpRight, iconBookOpen, iconFileText } from '../icons';
 import { ContextChipData, contextKindLabel, contextReasonLabel } from '../context-chip-data';
 import '../app-button/app-button';
 import styles from './app-context-chip.css';

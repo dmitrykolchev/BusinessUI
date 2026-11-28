@@ -28,7 +28,6 @@ import {
   EmployeeAbsence,
   ExchangeRateEntry,
   ExchangeRateSource,
-  BankCurrency,
   KnowledgeArticle,
   KnowledgeScope,
   NotificationItem,
@@ -3632,71 +3631,6 @@ export class AppStore {
     this.logActivity('update', 'project', project.name, this.texts().projects.memberRemoved(user?.name || userId));
     this.notify();
   }
-
-  // --- Time Entries CRUD ---
-  private adjustTaskLoggedHours(taskId: string, deltaHours: number): void {
-    if (!taskId || !deltaHours) return;
-    let changed = false;
-    this.tasks = this.tasks.map((t) => {
-      if (t.id !== taskId) return t;
-      changed = true;
-      const nextHours = Math.max(0, Math.round(((t.loggedHours || 0) + deltaHours) * 100) / 100);
-      return {
-        ...t,
-        loggedHours: nextHours,
-        updatedAt: new Date().toISOString(),
-      };
-    });
-    if (changed) {
-      this.saveTasks();
-    }
-  }
-
-
-
-
-
-
-
-
-  // --- Live Timer & Weekly Timesheet ---
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-  /**
-   * Adjusts logged hours on (taskId, userId, date) so the total matches targetHours.
-   */
-
-
-  private getWeekEndDateIso(weekStart: string): string {
-    const [y, m, d] = weekStart.slice(0, 10).split('-').map(Number);
-    const dt = new Date(y, (m || 1) - 1, (d || 1) + 6);
-    return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
-  }
-
-  private getPreviousWeekStartIso(weekStart: string): string {
-    const [y, m, d] = weekStart.slice(0, 10).split('-').map(Number);
-    const dt = new Date(y, (m || 1) - 1, (d || 1) - 7);
-    return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
-  }
-
-
-
-
-
-
 
   // --- Project Chat Channels & Messages CRUD ---
   public isUserProjectMember(projectId: string, userId = this.currentUserId): boolean {

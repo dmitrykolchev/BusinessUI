@@ -5,7 +5,6 @@ import {
   ProductionCalendar,
   ProductionCalendarEntry,
   Project,
-  Task,
   User,
 } from '../types';
 

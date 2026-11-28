@@ -4,13 +4,7 @@ import { store } from '../../../state/store';
 import { Task, TaskStatus } from '../../../types';
 import { getTranslation } from '../../../i18n';
 import styles from './app-kanban.css';
-import {
-  iconArrowUpRight,
-  iconChevronDown,
-  iconChevronUp,
-  iconClock,
-  iconPlus,
-} from '../../common/icons';
+import { iconClock, iconPlus } from '../../common/icons';
 import { mapUserOptions } from '../../common/entity-selector-options';
 import '../../common/app-button/app-button';
 import '../../common/app-empty-state/app-empty-state';
@@ -56,15 +50,6 @@ export class AppKanban extends LitElement {
   private syncState() {
     this.tasks = store.getFilteredTasks();
     this.currentLang = store.customization.language;
-  }
-
-  private moveBacklogOrder(projId: string, orderedIds: string[], index: number, delta: -1 | 1) {
-    const targetIdx = index + delta;
-    if (targetIdx < 0 || targetIdx >= orderedIds.length) return;
-    const copy = [...orderedIds];
-    const [moved] = copy.splice(index, 1);
-    copy.splice(targetIdx, 0, moved);
-    store.reorderBacklogTasks(projId, copy);
   }
 
   render() {

@@ -518,7 +518,6 @@ export function buildProjectRolePolicyDataForType(
 ): { permissions: PermissionKey[]; permissionScopes: Record<string, RecordOwnershipScope> } {
   const isCommercialOrSupport = projectType === 'commercial' || projectType === 'support';
   const isRnd = projectType === 'rnd';
-  const isInternal = projectType === 'internal';
 
   switch (projectRole) {
     // --- Managers / Directors / Partners ---

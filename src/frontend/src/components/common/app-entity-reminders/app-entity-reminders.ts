@@ -16,6 +16,8 @@ import '../app-reminder-form/app-reminder-form';
 export class AppEntityReminders extends LitElement {
   @property({ type: String, attribute: 'entity-type' }) entityType: ReminderEntityType = 'project';
   @property({ type: String, attribute: 'entity-id' }) entityId: string = '';
+  /** number of card columns in the list; 2 is used where the section spans the full page width */
+  @property({ type: Number }) columns: number = 1;
 
   @state() private currentLang = store.customization.language;
   @state() private reminders: Reminder[] = [];
@@ -102,11 +104,13 @@ export class AppEntityReminders extends LitElement {
               ></app-empty-state>
             `
           : html`
-              <div class="reminder-list">
+              <div class="reminder-list ${this.columns > 1 ? 'is-grid' : ''}" style="${this.columns > 1 ? `grid-template-columns: repeat(${this.columns}, minmax(0, 1fr));` : ''}">
                 ${this.reminders.map(
                   (rem) => html`
                     <app-reminder-card
                       compact
+                      framed
+                      hide-entity
                       .reminder="${rem}"
                       @edit-reminder="${() => this.openEditModal(rem)}"
                       @delete-reminder="${() => (this.deleteTarget = rem)}"

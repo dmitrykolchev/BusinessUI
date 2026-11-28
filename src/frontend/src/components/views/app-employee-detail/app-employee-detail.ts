@@ -649,7 +649,7 @@ export class AppEmployeeDetail extends LitElement {
               `}
         </app-section-card>
 
-                <app-entity-reminders entity-type="employee" .entityId="${emp.id}"></app-entity-reminders>
+                <app-entity-reminders entity-type="employee" columns="2" .entityId="${emp.id}"></app-entity-reminders>
               </div>
             `
           : ''}

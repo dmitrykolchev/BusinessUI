@@ -582,7 +582,7 @@ export class AppCompanyDetail extends LitElement {
       case 'contracts':
         return html`
           ${this.renderContractsSection(companyContracts, t, perms.canViewCounterparty)}
-          <app-entity-reminders entity-type="company" .entityId="${company.id}"></app-entity-reminders>
+          <app-entity-reminders entity-type="company" columns="2" .entityId="${company.id}"></app-entity-reminders>
         `;
       case 'projects':
         return this.renderProjectsSection(company, companyProjects, t, perms);

@@ -20,6 +20,12 @@
   gap: 0.65rem;
 }
 
+/* multi-column mode for sections spanning the full page width (grid-template-columns comes
+   from the columns property); framed cards read as separate cards in each column */
+.reminder-list.is-grid {
+  display: grid;
+}
+
 :host([hidden]) {
   display: none;
 }

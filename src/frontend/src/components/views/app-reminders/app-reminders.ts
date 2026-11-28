@@ -302,6 +302,7 @@ export class AppReminders extends LitElement {
                 const rem = row as unknown as Reminder;
                 return html`
                   <app-reminder-card
+                    detail="full"
                     .reminder="${rem}"
                     @edit-reminder="${() => {
                       this.editingReminder = rem;

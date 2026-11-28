@@ -454,7 +454,7 @@ export class AppCounterpartyDetail extends LitElement {
                       `}
                 </app-section-card>
 
-                <app-entity-reminders entity-type="counterparty" .entityId="${cp.id}"></app-entity-reminders>
+                <app-entity-reminders entity-type="counterparty" columns="2" .entityId="${cp.id}"></app-entity-reminders>
               </div>
             `
           : ''}

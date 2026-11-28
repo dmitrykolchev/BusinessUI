@@ -25,6 +25,37 @@
   font-size: 0.85rem;
 }
 
+/* framed mode reproduces the app-cards-table card-shell canon (bg-surface, subtle border,
+   radius-lg, padding, shadow, hover lift) so reminder cards in lists outside the cards table
+   read as separate cards — same frame as the main /reminders view */
+.rem-card.is-framed {
+  background: var(--bg-surface, #111827);
+  border: 1px solid var(--border-subtle, #1e293b);
+  border-radius: var(--radius-lg, 12px);
+  padding: 1.3rem;
+  box-shadow: var(--shadow-sm), var(--surface-glow, none);
+  transition: border-color var(--transition-fast, 150ms ease),
+              transform var(--transition-fast, 150ms ease),
+              box-shadow var(--transition-fast, 150ms ease);
+}
+
+/* in the multi-column grid the host stretches to the row height; the framed card fills it so
+   all cards in one row share the same frame height (the footer's margin-top: auto pins actions
+   to the bottom, content gaps absorb the difference) */
+.rem-card.is-framed {
+  height: 100%;
+}
+
+.rem-card.is-framed:hover {
+  border-color: var(--card-hover-border, var(--accent-border, rgba(99, 102, 241, 0.45)));
+  transform: var(--card-hover-transform, translateY(-2px));
+  box-shadow: var(--card-hover-shadow, var(--shadow-md, 0 8px 24px rgba(0, 0, 0, 0.25)));
+}
+
+.rem-card.is-compact.is-framed {
+  padding: 0.85rem 1rem;
+}
+
 .rem-card-head {
   display: flex;
   align-items: flex-start;

@@ -16,6 +16,9 @@ export const meta: ComponentStoryMeta = {
   propsDoc: {
     reminder: 'Reminder record bound via .reminder (null renders nothing)',
     compact: 'Tighter spacing used inside entity sections',
+    detail: "Display detail level: brief (chips, title, due date, actions), expanded (adds recurrence label and human summary, occurrence badge, owner, attachments, entity bar, tags, notification rules), full (adds the RFC 5545 rrule token row)",
+    hideEntity: 'Hide the entity link bar when the card renders inside the entity\'s own page',
+    framed: 'Draw the card inside a card-shell frame (bg-surface, subtle border, radius-lg, padding, shadow) for lists outside app-cards-table — same frame as the main /reminders view',
   },
   eventsDoc: {
     'edit-reminder': {
@@ -50,28 +53,48 @@ export const meta: ComponentStoryMeta = {
   ],
   stories: [
     {
-      name: 'Reminder Card',
-      description: 'Canonical card from the /reminders page (seed store data)',
+      name: 'Brief Detail',
+      description: 'Framed card with chips, title, due date and actions only — dense lists and entity sections',
       render: () =>
         html`<div style="max-width: 460px;">
-          <app-reminder-card .reminder="${plainReminder}"></app-reminder-card>
+          <app-reminder-card compact framed detail="brief" hide-entity .reminder="${recurringReminder}"></app-reminder-card>
         </div>`,
     },
     {
-      name: 'Recurring Card',
-      description: 'Recurring reminder with rrule token, occurrence badge and snooze presets',
+      name: 'Expanded Detail',
+      description: 'Human-readable context: recurrence label and summary, owner, attachments, entity bar, tags, notification rules',
       render: () =>
         html`<div style="max-width: 460px;">
           <app-reminder-card .reminder="${recurringReminder}"></app-reminder-card>
         </div>`,
     },
     {
-      name: 'Compact Card',
-      description: 'Compact spacing used inside entity sections',
+      name: 'Full Detail',
+      description: 'Canonical /reminders page card: expanded plus the RFC 5545 rrule token copy row',
       render: () =>
         html`<div style="max-width: 460px;">
-          <app-reminder-card compact .reminder="${recurringReminder}"></app-reminder-card>
+          <app-reminder-card detail="full" .reminder="${recurringReminder}"></app-reminder-card>
         </div>`,
+    },
+    {
+      name: 'Two Column List',
+      description: 'Framed compact cards side by side — the full-width entity sections (contract, counterparty, employee, company detail) render the reminder list in two columns; grid rows stretch every card to the same frame height',
+      render: () => {
+        const short = plainReminder
+          ? { ...plainReminder, description: 'Короткое описание', tags: [] }
+          : null;
+        const long = recurringReminder
+          ? {
+              ...recurringReminder,
+              description:
+                'Длинное описание напоминания: проверка восстановления из PITR-бэкапов, тестовый failover базы данных, аудит ключей доступа, сверка журналов сканера контейнеров и отчёт по комплаенсу ФСТЭК за текущий месяц.',
+            }
+          : null;
+        return html`<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.65rem;">
+          <app-reminder-card compact framed hide-entity detail="brief" .reminder="${short}"></app-reminder-card>
+          <app-reminder-card compact framed hide-entity .reminder="${long}"></app-reminder-card>
+        </div>`;
+      },
     },
   ],
 };

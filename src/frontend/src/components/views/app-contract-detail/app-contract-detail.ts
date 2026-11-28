@@ -393,7 +393,7 @@ export class AppContractDetail extends LitElement {
           </app-section-card>
                 </div>
 
-                <app-entity-reminders entity-type="contract" .entityId="${ctr.id}"></app-entity-reminders>
+                <app-entity-reminders entity-type="contract" columns="2" .entityId="${ctr.id}"></app-entity-reminders>
               </div>
             `
           : ''}

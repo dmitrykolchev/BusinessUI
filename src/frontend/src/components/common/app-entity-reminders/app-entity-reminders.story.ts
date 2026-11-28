@@ -11,13 +11,21 @@ const meta: ComponentStoryMeta = {
   propsDoc: {
     'entity-type': 'Linked entity kind (company, contract, task, contact, etc.)',
     'entity-id': 'Target entity record identifier',
+    columns: 'Number of card columns in the list; 2 is used where the section spans the full page width (contract, counterparty, employee, company detail pages)',
   },
   stories: [
     {
       name: 'Contract Reminders',
-      description: 'Reminders widget embedded on contract cont-1',
+      description: 'Reminders widget embedded on contract ctr-1',
       render: () => html`
-        <app-entity-reminders entity-type="contract" entity-id="cont-1"></app-entity-reminders>
+        <app-entity-reminders entity-type="contract" entity-id="ctr-1"></app-entity-reminders>
+      `,
+    },
+    {
+      name: 'Two Column List',
+      description: 'Full-width section layout: framed cards in two columns (columns="2")',
+      render: () => html`
+        <app-entity-reminders entity-type="contract" entity-id="ctr-1" columns="2"></app-entity-reminders>
       `,
     },
     {

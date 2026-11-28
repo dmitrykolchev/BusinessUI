@@ -63,6 +63,14 @@ const ENTITY_EMBLEM_MAP: Record<ReminderEntityType, EntityEmblemKind> = {
 export class AppReminderCard extends LitElement {
   @property({ type: Object, attribute: false }) reminder: Reminder | null = null;
   @property({ type: Boolean }) compact: boolean = false;
+  /** display detail level: brief (chips + title + due + actions), expanded (adds recurrence,
+      owner, attachments, entity bar, tags, notification rules), full (adds the RFC 5545 token row) */
+  @property({ type: String }) detail: 'brief' | 'expanded' | 'full' = 'expanded';
+  /** hide the entity link bar when the card is rendered inside the entity's own page */
+  @property({ type: Boolean, attribute: 'hide-entity' }) hideEntity: boolean = false;
+  /** draw the card inside a card-shell frame (bg-surface, subtle border, radius-lg, padding, shadow)
+      for lists outside app-cards-table — the main /reminders view shell canon */
+  @property({ type: Boolean }) framed: boolean = false;
 
   @state() private currentLang = store.customization.language;
 
@@ -183,9 +191,13 @@ export class AppReminderCard extends LitElement {
     const isDone = rem.status === 'completed' || rem.status === 'cancelled';
     const canEdit = store.can('workspace:reminder:edit', rem.ownerId);
     const canDelete = store.can('workspace:reminder:delete', rem.ownerId);
+    // detail level groups: brief keeps chips/title/due/actions; expanded adds the human-readable
+    // context (recurrence, owner, attachments, entity bar, tags, rules); full adds the RFC 5545 token
+    const isBrief = this.detail === 'brief';
+    const isFull = this.detail === 'full';
 
     return html`
-      <div class="rem-card ${isDone ? 'is-dimmed' : ''} ${this.compact ? 'is-compact' : ''}">
+      <div class="rem-card ${isDone ? 'is-dimmed' : ''} ${this.compact ? 'is-compact' : ''} ${this.framed ? 'is-framed' : ''}">
         <div class="rem-card-head">
           <div class="rem-chips-row">
             <app-status-chip domain="reminder" status="${rem.status}" size="sm"></app-status-chip>
@@ -210,73 +222,81 @@ export class AppReminderCard extends LitElement {
         </h3>
         ${rem.description ? html`<p class="rem-card-desc">${rem.description}</p>` : ''}
 
-        <div class="rem-entity-bar">
-          <button
-            type="button"
-            class="rem-entity-btn"
-            ?disabled="${!entityInfo.navigable}"
-            title="${entityInfo.navigable ? t.reminders.actionOpenEntity : ''}"
-            @click="${() => store.navigateToReminderEntity(rem.entityType, rem.entityId)}"
-          >
-            <app-entity-emblem
-              entity="${ENTITY_EMBLEM_MAP[rem.entityType] || 'reminder'}"
-              size="xs"
-            ></app-entity-emblem>
-            <span class="rem-entity-col">
-              <span class="rem-entity-type">${entityInfo.typeLabel}</span>
-              <span class="rem-entity-name">${entityInfo.label}</span>
-            </span>
-            ${entityInfo.navigable ? iconArrowUpRight(14) : ''}
-          </button>
-        </div>
+        ${!isBrief && !this.hideEntity
+          ? html`
+              <div class="rem-entity-bar">
+                <button
+                  type="button"
+                  class="rem-entity-btn"
+                  ?disabled="${!entityInfo.navigable}"
+                  title="${entityInfo.navigable ? t.reminders.actionOpenEntity : ''}"
+                  @click="${() => store.navigateToReminderEntity(rem.entityType, rem.entityId)}"
+                >
+                  <app-entity-emblem
+                    entity="${ENTITY_EMBLEM_MAP[rem.entityType] || 'reminder'}"
+                    size="xs"
+                  ></app-entity-emblem>
+                  <span class="rem-entity-col">
+                    <span class="rem-entity-type">${entityInfo.typeLabel}</span>
+                    <span class="rem-entity-name">${entityInfo.label}</span>
+                  </span>
+                  ${entityInfo.navigable ? iconArrowUpRight(14) : ''}
+                </button>
+              </div>
+            `
+          : ''}
 
         <div class="rem-schedule">
           <span class="rem-meta-item ${overdue ? 'is-overdue' : dueToday ? 'is-today' : ''}">
             ${iconClock(13)}
             <span>${formattedDue}</span>
           </span>
-          <span class="rem-meta-dot">·</span>
-          <span class="rem-meta-item" title="${summary}">
-            ${iconRepeat(13)}
-            <span>${tplLabel}</span>
-            ${summary && summary !== tplLabel
-              ? html`<span class="rem-summary-sep">${summarySep}</span><span class="rem-summary-text">${summary}</span>`
-              : ''}
-          </span>
-          ${isRecurring
+          ${!isBrief
             ? html`
                 <span class="rem-meta-dot">·</span>
-                <span class="rem-meta-item">
-                  ${t.reminders.occurrenceBadge(
-                    rem.recurrence.occurrenceCount,
-                    rem.recurrence.endType === 'max_occurrences' ? rem.recurrence.maxOccurrences : undefined
-                  )}
+                <span class="rem-meta-item" title="${summary}">
+                  ${iconRepeat(13)}
+                  <span>${tplLabel}</span>
+                  ${summary && summary !== tplLabel
+                    ? html`<span class="rem-summary-sep">${summarySep}</span><span class="rem-summary-text">${summary}</span>`
+                    : ''}
                 </span>
-              `
-            : ''}
-          ${owner
-            ? html`
-                <span class="rem-meta-dot">·</span>
-                <span class="rem-meta-item">${owner.name}</span>
-              `
-            : ''}
-          ${(rem.attachmentIds || []).length > 0
-            ? html`
-                <span class="rem-meta-dot">·</span>
-                <button
-                  type="button"
-                  class="rem-attach-btn"
-                  title="${t.reminders.actionDetails}"
-                  @click="${() => store.openReminderDetail(rem.id)}"
-                >
-                  ${iconPaperclip(12)}
-                  <span>${t.reminders.detailAttachmentsCount((rem.attachmentIds || []).length)}</span>
-                </button>
+                ${isRecurring
+                  ? html`
+                      <span class="rem-meta-dot">·</span>
+                      <span class="rem-meta-item">
+                        ${t.reminders.occurrenceBadge(
+                          rem.recurrence.occurrenceCount,
+                          rem.recurrence.endType === 'max_occurrences' ? rem.recurrence.maxOccurrences : undefined
+                        )}
+                      </span>
+                    `
+                  : ''}
+                ${owner
+                  ? html`
+                      <span class="rem-meta-dot">·</span>
+                      <span class="rem-meta-item">${owner.name}</span>
+                    `
+                  : ''}
+                ${(rem.attachmentIds || []).length > 0
+                  ? html`
+                      <span class="rem-meta-dot">·</span>
+                      <button
+                        type="button"
+                        class="rem-attach-btn"
+                        title="${t.reminders.actionDetails}"
+                        @click="${() => store.openReminderDetail(rem.id)}"
+                      >
+                        ${iconPaperclip(12)}
+                        <span>${t.reminders.detailAttachmentsCount((rem.attachmentIds || []).length)}</span>
+                      </button>
+                    `
+                  : ''}
               `
             : ''}
         </div>
 
-        ${rruleToken
+        ${isFull && rruleToken
           ? html`
               <div class="rem-rrule-row">
                 <button
@@ -292,31 +312,35 @@ export class AppReminderCard extends LitElement {
             `
           : ''}
 
-        ${rem.tags.length > 0
+        ${!isBrief && rem.tags.length > 0
           ? html`<app-tags-row .tags="${rem.tags}" max-visible="4"></app-tags-row>`
           : ''}
 
-        <div class="rem-rules-box">
-          <div class="rem-rules-list">
-            ${enabledRules.map(
-              (rule) => html`
-                <span class="rem-rule-chip">
-                  ${iconBellRing(11)}
-                  <span>${this.formatRuleChip(rule, t)}</span>
-                </span>
-              `
-            )}
-            ${rem.notifications.requireAck
-              ? html`<span class="rem-policy-chip">${t.viewTexts.reminders.policiesAckChip}</span>`
-              : ''}
-            ${rem.notifications.soundEnabled
-              ? html`<span class="rem-policy-chip">${t.viewTexts.reminders.policiesSoundChip}</span>`
-              : ''}
-            ${rem.notifications.quietHoursRespect
-              ? html`<span class="rem-policy-chip">${t.viewTexts.reminders.policiesQuietChip}</span>`
-              : ''}
-          </div>
-        </div>
+        ${!isBrief
+          ? html`
+              <div class="rem-rules-box">
+                <div class="rem-rules-list">
+                  ${enabledRules.map(
+                    (rule) => html`
+                      <span class="rem-rule-chip">
+                        ${iconBellRing(11)}
+                        <span>${this.formatRuleChip(rule, t)}</span>
+                      </span>
+                    `
+                  )}
+                  ${rem.notifications.requireAck
+                    ? html`<span class="rem-policy-chip">${t.viewTexts.reminders.policiesAckChip}</span>`
+                    : ''}
+                  ${rem.notifications.soundEnabled
+                    ? html`<span class="rem-policy-chip">${t.viewTexts.reminders.policiesSoundChip}</span>`
+                    : ''}
+                  ${rem.notifications.quietHoursRespect
+                    ? html`<span class="rem-policy-chip">${t.viewTexts.reminders.policiesQuietChip}</span>`
+                    : ''}
+                </div>
+              </div>
+            `
+          : ''}
 
         <app-card-footer class="rem-footer-actions">
           ${!isDone && canEdit

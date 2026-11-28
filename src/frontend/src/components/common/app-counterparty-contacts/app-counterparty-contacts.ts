@@ -260,7 +260,7 @@ export class AppCounterpartyContacts extends LitElement {
                 ${this.editable && !this.editorOpen
                   ? html`
                       <app-button size="sm" variant="secondary" @click="${() => this.openAddEditor()}">
-                        <span slot="icon-start">${iconPlus(14)}</span>
+                        <span slot="start">${iconPlus(14)}</span>
                         <span>${t.contactPersons.addButton}</span>
                       </app-button>
                     `
@@ -286,7 +286,7 @@ export class AppCounterpartyContacts extends LitElement {
                         variant="secondary"
                         @click="${() => this.openAddEditor()}"
                       >
-                        <span slot="icon-start">${iconPlus(14)}</span>
+                        <span slot="start">${iconPlus(14)}</span>
                         <span>${t.contactPersons.addButton}</span>
                       </app-button>
                     `

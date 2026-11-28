@@ -453,7 +453,7 @@ export class AppTaskAiPanel extends LitElement {
                     ?disabled="${busy}"
                     @click="${this.handleGenerateDescription}"
                   >
-                    <span slot="icon-start">${iconCpu(14)}</span>
+                    <span slot="start">${iconCpu(14)}</span>
                     <span>
                       ${this.loadingMode === 'description'
                         ? t.viewTexts.ai.generatingDesc
@@ -467,7 +467,7 @@ export class AppTaskAiPanel extends LitElement {
                     ?disabled="${busy}"
                     @click="${this.handleAnalyzeTask}"
                   >
-                    <span slot="icon-start">${iconBookOpen(14)}</span>
+                    <span slot="start">${iconBookOpen(14)}</span>
                     <span>
                       ${this.loadingMode === 'analysis'
                         ? t.viewTexts.ai.analyzingTask
@@ -551,7 +551,7 @@ export class AppTaskAiPanel extends LitElement {
                     variant="primary"
                     @click="${() => this.emitApplyDescription('replace')}"
                   >
-                    <span slot="icon-start">${iconCheck(14)}</span>
+                    <span slot="start">${iconCheck(14)}</span>
                     <span>${t.viewTexts.ai.applyDescBtn}</span>
                   </app-button>
                   ${this.task?.description?.trim()
@@ -561,7 +561,7 @@ export class AppTaskAiPanel extends LitElement {
                           variant="secondary"
                           @click="${() => this.emitApplyDescription('append')}"
                         >
-                          <span slot="icon-start">${iconPlus(14)}</span>
+                          <span slot="start">${iconPlus(14)}</span>
                           <span>${t.viewTexts.ai.appendDescBtn}</span>
                         </app-button>
                       `
@@ -754,7 +754,7 @@ export class AppTaskAiPanel extends LitElement {
               ?disabled="${busy || !this.clarifyInput.trim()}"
               @click="${() => this.handleClarifySend()}"
             >
-              <span slot="icon-start">${iconSend(13)}</span>
+              <span slot="start">${iconSend(13)}</span>
               <span>
                 ${this.clarifyLoading ? t.viewTexts.ai.clarifying : t.viewTexts.ai.clarifySendBtn}
               </span>
@@ -788,7 +788,7 @@ export class AppTaskAiPanel extends LitElement {
             ?disabled="${busy}"
             @click="${this.handleGenerateDescription}"
           >
-            <span slot="icon-start">${iconCpu(14)}</span>
+            <span slot="start">${iconCpu(14)}</span>
             <span>
               ${this.loadingMode === 'description'
                 ? t.viewTexts.ai.generatingDesc
@@ -802,7 +802,7 @@ export class AppTaskAiPanel extends LitElement {
             ?disabled="${busy}"
             @click="${this.handleAnalyzeTask}"
           >
-            <span slot="icon-start">${iconBookOpen(14)}</span>
+            <span slot="start">${iconBookOpen(14)}</span>
             <span>
               ${this.loadingMode === 'analysis'
                 ? t.viewTexts.ai.analyzingTask

@@ -910,7 +910,7 @@ export class AppRecurrenceEditor extends LitElement {
             variant="primary"
             @click="${() => this.applyWeekdayBuilderRule()}"
           >
-            <span slot="icon-start">${iconPlus(14)}</span>
+            <span slot="start">${iconPlus(14)}</span>
             <span>${txt.addWeekdayRuleBtn}</span>
           </app-button>
         </div>
@@ -1629,7 +1629,7 @@ export class AppRecurrenceEditor extends LitElement {
                     title="${t.reminders.rruleCopyBtn}"
                     @click="${() => this.copyCanonicalRRule()}"
                   >
-                    <span slot="icon-start">
+                    <span slot="start">
                       ${this.copiedRecent ? iconCheck(13) : iconCopy(13)}
                     </span>
                   </app-button>

@@ -159,7 +159,7 @@ export class AppProjectDetail extends LitElement {
         <div class="page-shell">
           <app-empty-state caption="${t.viewTexts.projectDetail.emptyProjectNotFound}">
             <app-button slot="action" variant="primary" @click="${() => store.setActiveView('projects')}">
-              <span slot="icon-start">${iconChevronLeft(16)}</span>
+              <span slot="start">${iconChevronLeft(16)}</span>
               <span>${t.projectDetail.backToProjects}</span>
             </app-button>
           </app-empty-state>
@@ -248,7 +248,7 @@ export class AppProjectDetail extends LitElement {
               size="sm"
               @click="${() => store.setActiveView('projects')}"
             >
-              <span slot="icon-start">${iconChevronLeft(15)}</span>
+              <span slot="start">${iconChevronLeft(15)}</span>
               <span>${t.projectDetail.backToProjects}</span>
             </app-button>
 
@@ -271,7 +271,7 @@ export class AppProjectDetail extends LitElement {
                     variant="outline"
                     @click="${() => store.openProjectChat(proj.id)}"
                   >
-                    <span slot="icon-start">${iconMessageSquare(15)}</span>
+                    <span slot="start">${iconMessageSquare(15)}</span>
                     <span>${t.viewTexts.projectDetail.chatButton}</span>
                   </app-button>
                 `
@@ -284,7 +284,7 @@ export class AppProjectDetail extends LitElement {
                     variant="outline"
                     @click="${() => store.openKnowledgeBase({ scope: 'project', projectId: proj.id })}"
                   >
-                    <span slot="icon-start">${iconBookOpen(15)}</span>
+                    <span slot="start">${iconBookOpen(15)}</span>
                     <span>
                       ${t.navigation.knowledgeBase} (${store.knowledgeArticles.filter((a) => a.projectId === proj.id).length})
                     </span>
@@ -302,7 +302,7 @@ export class AppProjectDetail extends LitElement {
                       store.setActiveView('kanban');
                     }}"
                   >
-                    <span slot="icon-start">${iconKanban()}</span>
+                    <span slot="start">${iconKanban()}</span>
                     <span>${t.viewTexts.projectDetail.kanbanButton}</span>
                   </app-button>
                 `
@@ -315,7 +315,7 @@ export class AppProjectDetail extends LitElement {
                     variant="secondary"
                     @click="${() => this.openEditModal(proj)}"
                   >
-                    <span slot="icon-start">${iconEdit(14)}</span>
+                    <span slot="start">${iconEdit(14)}</span>
                     <span>${t.common.edit}</span>
                   </app-button>
                 `
@@ -578,7 +578,7 @@ export class AppProjectDetail extends LitElement {
                       variant="primary"
                       @click="${() => this.openLibraryUpload()}"
                     >
-                      <span slot="icon-start">${iconUpload(14)}</span>
+                      <span slot="start">${iconUpload(14)}</span>
                       <span>${ctx.t.viewTexts.projectDetail.uploadDocumentButton}</span>
                     </app-button>
                   `
@@ -729,7 +729,7 @@ export class AppProjectDetail extends LitElement {
                       store.openCreateTaskModal({ projectId: proj.id });
                     }}"
                   >
-                    <span slot="icon-start">${iconPlus(14)}</span>
+                    <span slot="start">${iconPlus(14)}</span>
                     <span>${t.viewTexts.projectDetail.newTaskButton}</span>
                   </app-button>
                 `
@@ -742,7 +742,7 @@ export class AppProjectDetail extends LitElement {
                 store.setActiveView('kanban');
               }}"
             >
-              <span slot="icon-start">${iconKanban(14)}</span>
+              <span slot="start">${iconKanban(14)}</span>
               <span>${t.viewTexts.projectDetail.kanbanButton}</span>
             </app-button>
             <app-button
@@ -753,7 +753,7 @@ export class AppProjectDetail extends LitElement {
                 store.setActiveView('grid');
               }}"
             >
-              <span slot="icon-start">${iconTable(14)}</span>
+              <span slot="start">${iconTable(14)}</span>
               <span>${t.viewTexts.projectDetail.taskGridButton}</span>
             </app-button>
           </div>
@@ -1101,7 +1101,7 @@ export class AppProjectDetail extends LitElement {
                     size="sm"
                     @click="${() => this.handleAddMember(proj.id)}"
                   >
-                    <span slot="icon-start">${iconPlus(14)}</span>
+                    <span slot="start">${iconPlus(14)}</span>
                     <span>${t.viewTexts.projectDetail.assignButton}</span>
                   </app-button>
                 </div>

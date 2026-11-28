@@ -51,7 +51,7 @@ export const meta: ComponentStoryMeta = {
           <app-pinnable-header pinned caption="Time Tracking">
             <span slot="icon">${iconClock(18)}</span>
             <app-button slot="pinned-actions" variant="primary" size="md">
-              <span slot="icon-start">${iconPlus(16)}</span>
+              <span slot="start">${iconPlus(16)}</span>
               <span>Add Entry</span>
             </app-button>
             <app-page-header
@@ -91,7 +91,7 @@ export const meta: ComponentStoryMeta = {
               <span>48 entries</span>
             </div>
             <app-button slot="collapsed-actions" variant="primary" size="xs">
-              <span slot="icon-start">${iconPlus(13)}</span>
+              <span slot="start">${iconPlus(13)}</span>
               <span>Add</span>
             </app-button>
 
@@ -101,7 +101,7 @@ export const meta: ComponentStoryMeta = {
             >
               <span slot="icon">${iconClock(28)}</span>
               <app-button slot="actions" variant="primary" size="md">
-                <span slot="icon-start">${iconPlus(16)}</span>
+                <span slot="start">${iconPlus(16)}</span>
                 <span>Add Entry</span>
               </app-button>
             </app-page-header>

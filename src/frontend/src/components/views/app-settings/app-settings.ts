@@ -659,7 +659,7 @@ export class AppSettings extends LitElement {
               ?disabled="${this.aiTesting}"
               @click="${this.handleDetectModels}"
             >
-              <span slot="icon-start">${iconRefreshCw(14)}</span>
+              <span slot="start">${iconRefreshCw(14)}</span>
               <span>
                 ${this.aiTesting
                   ? t.viewTexts.ai.testingConnection
@@ -777,7 +777,7 @@ export class AppSettings extends LitElement {
                           variant="primary"
                           @click="${() => this.handleExportBackup()}"
                         >
-                          <span slot="icon-start">${iconDownload(14)}</span>
+                          <span slot="start">${iconDownload(14)}</span>
                           <span>${t.viewTexts.settings.backupExportBtn}</span>
                         </app-button>
                       `
@@ -790,7 +790,7 @@ export class AppSettings extends LitElement {
                           variant="outline"
                           @click="${() => this.triggerBackupFileSelect()}"
                         >
-                          <span slot="icon-start">${iconUpload(14)}</span>
+                          <span slot="start">${iconUpload(14)}</span>
                           <span>${t.viewTexts.settings.backupImportBtn}</span>
                         </app-button>
 

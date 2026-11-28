@@ -128,7 +128,7 @@ export class AppEntityReminders extends LitElement {
           ${canViewList
             ? html`
                 <app-button size="sm" variant="outline" @click="${() => store.setActiveView('reminders')}">
-                  <span slot="icon-start">${iconBell(14)}</span>
+                  <span slot="start">${iconBell(14)}</span>
                   <span>${t.common.all}</span>
                 </app-button>
               `
@@ -136,7 +136,7 @@ export class AppEntityReminders extends LitElement {
           ${canCreate
             ? html`
                 <app-button size="sm" variant="primary" @click="${() => this.openCreateModal()}">
-                  <span slot="icon-start">${iconPlus(14)}</span>
+                  <span slot="start">${iconPlus(14)}</span>
                   <span>${t.reminders.actionAddForEntity}</span>
                 </app-button>
               `
@@ -304,7 +304,7 @@ export class AppEntityReminders extends LitElement {
                                   variant="primary"
                                   @click="${() => store.completeReminder(rem.id)}"
                                 >
-                                  <span slot="icon-start">${iconCheck(13)}</span>
+                                  <span slot="start">${iconCheck(13)}</span>
                                   <span>${isRecurring ? t.reminders.actionAdvanceCycle : t.reminders.actionComplete}</span>
                                 </app-button>
                                 <app-button
@@ -312,7 +312,7 @@ export class AppEntityReminders extends LitElement {
                                   variant="outline"
                                   @click="${() => this.snoozeOneHour(rem)}"
                                 >
-                                  <span slot="icon-start">${iconClock(13)}</span>
+                                  <span slot="start">${iconClock(13)}</span>
                                   <span>${t.reminders.snoozeOneHourBtn}</span>
                                 </app-button>
                                 ${isRecurring
@@ -323,7 +323,7 @@ export class AppEntityReminders extends LitElement {
                                         title="${rem.status === 'paused' ? t.reminders.actionResume : t.reminders.actionPause}"
                                         @click="${() => store.toggleReminderPause(rem.id)}"
                                       >
-                                        <span slot="icon-start">
+                                        <span slot="start">
                                           ${rem.status === 'paused' ? iconPlay(13) : iconPause(13)}
                                         </span>
                                       </app-button>
@@ -337,7 +337,7 @@ export class AppEntityReminders extends LitElement {
                             title="${t.reminders.actionTestNotify}"
                             @click="${() => store.triggerReminderNotification(rem.id)}"
                           >
-                            <span slot="icon-start">${iconBellRing(13)}</span>
+                            <span slot="start">${iconBellRing(13)}</span>
                           </app-button>
                         </div>
 
@@ -348,7 +348,7 @@ export class AppEntityReminders extends LitElement {
                             title="${t.reminders.actionDetails}"
                             @click="${() => store.openReminderDetail(rem.id)}"
                           >
-                            <span slot="icon-start">${iconEye(13)}</span>
+                            <span slot="start">${iconEye(13)}</span>
                           </app-button>
                           ${canEdit
                             ? html`
@@ -358,7 +358,7 @@ export class AppEntityReminders extends LitElement {
                                   title="${t.common.edit}"
                                   @click="${() => this.openEditModal(rem)}"
                                 >
-                                  <span slot="icon-start">${iconEdit(13)}</span>
+                                  <span slot="start">${iconEdit(13)}</span>
                                 </app-button>
                               `
                             : ''}
@@ -370,7 +370,7 @@ export class AppEntityReminders extends LitElement {
                                   title="${t.common.delete}"
                                   @click="${() => (this.deleteTarget = rem)}"
                                 >
-                                  <span slot="icon-start">${iconTrash(13)}</span>
+                                  <span slot="start">${iconTrash(13)}</span>
                                 </app-button>
                               `
                             : ''}

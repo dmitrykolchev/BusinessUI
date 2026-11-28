@@ -280,7 +280,7 @@ export class AppReminders extends LitElement {
           ${canViewDirectories
             ? html`
                 <app-button variant="outline" size="md" @click="${() => this.openRecurrenceDirectory()}">
-                  <span slot="icon-start">${iconDatabase(16)}</span>
+                  <span slot="start">${iconDatabase(16)}</span>
                   <span>${t.viewTexts.reminders.templatesDirectoryBtn}</span>
                 </app-button>
               `
@@ -295,7 +295,7 @@ export class AppReminders extends LitElement {
                     this.formOpen = true;
                   }}"
                 >
-                  <span slot="icon-start">${iconPlus(16)}</span>
+                  <span slot="start">${iconPlus(16)}</span>
                   <span>${t.viewTexts.reminders.newButton}</span>
                 </app-button>
               `
@@ -345,7 +345,7 @@ export class AppReminders extends LitElement {
           .pressed="${this.filterVisible}"
           @change="${(e: CustomEvent<{ pressed: boolean }>) => (this.filterVisible = e.detail.pressed)}"
         >
-          <span slot="icon-start">${iconFilter(14)}</span>
+          <span slot="start">${iconFilter(14)}</span>
           <span>${t.common.filterToggle}</span>
         </app-toggle-button>
       </div>

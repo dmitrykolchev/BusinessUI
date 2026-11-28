@@ -415,7 +415,7 @@ export class AppTaskModal extends LitElement {
                     store.openTaskDetail(id);
                   }}"
                 >
-                  <span slot="icon-start">${iconArrowUpRight(14)}</span>
+                  <span slot="start">${iconArrowUpRight(14)}</span>
                   <span>${t.taskDetail.openFullPage}</span>
                 </app-button>
               `
@@ -487,7 +487,7 @@ export class AppTaskModal extends LitElement {
           ${this.previewDoc
             ? html`
                 <app-button variant="secondary" @click="${() => this.previewDoc && downloadDocumentFile(this.previewDoc)}">
-                  <span slot="icon-start">${iconDownload(14)}</span>
+                  <span slot="start">${iconDownload(14)}</span>
                   <span>${t.documents.downloadFile}</span>
                 </app-button>
               `

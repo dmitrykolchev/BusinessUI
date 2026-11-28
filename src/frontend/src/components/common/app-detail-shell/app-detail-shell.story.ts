@@ -209,11 +209,11 @@ export const meta: ComponentStoryMeta = {
           switcherValue="doc-1"
         >
           <app-button slot="nav-actions" size="sm" variant="outline">
-            <span slot="icon-start">${iconFileText(14)}</span>
+            <span slot="start">${iconFileText(14)}</span>
             <span>Открыть задачу</span>
           </app-button>
           <app-button slot="nav-actions" size="sm" variant="secondary">
-            <span slot="icon-start">${iconEdit(14)}</span>
+            <span slot="start">${iconEdit(14)}</span>
             <span>Редактировать</span>
           </app-button>
           <app-button slot="nav-actions" action="delete" size="sm" variant="icon" title="Удалить">
@@ -339,7 +339,7 @@ export const meta: ComponentStoryMeta = {
           switcherValue="rem-1"
         >
           <app-button slot="nav-actions" size="sm" variant="primary">
-            <span slot="icon-start">${iconChevronLeft(14)}</span>
+            <span slot="start">${iconChevronLeft(14)}</span>
             <span>Отметить выполненным</span>
           </app-button>
 

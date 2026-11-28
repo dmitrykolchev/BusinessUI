@@ -194,7 +194,7 @@ export class AppRbacProjectMatrix extends LitElement {
                     size="md"
                     @click="${() => this.openAddRoleToTypeModal()}"
                   >
-                    <span slot="icon-start">${iconPlus(15)}</span>
+                    <span slot="start">${iconPlus(15)}</span>
                     <span>${ac.btnAddRoleToType}</span>
                   </app-button>
                 `

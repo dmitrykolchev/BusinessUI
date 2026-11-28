@@ -553,7 +553,7 @@ export class AppDocumentForm extends LitElement {
                     ?disabled="${this.aiLoading}"
                     @click="${() => this.handleGenerateSummary()}"
                   >
-                    <span slot="icon-start">${iconCpu(14)}</span>
+                    <span slot="start">${iconCpu(14)}</span>
                     <span>
                       ${this.aiLoading ? t.viewTexts.ai.docGenerating : t.viewTexts.ai.docGenerateBtn}
                     </span>

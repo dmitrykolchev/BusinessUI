@@ -190,7 +190,7 @@ export class AppReminderDetail extends LitElement {
               variant="primary"
               @click="${() => store.setActiveView('reminders')}"
             >
-              <span slot="icon-start">${iconChevronLeft(16)}</span>
+              <span slot="start">${iconChevronLeft(16)}</span>
               <span>${t.viewTexts.reminderDetail.backToList}</span>
             </app-button>
           </app-empty-state>
@@ -316,7 +316,7 @@ export class AppReminderDetail extends LitElement {
                 variant="outline"
                 @click="${() => store.navigateToReminderEntity(primaryObj.type, primaryObj.id)}"
               >
-                <span slot="icon-start">${iconArrowUpRight(14)}</span>
+                <span slot="start">${iconArrowUpRight(14)}</span>
                 <span>${t.reminders.actionOpenEntity}</span>
               </app-button>
             `
@@ -330,7 +330,7 @@ export class AppReminderDetail extends LitElement {
                 variant="primary"
                 @click="${() => store.completeReminder(rem.id)}"
               >
-                <span slot="icon-start">${iconCheck(14)}</span>
+                <span slot="start">${iconCheck(14)}</span>
                 <span>${isRecurring ? t.reminders.actionAdvanceCycle : t.reminders.actionComplete}</span>
               </app-button>
 
@@ -352,7 +352,7 @@ export class AppReminderDetail extends LitElement {
                       variant="ghost"
                       @click="${() => store.toggleReminderPause(rem.id)}"
                     >
-                      <span slot="icon-start">
+                      <span slot="start">
                         ${rem.status === 'paused' ? iconPlay(14) : iconPause(14)}
                       </span>
                       <span>${rem.status === 'paused' ? t.reminders.actionResume : t.reminders.actionPause}</span>
@@ -369,7 +369,7 @@ export class AppReminderDetail extends LitElement {
           title="${t.reminders.actionTestNotify}"
           @click="${() => store.triggerReminderNotification(rem.id)}"
         >
-          <span slot="icon-start">${iconBellRing(14)}</span>
+          <span slot="start">${iconBellRing(14)}</span>
           <span>${t.reminders.actionTestNotify}</span>
         </app-button>
 
@@ -381,7 +381,7 @@ export class AppReminderDetail extends LitElement {
                 variant="secondary"
                 @click="${() => (this.editModalOpen = true)}"
               >
-                <span slot="icon-start">${iconEdit(14)}</span>
+                <span slot="start">${iconEdit(14)}</span>
                 <span>${t.common.edit}</span>
               </app-button>
             `

@@ -272,7 +272,7 @@ export class AppKnowledgeBase extends LitElement {
           ${canCreate
             ? html`
                 <app-button slot="actions" variant="primary" size="md" @click="${() => this.openCreateModal()}">
-                  <span slot="icon-start">${iconPlus(16)}</span>
+                  <span slot="start">${iconPlus(16)}</span>
                   <span>${kb.newArticle}</span>
                 </app-button>
               `
@@ -314,7 +314,7 @@ export class AppKnowledgeBase extends LitElement {
             .pressed="${this.filterVisible}"
             @change="${(e: CustomEvent<{ pressed: boolean }>) => (this.filterVisible = e.detail.pressed)}"
           >
-            <span slot="icon-start">${iconFilter(14)}</span>
+            <span slot="start">${iconFilter(14)}</span>
             <span>${t.common.filterToggle}</span>
           </app-toggle-button>
         </div>
@@ -431,7 +431,7 @@ export class AppKnowledgeBase extends LitElement {
                     ${canCreate
                       ? html`
                           <app-button slot="action" variant="primary" size="sm" @click="${() => this.openCreateModal()}">
-                            <span slot="icon-start">${iconPlus(14)}</span>
+                            <span slot="start">${iconPlus(14)}</span>
                             <span>${kb.newArticle}</span>
                           </app-button>
                         `
@@ -551,7 +551,7 @@ export class AppKnowledgeBase extends LitElement {
                   variant="${article.status === 'verified' ? 'secondary' : 'outline'}"
                   @click="${() => store.toggleVerifyKnowledgeArticle(article.id)}"
                 >
-                  <span slot="icon-start">${iconShieldCheck(14)}</span>
+                  <span slot="start">${iconShieldCheck(14)}</span>
                   <span>${article.status === 'verified' ? kb.unverifyArticle : kb.verifyArticle}</span>
                 </app-button>
               `
@@ -564,7 +564,7 @@ export class AppKnowledgeBase extends LitElement {
                   variant="secondary"
                   @click="${() => this.openEditModal(article)}"
                 >
-                  <span slot="icon-start">${iconEdit(14)}</span>
+                  <span slot="start">${iconEdit(14)}</span>
                   <span>${t.common.edit}</span>
                 </app-button>
               `

@@ -28,19 +28,19 @@ export const meta: ComponentStoryMeta = {
       render: () => html`
         <div style="display: flex; flex-direction: column; gap: 0.75rem;">
           <app-action-row size="sm">
-            <app-button slot="start" variant="icon" action="view" title="View"><span slot="icon-start">${iconEye(14)}</span></app-button>
-            <app-button variant="icon" title="Copy"><span slot="icon-start">${iconCopy(14)}</span></app-button>
-            <app-button slot="end" variant="icon" action="edit" title="Edit"><span slot="icon-start">${iconEdit(14)}</span></app-button>
-            <app-button slot="end" variant="icon" action="delete" title="Delete"><span slot="icon-start">${iconTrash(14)}</span></app-button>
+            <app-button slot="start" variant="icon" action="view" title="View"><span slot="start">${iconEye(14)}</span></app-button>
+            <app-button variant="icon" title="Copy"><span slot="start">${iconCopy(14)}</span></app-button>
+            <app-button slot="end" variant="icon" action="edit" title="Edit"><span slot="start">${iconEdit(14)}</span></app-button>
+            <app-button slot="end" variant="icon" action="delete" title="Delete"><span slot="start">${iconTrash(14)}</span></app-button>
           </app-action-row>
           <app-action-row size="sm">
-            <app-button slot="end" variant="icon" action="view" title="View"><span slot="icon-start">${iconEye(14)}</span></app-button>
-            <app-button slot="end" variant="icon" action="edit" title="Edit"><span slot="icon-start">${iconEdit(14)}</span></app-button>
-            <app-button slot="end" variant="icon" action="delete" title="Delete"><span slot="icon-start">${iconTrash(14)}</span></app-button>
+            <app-button slot="end" variant="icon" action="view" title="View"><span slot="start">${iconEye(14)}</span></app-button>
+            <app-button slot="end" variant="icon" action="edit" title="Edit"><span slot="start">${iconEdit(14)}</span></app-button>
+            <app-button slot="end" variant="icon" action="delete" title="Delete"><span slot="start">${iconTrash(14)}</span></app-button>
           </app-action-row>
           <app-action-row size="sm">
-            <app-button variant="icon" action="accept" title="Approve"><span slot="icon-start">${iconCheck(14)}</span></app-button>
-            <app-button variant="icon" title="Send"><span slot="icon-start">${iconSend(14)}</span></app-button>
+            <app-button variant="icon" action="accept" title="Approve"><span slot="start">${iconCheck(14)}</span></app-button>
+            <app-button variant="icon" title="Send"><span slot="start">${iconSend(14)}</span></app-button>
           </app-action-row>
         </div>
       `,
@@ -51,19 +51,19 @@ export const meta: ComponentStoryMeta = {
       render: () => html`
         <div style="display: flex; flex-direction: column; gap: 0.75rem; align-items: flex-start;">
           <app-action-row size="sm">
-            <app-button slot="end" variant="icon" action="view" title="View"><span slot="icon-start">${iconEye(14)}</span></app-button>
-            <app-button slot="end" variant="icon" action="edit" title="Edit"><span slot="icon-start">${iconEdit(14)}</span></app-button>
-            <app-button slot="end" variant="icon" action="delete" title="Delete"><span slot="icon-start">${iconTrash(14)}</span></app-button>
+            <app-button slot="end" variant="icon" action="view" title="View"><span slot="start">${iconEye(14)}</span></app-button>
+            <app-button slot="end" variant="icon" action="edit" title="Edit"><span slot="start">${iconEdit(14)}</span></app-button>
+            <app-button slot="end" variant="icon" action="delete" title="Delete"><span slot="start">${iconTrash(14)}</span></app-button>
           </app-action-row>
           <app-action-row size="md">
-            <app-button slot="end" variant="icon" action="view" title="View"><span slot="icon-start">${iconEye(14)}</span></app-button>
-            <app-button slot="end" variant="icon" action="edit" title="Edit"><span slot="icon-start">${iconEdit(14)}</span></app-button>
-            <app-button slot="end" variant="icon" action="delete" title="Delete"><span slot="icon-start">${iconTrash(14)}</span></app-button>
+            <app-button slot="end" variant="icon" action="view" title="View"><span slot="start">${iconEye(14)}</span></app-button>
+            <app-button slot="end" variant="icon" action="edit" title="Edit"><span slot="start">${iconEdit(14)}</span></app-button>
+            <app-button slot="end" variant="icon" action="delete" title="Delete"><span slot="start">${iconTrash(14)}</span></app-button>
           </app-action-row>
           <app-action-row size="lg">
-            <app-button slot="end" variant="icon" action="view" title="View"><span slot="icon-start">${iconEye(14)}</span></app-button>
-            <app-button slot="end" variant="icon" action="edit" title="Edit"><span slot="icon-start">${iconEdit(14)}</span></app-button>
-            <app-button slot="end" variant="icon" action="delete" title="Delete"><span slot="icon-start">${iconTrash(14)}</span></app-button>
+            <app-button slot="end" variant="icon" action="view" title="View"><span slot="start">${iconEye(14)}</span></app-button>
+            <app-button slot="end" variant="icon" action="edit" title="Edit"><span slot="start">${iconEdit(14)}</span></app-button>
+            <app-button slot="end" variant="icon" action="delete" title="Delete"><span slot="start">${iconTrash(14)}</span></app-button>
           </app-action-row>
         </div>
       `,

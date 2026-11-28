@@ -330,7 +330,7 @@ export class AppHeader extends LitElement {
                   size="${this.size}"
                   @click="${() => store.returnToOriginalUser()}"
                 >
-                  <span slot="icon-start">${iconShieldCheck(15)}</span>
+                  <span slot="start">${iconShieldCheck(15)}</span>
                   <span>${t.viewTexts.sidebar.returnAdminBadge}</span>
                 </app-button>
               `

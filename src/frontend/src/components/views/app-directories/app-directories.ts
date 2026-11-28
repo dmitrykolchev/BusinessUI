@@ -722,7 +722,7 @@ export class AppDirectories extends LitElement {
                     variant="primary"
                     @click="${() => this.openAddFxRateModal(this.fxCurrencyFilter)}"
                   >
-                    <span slot="icon-start">${iconPlus(14)}</span>
+                    <span slot="start">${iconPlus(14)}</span>
                     <span>${t.viewTexts.directories.fxAddRateBtn}</span>
                   </app-button>
                 `
@@ -1411,7 +1411,7 @@ export class AppDirectories extends LitElement {
                       variant="secondary"
                       @click="${() => this.addCustomFieldDraft()}"
                     >
-                      <span slot="icon-start">${iconPlus(14)}</span>
+                      <span slot="start">${iconPlus(14)}</span>
                       <span>${t.viewTexts.directories.dirModalAddFieldBtn}</span>
                     </app-button>
                   </div>
@@ -1515,7 +1515,7 @@ export class AppDirectories extends LitElement {
                   size="md"
                   @click="${() => this.openCreateDirectoryModal()}"
                 >
-                  <span slot="icon-start">${iconPlus(16)}</span>
+                  <span slot="start">${iconPlus(16)}</span>
                   <span>${t.viewTexts.directories.newDirectoryBtn}</span>
                 </app-button>
 
@@ -1526,7 +1526,7 @@ export class AppDirectories extends LitElement {
                         size="md"
                         @click="${() => this.openCreateRecordModal()}"
                       >
-                        <span slot="icon-start">${iconPlus(16)}</span>
+                        <span slot="start">${iconPlus(16)}</span>
                         <span>${t.viewTexts.directories.addRecordBtn}</span>
                       </app-button>
                     `
@@ -1739,7 +1739,7 @@ export class AppDirectories extends LitElement {
                         variant="secondary"
                         @click="${() => this.exportDirectory('csv', activeDir, t)}"
                       >
-                        <span slot="icon-start">${iconDownload(14)}</span>
+                        <span slot="start">${iconDownload(14)}</span>
                         <span>${t.viewTexts.directories.exportCsvBtn}</span>
                       </app-button>
 
@@ -1748,7 +1748,7 @@ export class AppDirectories extends LitElement {
                         variant="secondary"
                         @click="${() => this.exportDirectory('json', activeDir, t)}"
                       >
-                        <span slot="icon-start">${iconDownload(14)}</span>
+                        <span slot="start">${iconDownload(14)}</span>
                         <span>${t.viewTexts.directories.exportJsonBtn}</span>
                       </app-button>
 
@@ -1760,7 +1760,7 @@ export class AppDirectories extends LitElement {
                                 variant="ghost"
                                 @click="${() => (this.confirmResetOpen = true)}"
                               >
-                                <span slot="icon-start">${iconRefreshCw(14)}</span>
+                                <span slot="start">${iconRefreshCw(14)}</span>
                                 <span>${t.viewTexts.directories.resetDefaultsBtn}</span>
                               </app-button>
                             `
@@ -1770,7 +1770,7 @@ export class AppDirectories extends LitElement {
                                 variant="danger"
                                 @click="${() => (this.confirmDeleteDirOpen = true)}"
                               >
-                                <span slot="icon-start">${iconTrash(14)}</span>
+                                <span slot="start">${iconTrash(14)}</span>
                                 <span>${t.viewTexts.directories.deleteDirectoryBtn}</span>
                               </app-button>
                             `

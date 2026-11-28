@@ -185,7 +185,7 @@ export class AppCompanyDetail extends LitElement {
         <div class="page-shell">
           <app-empty-state caption="${t.viewTexts.companyDetail.emptyNotFound}">
             <app-button slot="action" variant="primary" @click="${() => store.setActiveView('companies')}">
-              <span slot="icon-start">${iconChevronLeft(16)}</span>
+              <span slot="start">${iconChevronLeft(16)}</span>
               <span>${t.companyDetail.backToCompanies}</span>
             </app-button>
           </app-empty-state>
@@ -248,7 +248,7 @@ export class AppCompanyDetail extends LitElement {
               size="sm"
               @click="${() => store.setActiveView('companies')}"
             >
-              <span slot="icon-start">${iconChevronLeft(15)}</span>
+              <span slot="start">${iconChevronLeft(15)}</span>
               <span>${t.companyDetail.backToCompanies}</span>
             </app-button>
 
@@ -271,7 +271,7 @@ export class AppCompanyDetail extends LitElement {
                     variant="outline"
                     @click="${() => store.openDocuments({ scope: 'company', companyId: company.id })}"
                   >
-                    <span slot="icon-start">${iconFolderOpen(15)}</span>
+                    <span slot="start">${iconFolderOpen(15)}</span>
                     <span>${t.companyDetail.documentsTab} (${companyDocs.length})</span>
                   </app-button>
                 `
@@ -283,7 +283,7 @@ export class AppCompanyDetail extends LitElement {
                     variant="outline"
                     @click="${() => store.openKnowledgeBase({ scope: 'company', companyId: company.id })}"
                   >
-                    <span slot="icon-start">${iconBookOpen(15)}</span>
+                    <span slot="start">${iconBookOpen(15)}</span>
                     <span>${t.companyDetail.openKnowledgeBase}</span>
                   </app-button>
                 `
@@ -295,7 +295,7 @@ export class AppCompanyDetail extends LitElement {
                     variant="secondary"
                     @click="${() => this.openEditModal(company)}"
                   >
-                    <span slot="icon-start">${iconEdit(14)}</span>
+                    <span slot="start">${iconEdit(14)}</span>
                     <span>${t.common.edit}</span>
                   </app-button>
                 `
@@ -598,7 +598,7 @@ export class AppCompanyDetail extends LitElement {
               ${perms.canCreateDoc
                 ? html`
                     <app-button size="sm" variant="primary" @click="${() => this.openLibraryUpload()}">
-                      <span slot="icon-start">${iconUpload(14)}</span>
+                      <span slot="start">${iconUpload(14)}</span>
                       <span>${t.companyDetail.uploadDocument}</span>
                     </app-button>
                   `
@@ -642,7 +642,7 @@ export class AppCompanyDetail extends LitElement {
                 variant="secondary"
                 @click="${() => this.openAddBankAccount()}"
               >
-                <span slot="icon-start">${iconPlus(14)}</span>
+                <span slot="start">${iconPlus(14)}</span>
                 <span>${t.bankAccounts.addButton}</span>
               </app-button>
             `
@@ -676,7 +676,7 @@ export class AppCompanyDetail extends LitElement {
                 variant="primary"
                 @click="${() => this.openQuickProjectModal()}"
               >
-                <span slot="icon-start">${iconPlus(14)}</span>
+                <span slot="start">${iconPlus(14)}</span>
                 <span>${t.viewTexts.companyDetail.createProjectButton}</span>
               </app-button>
             `
@@ -1069,7 +1069,7 @@ export class AppCompanyDetail extends LitElement {
                       ?disabled="${this.aiPreviewLoading}"
                       @click="${() => this.handleGeneratePreviewAi(doc, company)}"
                     >
-                      <span slot="icon-start">${iconCpu(14)}</span>
+                      <span slot="start">${iconCpu(14)}</span>
                       <span>
                         ${this.aiPreviewLoading
                           ? t.viewTexts.ai.docGenerating
@@ -1112,7 +1112,7 @@ export class AppCompanyDetail extends LitElement {
                         variant="primary"
                         @click="${() => this.handleApplyPreviewAi(doc)}"
                       >
-                        <span slot="icon-start">${iconCheck(14)}</span>
+                        <span slot="start">${iconCheck(14)}</span>
                         <span>${t.viewTexts.ai.docApplyBtn}</span>
                       </app-button>
                       <app-button
@@ -1142,7 +1142,7 @@ export class AppCompanyDetail extends LitElement {
             ${t.common.close}
           </app-button>
           <app-button variant="primary" @click="${() => downloadDocumentFile(doc)}">
-            <span slot="icon-start">${iconDownload(15)}</span>
+            <span slot="start">${iconDownload(15)}</span>
             <span>${t.documents.downloadFile}</span>
           </app-button>
         </div>

@@ -509,7 +509,7 @@ export class AppProjectChat extends LitElement {
                       title="${t.viewTexts.projectChat.newChannelBtn}"
                       @click="${() => this.openCreateChannelModal(activeProject.id)}"
                     >
-                      <span slot="icon-start">${iconPlus(13)}</span>
+                      <span slot="start">${iconPlus(13)}</span>
                       <span>${t.viewTexts.projectChat.newChannelBtn}</span>
                     </app-button>
                   `
@@ -784,7 +784,7 @@ export class AppProjectChat extends LitElement {
                       variant="outline"
                       @click="${() => store.openProjectDetail(activeProject.id)}"
                     >
-                      <span slot="icon-start">${iconFolder(14)}</span>
+                      <span slot="start">${iconFolder(14)}</span>
                       <span>${t.projectChat.openProject}</span>
                     </app-button>
                   `
@@ -795,7 +795,7 @@ export class AppProjectChat extends LitElement {
                 variant="${this.showMembersPane ? 'secondary' : 'outline'}"
                 @click="${() => (this.showMembersPane = !this.showMembersPane)}"
               >
-                <span slot="icon-start">${iconUsers(14)}</span>
+                <span slot="start">${iconUsers(14)}</span>
                 <span>${participantList.length}</span>
               </app-button>
             </div>
@@ -823,7 +823,7 @@ export class AppProjectChat extends LitElement {
                           @click="${() =>
                             store.archiveChatChannel(activeChannel.id, false, this.currentUserId)}"
                         >
-                          <span slot="icon-start">${iconRefreshCw(14)}</span>
+                          <span slot="start">${iconRefreshCw(14)}</span>
                           <span>${t.viewTexts.projectChat.restoreChannelTooltip}</span>
                         </app-button>
                       `
@@ -893,7 +893,7 @@ export class AppProjectChat extends LitElement {
                             variant="primary"
                             @click="${() => this.openCreateChannelModal(activeProject.id)}"
                           >
-                            <span slot="icon-start">${iconPlus(15)}</span>
+                            <span slot="start">${iconPlus(15)}</span>
                             <span>${t.viewTexts.projectChat.createFirstChannelBtn}</span>
                           </app-button>
                         `
@@ -953,7 +953,7 @@ export class AppProjectChat extends LitElement {
                                       this.currentUserId
                                     )}"
                                 >
-                                  <span slot="icon-start">${iconRefreshCw(14)}</span>
+                                  <span slot="start">${iconRefreshCw(14)}</span>
                                   <span>${t.viewTexts.projectChat.restoreChannelTooltip}</span>
                                 </app-button>
                               `
@@ -1023,7 +1023,7 @@ export class AppProjectChat extends LitElement {
                             @click="${() =>
                               this.handleSendMessage(activeProject.id, activeChannel.id)}"
                           >
-                            <span slot="icon-start">${iconSend(15)}</span>
+                            <span slot="start">${iconSend(15)}</span>
                             <span>${t.projectChat.send}</span>
                           </app-button>
                         </div>

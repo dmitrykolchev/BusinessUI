@@ -253,7 +253,7 @@ export class AppBankRequisites extends LitElement {
                 ${this.editable && !this.editorOpen
                   ? html`
                       <app-button size="sm" variant="secondary" @click="${() => this.openAddEditor()}">
-                        <span slot="icon-start">${iconPlus(14)}</span>
+                        <span slot="start">${iconPlus(14)}</span>
                         <span>${t.bankAccounts.addButton}</span>
                       </app-button>
                     `
@@ -307,7 +307,7 @@ export class AppBankRequisites extends LitElement {
                         variant="secondary"
                         @click="${() => this.openAddEditor()}"
                       >
-                        <span slot="icon-start">${iconPlus(14)}</span>
+                        <span slot="start">${iconPlus(14)}</span>
                         <span>${t.bankAccounts.addButton}</span>
                       </app-button>
                     `

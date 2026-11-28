@@ -265,7 +265,7 @@ export class AppProfileSettings extends LitElement {
                       );
                     }}"
                   >
-                    <span slot="icon-start">${iconLogOut(15)}</span>
+                    <span slot="start">${iconLogOut(15)}</span>
                     <span>${t.profileSettings.logoutButton}</span>
                   </app-button>
                 </app-action-row>

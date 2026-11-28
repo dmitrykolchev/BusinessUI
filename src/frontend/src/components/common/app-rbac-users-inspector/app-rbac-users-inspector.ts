@@ -221,7 +221,7 @@ export class AppRbacUsersInspector extends LitElement {
                                   size="sm"
                                   @click="${() => this.openAssignRolesModal(u)}"
                                 >
-                                  <span slot="icon-start">${iconUser(13)}</span>
+                                  <span slot="start">${iconUser(13)}</span>
                                   <span>${ac.assignRolesBtn}</span>
                                 </app-button>
                               `
@@ -323,7 +323,7 @@ export class AppRbacUsersInspector extends LitElement {
                   size="sm"
                   @click="${() => copyTextToClipboard(dtoJson, t)}"
                 >
-                  <span slot="icon-start">${iconCopy(13)}</span>
+                  <span slot="start">${iconCopy(13)}</span>
                   <span>${ac.copyJsonBtn}</span>
                 </app-button>
               </div>
@@ -338,7 +338,7 @@ export class AppRbacUsersInspector extends LitElement {
                   size="sm"
                   @click="${() => copyTextToClipboard(csharpCode, t)}"
                 >
-                  <span slot="icon-start">${iconCopy(13)}</span>
+                  <span slot="start">${iconCopy(13)}</span>
                   <span>${ac.btnCopyCSharp}</span>
                 </app-button>
               </div>

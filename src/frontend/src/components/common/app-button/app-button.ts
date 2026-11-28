@@ -47,18 +47,14 @@ export class AppButton extends LitElement {
         class="variant-${this.variant} size-${this.size} action-${this.action} ${iconOnly ? 'icon-only' : ''}"
         @click="${this.handleClick}"
       >
-        <!-- canonical slots: start / default / end; icon-start and icon-end are legacy aliases -->
+        <!-- canonical slots: start / default / end -->
         ${this.loading
           ? html`<div class="spinner" aria-hidden="true"></div>`
-          : html`<slot name="start" @slotchange="${this.handleSlotChange}">
-              <slot name="icon-start"></slot>
-            </slot>`}
+          : html`<slot name="start" @slotchange="${this.handleSlotChange}"></slot>`}
         ${!iconOnly
           ? html`<slot @slotchange="${this.handleSlotChange}"></slot>`
           : html`<slot name="icon-only" @slotchange="${this.handleSlotChange}"><slot></slot></slot>`}
-        <slot name="end" @slotchange="${this.handleSlotChange}">
-          <slot name="icon-end"></slot>
-        </slot>
+        <slot name="end" @slotchange="${this.handleSlotChange}"></slot>
       </button>
     `;
   }
@@ -87,7 +83,7 @@ export class AppButton extends LitElement {
     for (const node of Array.from(this.childNodes)) {
       if (node.nodeType === Node.ELEMENT_NODE) {
         const slot = (node as HTMLElement).getAttribute('slot');
-        if (slot === 'start' || slot === 'end' || slot === 'icon-start' || slot === 'icon-end') {
+        if (slot === 'start' || slot === 'end') {
           hasIcon = true;
         } else {
           hasText = true;

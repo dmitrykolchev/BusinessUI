@@ -177,7 +177,7 @@ export class AppRbacRoles extends LitElement {
           ${canManage
             ? html`
                 <app-button slot="actions" variant="primary" size="md" @click="${() => this.openCreateRoleModal()}">
-                  <span slot="icon-start">${iconPlus(16)}</span>
+                  <span slot="start">${iconPlus(16)}</span>
                   <span>${ac.btnNewRole}</span>
                 </app-button>
               `
@@ -231,7 +231,7 @@ export class AppRbacRoles extends LitElement {
                           size="sm"
                           @click="${() => this.openCreateRoleModal(selectedRole)}"
                         >
-                          <span slot="icon-start">${iconCopy(14)}</span>
+                          <span slot="start">${iconCopy(14)}</span>
                           <span>${ac.btnCloneRole}</span>
                         </app-button>
                         <app-button
@@ -239,7 +239,7 @@ export class AppRbacRoles extends LitElement {
                           size="sm"
                           @click="${() => this.openEditRoleModal(selectedRole)}"
                         >
-                          <span slot="icon-start">${iconEdit(14)}</span>
+                          <span slot="start">${iconEdit(14)}</span>
                           <span>${t.common.edit}</span>
                         </app-button>
                         ${!selectedRole.isSystem
@@ -249,7 +249,7 @@ export class AppRbacRoles extends LitElement {
                                 size="sm"
                                 @click="${() => (this.confirmDeleteRoleId = selectedRole.id)}"
                               >
-                                <span slot="icon-start">${iconTrash(14)}</span>
+                                <span slot="start">${iconTrash(14)}</span>
                                 <span>${t.common.delete}</span>
                               </app-button>
                             `

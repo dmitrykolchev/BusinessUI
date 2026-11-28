@@ -124,7 +124,7 @@ export class AppCompanies extends LitElement {
         ${canCreate
           ? html`
               <app-button slot="actions" variant="primary" size="md" @click="${() => this.openCreateModal()}">
-                <span slot="icon-start">${iconPlus(16)}</span>
+                <span slot="start">${iconPlus(16)}</span>
                 <span>${t.viewTexts.companies.addCompanyButton}</span>
               </app-button>
             `

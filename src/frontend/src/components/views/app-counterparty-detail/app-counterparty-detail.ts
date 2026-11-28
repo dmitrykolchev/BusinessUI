@@ -137,7 +137,7 @@ export class AppCounterpartyDetail extends LitElement {
         <div class="page-shell">
           <app-empty-state caption="${t.viewTexts.counterpartyDetail.emptyNotFound}">
             <app-button slot="action" variant="primary" @click="${() => store.setActiveView('counterparties')}">
-              <span slot="icon-start">${iconChevronLeft(16)}</span>
+              <span slot="start">${iconChevronLeft(16)}</span>
               <span>${t.counterpartyDetail.backToCounterparties}</span>
             </app-button>
           </app-empty-state>
@@ -209,7 +209,7 @@ export class AppCounterpartyDetail extends LitElement {
               size="sm"
               @click="${() => store.setActiveView('counterparties')}"
             >
-              <span slot="icon-start">${iconChevronLeft(15)}</span>
+              <span slot="start">${iconChevronLeft(15)}</span>
               <span>${t.counterpartyDetail.backToCounterparties}</span>
             </app-button>
 
@@ -232,7 +232,7 @@ export class AppCounterpartyDetail extends LitElement {
                     variant="primary"
                     @click="${() => this.openCreateContractModal(cp)}"
                   >
-                    <span slot="icon-start">${iconPlus(15)}</span>
+                    <span slot="start">${iconPlus(15)}</span>
                     <span>${t.counterpartyDetail.createContract}</span>
                   </app-button>
                 `
@@ -244,7 +244,7 @@ export class AppCounterpartyDetail extends LitElement {
                     variant="secondary"
                     @click="${() => this.openEditModal(cp)}"
                   >
-                    <span slot="icon-start">${iconEdit(14)}</span>
+                    <span slot="start">${iconEdit(14)}</span>
                     <span>${t.common.edit}</span>
                   </app-button>
                 `
@@ -397,7 +397,7 @@ export class AppCounterpartyDetail extends LitElement {
                           variant="secondary"
                           @click="${() => this.openCreateContractModal(cp)}"
                         >
-                          <span slot="icon-start">${iconPlus(14)}</span>
+                          <span slot="start">${iconPlus(14)}</span>
                           <span>${t.counterpartyDetail.createContract}</span>
                         </app-button>
                       `
@@ -536,7 +536,7 @@ export class AppCounterpartyDetail extends LitElement {
                   variant="secondary"
                   @click="${() => this.openAddContactPerson()}"
                 >
-                  <span slot="icon-start">${iconPlus(14)}</span>
+                  <span slot="start">${iconPlus(14)}</span>
                   <span>${t.contactPersons.addButton}</span>
                 </app-button>
               `
@@ -568,7 +568,7 @@ export class AppCounterpartyDetail extends LitElement {
                   variant="secondary"
                   @click="${() => this.openAddBankAccount()}"
                 >
-                  <span slot="icon-start">${iconPlus(14)}</span>
+                  <span slot="start">${iconPlus(14)}</span>
                   <span>${t.bankAccounts.addButton}</span>
                 </app-button>
               `
@@ -602,7 +602,7 @@ export class AppCounterpartyDetail extends LitElement {
                             variant="primary"
                             @click="${() => this.openLibraryUpload()}"
                           >
-                            <span slot="icon-start">${iconUpload(14)}</span>
+                            <span slot="start">${iconUpload(14)}</span>
                             <span>${t.viewTexts.counterpartyDetail.uploadDocumentButton}</span>
                           </app-button>
                         `

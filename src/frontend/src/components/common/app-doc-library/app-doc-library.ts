@@ -437,7 +437,7 @@ export class AppDocLibrary extends LitElement {
                   variant="secondary"
                   @click="${() => this.expandedDoc && downloadDocumentFile(this.expandedDoc)}"
                 >
-                  <span slot="icon-start">${iconDownload(14)}</span>
+                  <span slot="start">${iconDownload(14)}</span>
                   <span>${t.documents.downloadFile}</span>
                 </app-button>
               `

@@ -1234,7 +1234,7 @@ export class AppCalendar extends LitElement {
                 size="sm"
                 @click="${() => this.openAbsenceCreate()}"
               >
-                <span slot="icon-start">${iconPlus(14)}</span>
+                <span slot="start">${iconPlus(14)}</span>
                 <span>${t.absences.addButton}</span>
               </app-button>
             `
@@ -1514,7 +1514,7 @@ export class AppCalendar extends LitElement {
                 size="sm"
                 @click="${() => this.openProdDayEditor(formatYmd(new Date()))}"
               >
-                <span slot="icon-start">${iconPlus(14)}</span>
+                <span slot="start">${iconPlus(14)}</span>
                 <span>${pc.modalAddDayTitle}</span>
               </app-button>
             `
@@ -1832,7 +1832,7 @@ export class AppCalendar extends LitElement {
                   size="md"
                   @click="${() => this.openAbsenceCreate()}"
                 >
-                  <span slot="icon-start">${iconPlus(16)}</span>
+                  <span slot="start">${iconPlus(16)}</span>
                   <span>${t.absences.addButton}</span>
                 </app-button>
               `
@@ -1844,7 +1844,7 @@ export class AppCalendar extends LitElement {
                   size="md"
                   @click="${() => store.openCreateTaskModal({ date: formatYmd(new Date()) })}"
                 >
-                  <span slot="icon-start">${iconPlus(16)}</span>
+                  <span slot="start">${iconPlus(16)}</span>
                   <span>${t.taskModal.createTitle}</span>
                 </app-button>
               `
@@ -1870,7 +1870,7 @@ export class AppCalendar extends LitElement {
                 @change="${(e: CustomEvent<{ pressed: boolean }>) =>
                   (this.filterVisible = e.detail.pressed)}"
               >
-                <span slot="icon-start">${iconFilter(14)}</span>
+                <span slot="start">${iconFilter(14)}</span>
                 <span>${t.common.filterToggle}</span>
               </app-toggle-button>
             `

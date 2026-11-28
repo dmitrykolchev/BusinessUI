@@ -75,7 +75,7 @@ export class AppDetailShell extends LitElement {
               size="sm"
               @click="${this.emitBack}"
             >
-              <span slot="icon-start">${iconChevronLeft(15)}</span>
+              <span slot="start">${iconChevronLeft(15)}</span>
               <span>${this.backLabel}</span>
             </app-button>
 

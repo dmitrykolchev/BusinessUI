@@ -729,11 +729,11 @@ export class AppBlog extends LitElement {
                 title="${b.importMarkdownTitle}"
                 @click="${() => this.openImportModal()}"
               >
-                <span slot="icon-start">${iconUpload(16)}</span>
+                <span slot="start">${iconUpload(16)}</span>
                 <span>${b.importMarkdownBtn}</span>
               </app-button>
               <app-button slot="actions" variant="primary" size="md" @click="${() => this.openCreateModal()}">
-                <span slot="icon-start">${iconPlus(16)}</span>
+                <span slot="start">${iconPlus(16)}</span>
                 <span>${b.newArticleButton}</span>
               </app-button>
             `
@@ -807,7 +807,7 @@ export class AppBlog extends LitElement {
           ?pressed="${this.filterVisible}"
           @change="${(e: CustomEvent<{ pressed: boolean }>) => (this.filterVisible = e.detail.pressed)}"
         >
-          <span slot="icon-start">${iconFilter(14)}</span>
+          <span slot="start">${iconFilter(14)}</span>
           <span>${t.common.filterToggle}</span>
         </app-toggle-button>
       </div>
@@ -881,11 +881,11 @@ export class AppBlog extends LitElement {
               ${canCreate
                 ? html`
                     <app-button slot="action" variant="secondary" size="sm" @click="${() => this.openImportModal()}">
-                      <span slot="icon-start">${iconUpload(14)}</span>
+                      <span slot="start">${iconUpload(14)}</span>
                       <span>${b.importMarkdownBtn}</span>
                     </app-button>
                     <app-button slot="action" variant="primary" size="sm" @click="${() => this.openCreateModal()}">
-                      <span slot="icon-start">${iconPlus(14)}</span>
+                      <span slot="start">${iconPlus(14)}</span>
                       <span>${b.newArticleButton}</span>
                     </app-button>
                   `
@@ -1314,7 +1314,7 @@ export class AppBlog extends LitElement {
       <div class="reader-shell">
         <div class="reader-topbar">
           <app-button variant="ghost" size="sm" @click="${() => store.selectBlogPost('')}">
-            <span slot="icon-start">${iconArrowLeft(15)}</span>
+            <span slot="start">${iconArrowLeft(15)}</span>
             <span>${b.backToFeedBtn}</span>
           </app-button>
 
@@ -1325,7 +1325,7 @@ export class AppBlog extends LitElement {
               title="${b.exportMarkdownTitle}"
               @click="${() => this.exportPostMarkdown(post)}"
             >
-              <span slot="icon-start">${iconDownload(14)}</span>
+              <span slot="start">${iconDownload(14)}</span>
               <span>${b.exportMarkdownBtn}</span>
             </app-button>
             ${canEditPost
@@ -1336,7 +1336,7 @@ export class AppBlog extends LitElement {
                     title="${post.featured ? b.unfeatureBtn : b.featureBtn}"
                     @click="${() => store.toggleFeatureBlogPost(post.id)}"
                   >
-                    <span slot="icon-start">${iconPin(14)}</span>
+                    <span slot="start">${iconPin(14)}</span>
                     <span>${post.featured ? b.unfeatureBtn : b.featureBtn}</span>
                   </app-button>
 
@@ -1356,13 +1356,13 @@ export class AppBlog extends LitElement {
                           size="sm"
                           @click="${() => store.updateBlogPost({ ...post, status: 'archived' })}"
                         >
-                          <span slot="icon-start">${iconArchive(14)}</span>
+                          <span slot="start">${iconArchive(14)}</span>
                           <span>${b.archiveBtn}</span>
                         </app-button>
                       `}
 
                   <app-button variant="secondary" size="sm" @click="${() => this.openEditModal(post)}">
-                    <span slot="icon-start">${iconEdit(14)}</span>
+                    <span slot="start">${iconEdit(14)}</span>
                     <span>${t.common.edit}</span>
                   </app-button>
                 `
@@ -1651,7 +1651,7 @@ export class AppBlog extends LitElement {
                                       ?disabled="${!this.commentText.trim()}"
                                       @click="${() => this.submitComment(post.id, this.replyToId!, this.replyQuote)}"
                                     >
-                                      <span slot="icon-start">${iconSend(14)}</span>
+                                      <span slot="start">${iconSend(14)}</span>
                                       <span>${b.replySubmitBtn}</span>
                                     </app-button>
                                   </div>
@@ -1692,7 +1692,7 @@ export class AppBlog extends LitElement {
                       ?disabled="${!this.commentText.trim()}"
                       @click="${() => this.submitComment(post.id)}"
                     >
-                      <span slot="icon-start">${iconSend(14)}</span>
+                      <span slot="start">${iconSend(14)}</span>
                       <span>${b.commentSubmitBtn}</span>
                     </app-button>
                   </div>
@@ -1842,7 +1842,7 @@ export class AppBlog extends LitElement {
                   title="${b.editorLoadMdTitle}"
                   @click="${() => this.triggerEditorLoadMd()}"
                 >
-                  <span slot="icon-start">${iconUpload(13)}</span>
+                  <span slot="start">${iconUpload(13)}</span>
                   <span>${b.editorLoadMdBtn}</span>
                 </app-button>
                 <app-button
@@ -1851,7 +1851,7 @@ export class AppBlog extends LitElement {
                   title="${b.editorExportMdTitle}"
                   @click="${() => this.exportEditorDraftMarkdown()}"
                 >
-                  <span slot="icon-start">${iconDownload(13)}</span>
+                  <span slot="start">${iconDownload(13)}</span>
                   <span>${b.editorExportMdBtn}</span>
                 </app-button>
               </div>

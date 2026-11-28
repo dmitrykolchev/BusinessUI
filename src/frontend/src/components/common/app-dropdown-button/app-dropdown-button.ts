@@ -165,10 +165,8 @@ export class AppDropdownButton extends LitElement {
           ?disabled="${this.disabled}"
           @click="${this.toggleMenu}"
         >
-          <!-- canonical slots: start / end for graphic elements; icon-start is a legacy alias,
-               forwarded into the same inner-button slot so both render in document order -->
+          <!-- canonical slots: start / end for graphic elements -->
           <slot name="start" slot="start"></slot>
-          <slot name="icon-start" slot="start"></slot>
           <span>${this.label}</span>
           <slot name="end" slot="end"></slot>
           <span slot="end" class="chevron ${this.isOpen ? 'is-open' : ''}">

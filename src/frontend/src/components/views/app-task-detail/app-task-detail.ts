@@ -250,7 +250,7 @@ export class AppTaskDetail extends LitElement {
         <div class="page-shell">
           <app-empty-state caption="${t.viewTexts.taskDetail.emptyNotFound}">
             <app-button slot="action" variant="primary" @click="${() => store.setActiveView('kanban')}">
-              <span slot="icon-start">${iconChevronLeft(16)}</span>
+              <span slot="start">${iconChevronLeft(16)}</span>
               <span>${t.taskDetail.backToBoard}</span>
             </app-button>
           </app-empty-state>
@@ -340,7 +340,7 @@ export class AppTaskDetail extends LitElement {
               variant="outline"
               @click="${() => store.setActiveView('kanban')}"
             >
-              <span slot="icon-start">${iconChevronLeft(15)}</span>
+              <span slot="start">${iconChevronLeft(15)}</span>
               <span>${t.taskDetail.backToBoard}</span>
             </app-button>
 
@@ -351,7 +351,7 @@ export class AppTaskDetail extends LitElement {
                     variant="ghost"
                     @click="${() => store.openProjectDetail(project.id)}"
                   >
-                    <span slot="icon-start">${iconFolder(15)}</span>
+                    <span slot="start">${iconFolder(15)}</span>
                     <span>${project.key}</span>
                   </app-button>
                 `
@@ -376,7 +376,7 @@ export class AppTaskDetail extends LitElement {
                     variant="outline"
                     @click="${() => store.openProjectChat(task.projectId, discussions[0]?.channelId)}"
                   >
-                    <span slot="icon-start">${iconMessageSquare(15)}</span>
+                    <span slot="start">${iconMessageSquare(15)}</span>
                     <span>${t.taskDetail.openInChat}</span>
                   </app-button>
                 `
@@ -389,7 +389,7 @@ export class AppTaskDetail extends LitElement {
                     variant="secondary"
                     @click="${() => store.openEditTaskModal(task)}"
                   >
-                    <span slot="icon-start">${iconEdit(14)}</span>
+                    <span slot="start">${iconEdit(14)}</span>
                     <span>${t.taskDetail.openFullModal}</span>
                   </app-button>
                 `
@@ -701,7 +701,7 @@ export class AppTaskDetail extends LitElement {
           ${this.previewDoc
             ? html`
                 <app-button variant="secondary" @click="${() => this.previewDoc && downloadDocumentFile(this.previewDoc)}">
-                  <span slot="icon-start">${iconDownload(14)}</span>
+                  <span slot="start">${iconDownload(14)}</span>
                   <span>${t.documents.downloadFile}</span>
                 </app-button>
               `
@@ -786,7 +786,7 @@ export class AppTaskDetail extends LitElement {
                         variant="outline"
                         @click="${() => store.openProjectChat(task.projectId, discussions[0]?.channelId)}"
                       >
-                        <span slot="icon-start">${iconMessageSquare(14)}</span>
+                        <span slot="start">${iconMessageSquare(14)}</span>
                         <span>${t.taskDetail.openInChat}</span>
                       </app-button>
                     </div>
@@ -891,7 +891,7 @@ export class AppTaskDetail extends LitElement {
                   ?disabled="${!this.newSubtaskTitle.trim()}"
                   @click="${() => this.addSubtask(task)}"
                 >
-                  <span slot="icon-start">${iconPlus(14)}</span>
+                  <span slot="start">${iconPlus(14)}</span>
                   <span>${t.common.add}</span>
                 </app-button>
               </div>
@@ -925,7 +925,7 @@ export class AppTaskDetail extends LitElement {
                   title="${t.viewTexts.taskDetail.generateSubtasksAi}"
                   @click="${() => (this.activeTab = 'ai')}"
                 >
-                  <span slot="icon-start">${iconZap(14)}</span>
+                  <span slot="start">${iconZap(14)}</span>
                   <span>${t.viewTexts.taskDetail.generateSubtasksAi}</span>
                 </app-button>
               `
@@ -989,7 +989,7 @@ export class AppTaskDetail extends LitElement {
                   ?disabled="${!this.newSubtaskTitle.trim()}"
                   @click="${() => this.addSubtask(task)}"
                 >
-                  <span slot="icon-start">${iconPlus(16)}</span>
+                  <span slot="start">${iconPlus(16)}</span>
                   <span>${t.common.add}</span>
                 </app-button>
               </div>
@@ -1184,7 +1184,7 @@ export class AppTaskDetail extends LitElement {
                                 title="${t.taskDetail.openInChat}"
                                 @click="${() => store.openProjectChat(task.projectId, msgChannel.id)}"
                               >
-                                <span slot="icon-start">${iconHash(12)}</span>
+                                <span slot="start">${iconHash(12)}</span>
                                 <span>${msgChannel.name}</span>
                               </app-link>
                             `
@@ -1395,7 +1395,7 @@ export class AppTaskDetail extends LitElement {
                   ?disabled="${!this.commentText.trim()}"
                   @click="${() => this.handleSendComment(task)}"
                 >
-                  <span slot="icon-start">${iconSend(14)}</span>
+                  <span slot="start">${iconSend(14)}</span>
                   <span>${t.taskDetail.sendComment}</span>
                 </app-button>
               </div>

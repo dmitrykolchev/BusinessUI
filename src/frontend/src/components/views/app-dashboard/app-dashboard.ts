@@ -154,7 +154,7 @@ export class AppDashboard extends LitElement {
                       }
                     }}"
                   >
-                    <span slot="icon-start">${iconPlus(14)}</span>
+                    <span slot="start">${iconPlus(14)}</span>
                   </app-split-button>
                 `
               : ''}

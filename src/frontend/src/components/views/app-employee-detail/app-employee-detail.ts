@@ -112,7 +112,7 @@ export class AppEmployeeDetail extends LitElement {
         <div class="page-shell">
           <app-empty-state caption="${t.viewTexts.employeeDetail.emptyNotFound}">
             <app-button slot="action" variant="primary" @click="${() => store.setActiveView('employees')}">
-              <span slot="icon-start">${iconChevronLeft(16)}</span>
+              <span slot="start">${iconChevronLeft(16)}</span>
               <span>${t.employeeDetail.backToEmployees}</span>
             </app-button>
           </app-empty-state>
@@ -219,7 +219,7 @@ export class AppEmployeeDetail extends LitElement {
               size="sm"
               @click="${() => store.setActiveView('employees')}"
             >
-              <span slot="icon-start">${iconChevronLeft(15)}</span>
+              <span slot="start">${iconChevronLeft(15)}</span>
               <span>${t.employeeDetail.backToEmployees}</span>
             </app-button>
 
@@ -242,7 +242,7 @@ export class AppEmployeeDetail extends LitElement {
                     variant="outline"
                     @click="${() => store.setActiveView('access-control')}"
                   >
-                    <span slot="icon-start">${iconShieldCheck(14)}</span>
+                    <span slot="start">${iconShieldCheck(14)}</span>
                     <span>${t.navigation.accessControl}</span>
                   </app-button>
                 `
@@ -254,7 +254,7 @@ export class AppEmployeeDetail extends LitElement {
                     variant="secondary"
                     @click="${() => this.openEditModal(emp)}"
                   >
-                    <span slot="icon-start">${iconEdit(14)}</span>
+                    <span slot="start">${iconEdit(14)}</span>
                     <span>${t.common.edit}</span>
                   </app-button>
                 `
@@ -533,7 +533,7 @@ export class AppEmployeeDetail extends LitElement {
                     this.absenceModalOpen = true;
                   }}"
                 >
-                  <span slot="icon-start">${iconPlus(14)}</span>
+                  <span slot="start">${iconPlus(14)}</span>
                   <span>${t.employeeDetail.addAbsence}</span>
                 </app-button>
               `
@@ -670,7 +670,7 @@ export class AppEmployeeDetail extends LitElement {
                             variant="primary"
                             @click="${() => this.openLibraryUpload()}"
                           >
-                            <span slot="icon-start">${iconUpload(14)}</span>
+                            <span slot="start">${iconUpload(14)}</span>
                             <span>${t.viewTexts.employeeDetail.uploadDocumentButton}</span>
                           </app-button>
                         `

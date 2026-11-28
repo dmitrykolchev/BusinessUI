@@ -90,7 +90,7 @@ export class AppAccessControl extends LitElement {
             size="md"
             @click="${() => this.exportRbacPolicyJson(t)}"
           >
-            <span slot="icon-start">${iconDownload(15)}</span>
+            <span slot="start">${iconDownload(15)}</span>
             <span>${ac.btnExportPolicy}</span>
           </app-button>
 
@@ -99,7 +99,7 @@ export class AppAccessControl extends LitElement {
             size="md"
             @click="${() => copyTextToClipboard(generateAspNetPolicyConstantsCSharp(), t)}"
           >
-            <span slot="icon-start">${iconCopy(15)}</span>
+            <span slot="start">${iconCopy(15)}</span>
             <span>${ac.btnCopyCSharp}</span>
           </app-button>
 
@@ -110,7 +110,7 @@ export class AppAccessControl extends LitElement {
                   size="md"
                   @click="${() => (this.confirmResetOpen = true)}"
                 >
-                  <span slot="icon-start">${iconRefreshCw(15)}</span>
+                  <span slot="start">${iconRefreshCw(15)}</span>
                   <span>${ac.btnResetPolicy}</span>
                 </app-button>
               `

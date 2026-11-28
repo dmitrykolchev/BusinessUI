@@ -40,7 +40,7 @@ export const meta: ComponentStoryMeta = {
       render: () => html`
         <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center;">
           <app-toggle-button ?pressed="${true}">
-            <span slot="icon-start">${iconFilter(14)}</span>
+            <span slot="start">${iconFilter(14)}</span>
             <span>Только мои</span>
           </app-toggle-button>
 
@@ -57,7 +57,7 @@ export const meta: ComponentStoryMeta = {
           </app-toggle-button>
 
           <app-toggle-button icon-only ?pressed="${true}" title="Избранное">
-            <span slot="icon-start">${iconFilter(15)}</span>
+            <span slot="start">${iconFilter(15)}</span>
           </app-toggle-button>
 
           <app-toggle-button disabled>Отключено</app-toggle-button>

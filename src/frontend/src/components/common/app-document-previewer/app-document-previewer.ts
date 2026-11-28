@@ -431,7 +431,7 @@ export class AppDocumentPreviewer extends LitElement {
                       );
                     }}"
                   >
-                    <span slot="icon-start">${iconDownload(14)}</span>
+                    <span slot="start">${iconDownload(14)}</span>
                     <span>${t.documents.downloadFile}</span>
                   </app-button>
                 </div>
@@ -658,7 +658,7 @@ export class AppDocumentPreviewer extends LitElement {
           <span class="mono">${formatFileSize(doc.sizeBytes, t)}</span>
         </div>
         <app-button variant="secondary" size="sm" @click="${() => downloadDocumentFile(doc)}">
-          <span slot="icon-start">${iconDownload(14)}</span>
+          <span slot="start">${iconDownload(14)}</span>
           <span>${t.documents.downloadFile}</span>
         </app-button>
       </div>

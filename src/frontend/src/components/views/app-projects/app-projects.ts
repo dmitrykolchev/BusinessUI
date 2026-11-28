@@ -161,7 +161,7 @@ export class AppProjects extends LitElement {
         ${store.can('workspace:project:create')
           ? html`
               <app-button slot="actions" variant="primary" size="md" @click="${() => this.openCreateModal()}">
-                <span slot="icon-start">${iconPlus(16)}</span>
+                <span slot="start">${iconPlus(16)}</span>
                 <span>${t.viewTexts.projects.newProjectButton}</span>
               </app-button>
             `
@@ -194,7 +194,7 @@ export class AppProjects extends LitElement {
           .pressed="${this.filterVisible}"
           @change="${(e: CustomEvent<{ pressed: boolean }>) => (this.filterVisible = e.detail.pressed)}"
         >
-          <span slot="icon-start">${iconFilter(14)}</span>
+          <span slot="start">${iconFilter(14)}</span>
           <span>${t.common.filterToggle}</span>
         </app-toggle-button>
       </div>
@@ -315,7 +315,7 @@ export class AppProjects extends LitElement {
             @click="${() => store.openProjectDetail(proj.id)}"
           >
             <span>${t.projectDetail.openProject}</span>
-            <span slot="icon-end">${iconChevronRight(14)}</span>
+            <span slot="end">${iconChevronRight(14)}</span>
           </app-button>
 
           <app-button
@@ -327,7 +327,7 @@ export class AppProjects extends LitElement {
               store.setActiveView('kanban');
             }}"
           >
-            <span slot="icon-start">${iconKanban()}</span>
+            <span slot="start">${iconKanban()}</span>
             <span>${t.viewTexts.projects.tasksButton}</span>
           </app-button>
 
@@ -650,7 +650,7 @@ export class AppProjects extends LitElement {
                   ?disabled="${this.specAiLoading}"
                   @click="${this.handlePreviewSpecBlueprint}"
                 >
-                  <span slot="icon-start">${iconCpu(14)}</span>
+                  <span slot="start">${iconCpu(14)}</span>
                   <span>
                     ${this.specAiLoading
                       ? t.viewTexts.projects.generatingBlueprint

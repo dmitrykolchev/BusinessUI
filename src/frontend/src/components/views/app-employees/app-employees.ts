@@ -150,7 +150,7 @@ export class AppEmployees extends LitElement {
         ${canCreate
           ? html`
               <app-button slot="actions" variant="primary" size="md" @click="${() => this.openCreateModal()}">
-                <span slot="icon-start">${iconPlus(16)}</span>
+                <span slot="start">${iconPlus(16)}</span>
                 <span>${t.viewTexts.employees.addEmployeeButton}</span>
               </app-button>
             `
@@ -185,7 +185,7 @@ export class AppEmployees extends LitElement {
           .pressed="${this.filterVisible}"
           @change="${(e: CustomEvent<{ pressed: boolean }>) => (this.filterVisible = e.detail.pressed)}"
         >
-          <span slot="icon-start">${iconFilter(14)}</span>
+          <span slot="start">${iconFilter(14)}</span>
           <span>${t.common.filterToggle}</span>
         </app-toggle-button>
       </div>

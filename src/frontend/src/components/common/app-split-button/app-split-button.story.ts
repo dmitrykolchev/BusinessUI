@@ -55,7 +55,7 @@ export const meta: ComponentStoryMeta = {
               { id: 'csv', label: 'Экспорт CSV', icon: iconDownload(14) },
             ]}"
           >
-            <span slot="icon-start">${iconPlus(15)}</span>
+            <span slot="start">${iconPlus(15)}</span>
           </app-split-button>
 
           <app-split-button label="Сохранить" variant="secondary">

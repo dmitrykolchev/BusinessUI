@@ -352,7 +352,7 @@ export class AppDocuments extends LitElement {
                 size="md"
                 @click="${() => this.openCreateModal()}"
               >
-                <span slot="icon-start">${iconUpload(16)}</span>
+                <span slot="start">${iconUpload(16)}</span>
                 <span>${t.documents.uploadDocument}</span>
               </app-button>
             `
@@ -411,7 +411,7 @@ export class AppDocuments extends LitElement {
           .pressed="${this.filterVisible}"
           @change="${(e: CustomEvent<{ pressed: boolean }>) => (this.filterVisible = e.detail.pressed)}"
         >
-          <span slot="icon-start">${iconFilter(14)}</span>
+          <span slot="start">${iconFilter(14)}</span>
           <span>${t.common.filterToggle}</span>
         </app-toggle-button>
       </div>
@@ -484,7 +484,7 @@ export class AppDocuments extends LitElement {
                       variant="primary"
                       @click="${() => this.openCreateModal()}"
                     >
-                      <span slot="icon-start">${iconPlus(15)}</span>
+                      <span slot="start">${iconPlus(15)}</span>
                       <span>${t.documents.uploadDocument}</span>
                     </app-button>
                   `
@@ -943,7 +943,7 @@ export class AppDocuments extends LitElement {
                       ?disabled="${this.aiPreviewLoading}"
                       @click="${() => this.handleGeneratePreviewSummary(doc)}"
                     >
-                      <span slot="icon-start">${iconCpu(14)}</span>
+                      <span slot="start">${iconCpu(14)}</span>
                       <span>
                         ${this.aiPreviewLoading
                           ? t.viewTexts.ai.docGenerating
@@ -986,7 +986,7 @@ export class AppDocuments extends LitElement {
                               variant="primary"
                               @click="${() => this.handleApplyPreviewSuggestion(doc)}"
                             >
-                              <span slot="icon-start">${iconCheck(14)}</span>
+                              <span slot="start">${iconCheck(14)}</span>
                               <span>${t.viewTexts.ai.docApplyBtn}</span>
                             </app-button>
                             <app-button
@@ -1044,7 +1044,7 @@ export class AppDocuments extends LitElement {
                         ?disabled="${!this.newVersionPayload}"
                         @click="${() => this.handleUploadNewVersion(doc)}"
                       >
-                        <span slot="icon-start">${iconUpload(14)}</span>
+                        <span slot="start">${iconUpload(14)}</span>
                         <span>${t.documents.uploadNewVersion}</span>
                       </app-button>
                     </div>
@@ -1107,13 +1107,13 @@ export class AppDocuments extends LitElement {
                     this.openEditModal(target);
                   }}"
                 >
-                  <span slot="icon-start">${iconEdit(14)}</span>
+                  <span slot="start">${iconEdit(14)}</span>
                   <span>${t.common.edit}</span>
                 </app-button>
               `
             : ''}
           <app-button variant="primary" @click="${() => downloadDocumentFile(doc)}">
-            <span slot="icon-start">${iconDownload(15)}</span>
+            <span slot="start">${iconDownload(15)}</span>
             <span>${t.documents.downloadFile}</span>
           </app-button>
         </div>

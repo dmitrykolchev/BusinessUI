@@ -106,7 +106,7 @@ export class AppContractDetail extends LitElement {
         <div class="page-shell">
           <app-empty-state caption="${t.viewTexts.contractDetail.emptyNotFound}">
             <app-button slot="action" variant="primary" @click="${() => store.setActiveView('contracts')}">
-              <span slot="icon-start">${iconChevronLeft(16)}</span>
+              <span slot="start">${iconChevronLeft(16)}</span>
               <span>${t.contractDetail.backToContracts}</span>
             </app-button>
           </app-empty-state>
@@ -155,7 +155,7 @@ export class AppContractDetail extends LitElement {
               size="sm"
               @click="${() => store.setActiveView('contracts')}"
             >
-              <span slot="icon-start">${iconChevronLeft(15)}</span>
+              <span slot="start">${iconChevronLeft(15)}</span>
               <span>${t.contractDetail.backToContracts}</span>
             </app-button>
 
@@ -178,7 +178,7 @@ export class AppContractDetail extends LitElement {
                     variant="outline"
                     @click="${() => this.openEditContractModal(ctr)}"
                   >
-                    <span slot="icon-start">${iconEdit(14)}</span>
+                    <span slot="start">${iconEdit(14)}</span>
                     <span>${t.common.edit}</span>
                   </app-button>
                 `
@@ -414,7 +414,7 @@ export class AppContractDetail extends LitElement {
                           variant="primary"
                           @click="${() => this.openLibraryUpload()}"
                         >
-                          <span slot="icon-start">${iconUpload(14)}</span>
+                          <span slot="start">${iconUpload(14)}</span>
                           <span>${t.viewTexts.contractDetail.uploadDocumentButton}</span>
                         </app-button>
                       `

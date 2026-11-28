@@ -453,7 +453,7 @@ export class AppContacts extends LitElement {
                 size="md"
                 @click="${() => this.openCreateModal()}"
               >
-                <span slot="icon-start">${iconPlus(16)}</span>
+                <span slot="start">${iconPlus(16)}</span>
                 <span>${t.viewTexts.contacts.newContactButton}</span>
               </app-button>
             `
@@ -508,7 +508,7 @@ export class AppContacts extends LitElement {
           @change="${(e: CustomEvent<{ pressed: boolean }>) =>
             (this.filterVisible = e.detail.pressed)}"
         >
-          <span slot="icon-start">${iconFilter(14)}</span>
+          <span slot="start">${iconFilter(14)}</span>
           <span>${t.common.filterToggle}</span>
         </app-toggle-button>
       </div>

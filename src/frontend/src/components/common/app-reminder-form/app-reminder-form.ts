@@ -904,7 +904,7 @@ export class AppReminderForm extends LitElement {
                 variant="outline"
                 @click="${() => this.addNotificationRule()}"
               >
-                <span slot="icon-start">${iconPlus(14)}</span>
+                <span slot="start">${iconPlus(14)}</span>
                 <span>${t.reminders.addRuleBtn}</span>
               </app-button>
             </div>
@@ -980,7 +980,7 @@ export class AppReminderForm extends LitElement {
                         ?disabled="${this.fRules.length <= 1}"
                         @click="${() => (this.confirmRemoveRuleId = rule.id)}"
                       >
-                        <span slot="icon-start">${iconTrash(14)}</span>
+                        <span slot="start">${iconTrash(14)}</span>
                       </app-button>
                     </div>
 
@@ -1103,7 +1103,7 @@ export class AppReminderForm extends LitElement {
             ${t.common.cancel}
           </app-button>
           <app-button variant="primary" @click="${() => this.handleSave()}">
-            <span slot="icon-start">${iconCalendar()}</span>
+            <span slot="start">${iconCalendar()}</span>
             <span>${t.common.save}</span>
           </app-button>
         </div>

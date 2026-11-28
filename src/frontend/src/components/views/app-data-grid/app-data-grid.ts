@@ -882,7 +882,7 @@ export class AppDataGrid extends LitElement {
                         ${canEditAny
                           ? html`
                               <app-button size="sm" variant="secondary" @click="${this.bulkMarkDone}">
-                                <span slot="icon-start">${iconCheck(14)}</span>
+                                <span slot="start">${iconCheck(14)}</span>
                                 <span>${t.grid.markDone}</span>
                               </app-button>
                             `
@@ -890,7 +890,7 @@ export class AppDataGrid extends LitElement {
                         ${canDeleteAny
                           ? html`
                               <app-button size="sm" variant="danger" @click="${this.bulkDelete}">
-                                <span slot="icon-start">${iconTrash(14)}</span>
+                                <span slot="start">${iconTrash(14)}</span>
                                 <span>${t.grid.deleteSelected}</span>
                               </app-button>
                             `
@@ -990,7 +990,7 @@ export class AppDataGrid extends LitElement {
                     );
                   }}"
                 >
-                  <span slot="icon-start">${iconX(13)}</span>
+                  <span slot="start">${iconX(13)}</span>
                   <span>${t.grid.clearSorts}</span>
                 </app-button>
               `
@@ -1010,7 +1010,7 @@ export class AppDataGrid extends LitElement {
             : ''}
 
           <app-button size="sm" variant="secondary" @click="${this.exportCsv}">
-            <span slot="icon-start">${iconDownload(14)}</span>
+            <span slot="start">${iconDownload(14)}</span>
             <span>${t.common.exportCsv}</span>
           </app-button>
         </div>

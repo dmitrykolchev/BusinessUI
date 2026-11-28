@@ -4,15 +4,9 @@ import { CounterpartyContact } from '../../../types';
 import { store } from '../../../state/store';
 import { getTranslation } from '../../../i18n';
 import { eventValue } from '../event-value';
-import {
-  iconCheck,
-  iconCopy,
-  iconEdit,
-  iconPlus,
-  iconTrash,
-  iconUser,
-  iconUsers,
-} from '../icons';
+import { iconPlus, iconUser, iconUsers } from '../icons';
+import type { ContactCardEventDetail } from '../app-contact-card/app-contact-card';
+import '../app-contact-card/app-contact-card';
 import '../app-avatar/app-avatar';
 import '../app-badge/app-badge';
 import '../app-button/app-button';
@@ -45,7 +39,6 @@ export class AppCounterpartyContacts extends LitElement {
   @state() private currentLang = store.customization.language;
   @state() private editorOpen = false;
   @state() private editingId: string | null = null;
-  @state() private copiedId: string | null = null;
   @state() private deletingContact: CounterpartyContact | null = null;
 
   @state() private fFullName = '';
@@ -61,7 +54,6 @@ export class AppCounterpartyContacts extends LitElement {
   @state() private formError = '';
 
   private unsubscribe?: () => void;
-  private copyTimer?: ReturnType<typeof setTimeout>;
 
   static styles = styles;
 
@@ -76,7 +68,6 @@ export class AppCounterpartyContacts extends LitElement {
   disconnectedCallback() {
     super.disconnectedCallback();
     if (this.unsubscribe) this.unsubscribe();
-    if (this.copyTimer) clearTimeout(this.copyTimer);
   }
 
   public openAddEditor() {
@@ -196,46 +187,6 @@ export class AppCounterpartyContacts extends LitElement {
     this.emitContacts(filtered);
   }
 
-  private async copyContact(contact: CounterpartyContact) {
-    const t = getTranslation(this.currentLang);
-    const lines = [
-      `${t.contactPersons.fullNameLabel}: ${contact.fullName}`,
-      contact.position ? `${t.contactPersons.positionLabel}: ${contact.position}` : '',
-      contact.department ? `${t.contactPersons.departmentLabel}: ${contact.department}` : '',
-      contact.phone ? `${t.contactPersons.phoneLabel}: ${contact.phone}` : '',
-      contact.additionalPhone ? `${t.contactPersons.additionalPhoneLabel}: ${contact.additionalPhone}` : '',
-      contact.email ? `${t.contactPersons.emailLabel}: ${contact.email}` : '',
-      contact.messenger ? `${t.contactPersons.messengerLabel}: ${contact.messenger}` : '',
-      contact.birthDate ? `${t.contactPersons.birthDateLabel}: ${contact.birthDate}` : '',
-    ].filter(Boolean);
-
-    try {
-      await navigator.clipboard.writeText(lines.join('\n'));
-    } catch {
-      // Clipboard API may be blocked in restricted iframes
-    }
-
-    this.copiedId = contact.id;
-    if (this.copyTimer) clearTimeout(this.copyTimer);
-    this.copyTimer = setTimeout(() => {
-      this.copiedId = null;
-    }, 1800);
-  }
-
-  private getInitials(name: string): string {
-    const parts = name.trim().split(/\s+/).filter(Boolean);
-    if (parts.length === 0) return '?';
-    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-    return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
-  }
-
-  private formatBirthDate(dateStr: string, locale: string): string {
-    if (!dateStr) return '';
-    const parsed = new Date(`${dateStr}T00:00:00`);
-    if (Number.isNaN(parsed.getTime())) return dateStr;
-    return parsed.toLocaleDateString(locale);
-  }
-
   private getSortedContacts(): CounterpartyContact[] {
     const list = [...(this.contacts || [])];
     list.sort((a, b) => Number(Boolean(b.isPrimary)) - Number(Boolean(a.isPrimary)));
@@ -296,7 +247,7 @@ export class AppCounterpartyContacts extends LitElement {
           : sorted.length > 0
             ? html`
                 <div class="contacts-grid">
-                  ${sorted.map((contact) => this.renderContactCard(contact, t))}
+                  ${sorted.map((contact) => this.renderContactCard(contact))}
                 </div>
               `
             : ''}
@@ -324,136 +275,16 @@ export class AppCounterpartyContacts extends LitElement {
     `;
   }
 
-  private renderContactCard(contact: CounterpartyContact, t: ReturnType<typeof getTranslation>) {
-    const isCopied = this.copiedId === contact.id;
-    const roleParts = [contact.position, contact.department].filter(Boolean);
-
+  private renderContactCard(contact: CounterpartyContact) {
     return html`
-      <article class="contact-card ${contact.isPrimary ? 'is-primary' : ''}">
-        <div class="contact-head">
-          <div class="contact-identity">
-            <app-avatar
-              size="md"
-              initials="${this.getInitials(contact.fullName)}"
-              title="${contact.fullName}"
-            ></app-avatar>
-
-            <div class="contact-heading">
-              <div class="contact-name-row">
-                <span class="contact-name">${contact.fullName}</span>
-                ${contact.isPrimary
-                  ? html`
-                      <app-badge variant="success" appearance="soft" size="sm">
-                        ${t.contactPersons.primaryBadge}
-                      </app-badge>
-                    `
-                  : ''}
-              </div>
-              ${roleParts.length > 0
-                ? html`<div class="contact-role">${roleParts.join(' · ')}</div>`
-                : ''}
-            </div>
-          </div>
-
-          <div class="contact-actions">
-            <app-button
-              size="sm"
-              variant="icon"
-              class="${isCopied ? 'copy-success' : ''}"
-              title="${isCopied ? t.contactPersons.copied : t.contactPersons.copyContact}"
-              @click="${() => this.copyContact(contact)}"
-            >
-              <span slot="start">${isCopied ? iconCheck(14) : iconCopy(14)}</span>
-            </app-button>
-
-            ${this.editable && !contact.isPrimary
-              ? html`
-                  <app-button
-                    size="sm"
-                    variant="icon"
-                    title="${t.contactPersons.setPrimary}"
-                    @click="${() => this.handleSetPrimary(contact.id)}"
-                  >
-                    <span slot="start">${iconCheck(14)}</span>
-                  </app-button>
-                `
-              : ''}
-
-            ${this.editable
-              ? html`
-                  <app-button
-                    size="sm"
-                    variant="icon"
-                    title="${t.common.edit}"
-                    @click="${() => this.openEditEditor(contact)}"
-                  >
-                    <span slot="start">${iconEdit(14)}</span>
-                  </app-button>
-                  <app-button
-                    size="sm"
-                    variant="icon"
-                    action="delete"
-                    title="${t.common.delete}"
-                    @click="${() => this.requestDelete(contact)}"
-                  >
-                    <span slot="start">${iconTrash(14)}</span>
-                  </app-button>
-                `
-              : ''}
-          </div>
-        </div>
-
-        <div class="details-grid">
-          ${contact.phone
-            ? html`
-                <div class="detail-field">
-                  <span class="detail-label">${t.contactPersons.phoneLabel}</span>
-                  <span class="detail-value mono">${contact.phone}</span>
-                </div>
-              `
-            : ''}
-
-          ${contact.additionalPhone
-            ? html`
-                <div class="detail-field">
-                  <span class="detail-label">${t.contactPersons.additionalPhoneLabel}</span>
-                  <span class="detail-value mono">${contact.additionalPhone}</span>
-                </div>
-              `
-            : ''}
-
-          ${contact.email
-            ? html`
-                <div class="detail-field">
-                  <span class="detail-label">${t.contactPersons.emailLabel}</span>
-                  <span class="detail-value">
-                    <a class="contact-link" href="mailto:${contact.email}">${contact.email}</a>
-                  </span>
-                </div>
-              `
-            : ''}
-
-          ${contact.messenger
-            ? html`
-                <div class="detail-field">
-                  <span class="detail-label">${t.contactPersons.messengerLabel}</span>
-                  <span class="detail-value">${contact.messenger}</span>
-                </div>
-              `
-            : ''}
-
-          ${contact.birthDate
-            ? html`
-                <div class="detail-field">
-                  <span class="detail-label">${t.contactPersons.birthDateLabel}</span>
-                  <span class="detail-value mono">${this.formatBirthDate(contact.birthDate, t.common.locale)}</span>
-                </div>
-              `
-            : ''}
-        </div>
-
-        ${contact.comment ? html`<div class="contact-comment">${contact.comment}</div>` : ''}
-      </article>
+      <app-contact-card
+        .contact="${contact}"
+        ?editable="${this.editable}"
+        ?compact="${this.compact}"
+        @set-primary="${(e: CustomEvent<ContactCardEventDetail>) => this.handleSetPrimary(e.detail.contact.id)}"
+        @edit-contact="${(e: CustomEvent<ContactCardEventDetail>) => this.openEditEditor(e.detail.contact)}"
+        @delete-contact="${(e: CustomEvent<ContactCardEventDetail>) => this.requestDelete(e.detail.contact)}"
+      ></app-contact-card>
     `;
   }
 

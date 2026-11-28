@@ -324,8 +324,6 @@ label {
   gap: 2px;
   scrollbar-width: thin;
   scrollbar-color: var(--scrollbar-thumb, #475569) var(--scrollbar-track, #0f172a);
-  /* §6: место под вертикальный скроллбар резервируется всегда — полоса не меняет ширину контента (мерцание) */
-  scrollbar-gutter: stable;
 }
 
 .options-list::-webkit-scrollbar {

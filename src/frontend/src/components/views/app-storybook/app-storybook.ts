@@ -79,7 +79,9 @@ import fileDropzoneMeta from '../../common/app-file-dropzone/app-file-dropzone.s
 import documentPreviewerMeta from '../../common/app-document-previewer/app-document-previewer.story';
 import taskAiPanelMeta from '../../common/app-task-ai-panel/app-task-ai-panel.story';
 import appDataGridColumnMeta from '../../common/app-data-grid-column/app-data-grid-column.story';
+import bankAccountCardMeta from '../../common/app-bank-account-card/app-bank-account-card.story';
 import bankRequisitesMeta from '../../common/app-bank-requisites/app-bank-requisites.story';
+import contactCardMeta from '../../common/app-contact-card/app-contact-card.story';
 import counterpartyContactsMeta from '../../common/app-counterparty-contacts/app-counterparty-contacts.story';
 import projectAttachmentsMeta from '../../common/app-project-attachments/app-project-attachments.story';
 import bankSummaryMeta from '../../common/app-bank-summary/app-bank-summary.story';
@@ -216,7 +218,9 @@ const ALL_STORIES: ComponentStoryMeta[] = [
   documentPreviewerMeta,
   taskAiPanelMeta,
   appDataGridColumnMeta,
+  bankAccountCardMeta,
   bankRequisitesMeta,
+  contactCardMeta,
   counterpartyContactsMeta,
   projectAttachmentsMeta,
   bankSummaryMeta,

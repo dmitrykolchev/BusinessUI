@@ -102,8 +102,6 @@ label {
   overscroll-behavior: contain;
   pointer-events: auto;
   padding: 0.25rem;
-  /* §6: место под вертикальный скроллбар резервируется всегда — полоса не меняет ширину контента (мерцание) */
-  scrollbar-gutter: stable;
 }
 
 .option-item {

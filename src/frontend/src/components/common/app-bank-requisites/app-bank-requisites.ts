@@ -4,14 +4,9 @@ import { BankCurrency, BankRequisite } from '../../../types';
 import { store } from '../../../state/store';
 import { getTranslation } from '../../../i18n';
 import { eventValue } from '../event-value';
-import {
-  iconCheck,
-  iconCopy,
-  iconEdit,
-  iconLandmark,
-  iconPlus,
-  iconTrash,
-} from '../icons';
+import { iconLandmark, iconPlus } from '../icons';
+import type { BankAccountCardEventDetail } from '../app-bank-account-card/app-bank-account-card';
+import '../app-bank-account-card/app-bank-account-card';
 import '../app-badge/app-badge';
 import '../app-button/app-button';
 import '../app-checkbox/app-checkbox';
@@ -20,6 +15,9 @@ import '../app-empty-state/app-empty-state';
 import '../app-form-grid/app-form-grid';
 import '../app-input/app-input';
 import '../app-select/app-select';
+import '../app-segmented-switch/app-segmented-switch';
+import '../app-option/app-option';
+import type { SegmentedSwitchChangeDetail } from '../app-segmented-switch/app-segmented-switch';
 import styles from './app-bank-requisites.css';
 
 // detail of the `accounts-change` event (named event-detail interface, AGENTS.md §6)
@@ -46,7 +44,6 @@ export class AppBankRequisites extends LitElement {
   @state() private currencyFilter: 'all' | BankCurrency = 'all';
   @state() private editorOpen = false;
   @state() private editingId: string | null = null;
-  @state() private copiedId: string | null = null;
   @state() private deletingAccount: BankRequisite | null = null;
 
   @state() private fBankName = '';
@@ -62,7 +59,6 @@ export class AppBankRequisites extends LitElement {
   @state() private formError = '';
 
   private unsubscribe?: () => void;
-  private copyTimer?: ReturnType<typeof setTimeout>;
 
   static styles = styles;
 
@@ -77,7 +73,6 @@ export class AppBankRequisites extends LitElement {
   disconnectedCallback() {
     super.disconnectedCallback();
     if (this.unsubscribe) this.unsubscribe();
-    if (this.copyTimer) clearTimeout(this.copyTimer);
   }
 
   public openAddEditor() {
@@ -201,32 +196,6 @@ export class AppBankRequisites extends LitElement {
     this.emitAccounts(filtered);
   }
 
-  private async copyAccount(acc: BankRequisite) {
-    const t = getTranslation(this.currentLang);
-    const lines = [
-      `${t.bankAccounts.bankNameLabel}: ${acc.bankName}`,
-      `${t.bankAccounts.currencyLabel}: ${acc.currency}`,
-      `${t.bankAccounts.accountNumberLabel}: ${acc.accountNumber}`,
-      acc.bik ? `${t.bankAccounts.bikLabel}: ${acc.bik}` : '',
-      acc.corrAccount ? `${t.bankAccounts.corrAccountLabel}: ${acc.corrAccount}` : '',
-      acc.swift ? `${t.bankAccounts.swiftLabel}: ${acc.swift}` : '',
-      acc.iban ? `${t.bankAccounts.ibanLabel}: ${acc.iban}` : '',
-      acc.bankAddress ? `${t.bankAccounts.bankAddressLabel}: ${acc.bankAddress}` : '',
-    ].filter(Boolean);
-
-    try {
-      await navigator.clipboard.writeText(lines.join('\n'));
-    } catch {
-      // Clipboard API may be blocked in restricted iframes
-    }
-
-    this.copiedId = acc.id;
-    if (this.copyTimer) clearTimeout(this.copyTimer);
-    this.copyTimer = setTimeout(() => {
-      this.copiedId = null;
-    }, 1800);
-  }
-
   private getSortedAccounts(): BankRequisite[] {
     const list = [...(this.accounts || [])];
     list.sort((a, b) => Number(Boolean(b.isDefault)) - Number(Boolean(a.isDefault)));
@@ -265,29 +234,25 @@ export class AppBankRequisites extends LitElement {
         ${usedCurrencies.length > 1
           ? html`
               <div class="currency-filter-bar">
-                <button
-                  type="button"
-                  class="currency-filter-btn ${this.currencyFilter === 'all' ? 'is-active' : ''}"
-                  @click="${() => (this.currencyFilter = 'all')}"
+                <app-segmented-switch
+                  size="sm"
+                  .value="${this.currencyFilter}"
+                  @change="${(e: CustomEvent<SegmentedSwitchChangeDetail>) =>
+                    (this.currencyFilter = e.detail.value as 'all' | BankCurrency)}"
                 >
-                  <span>${t.bankAccounts.allCurrencies}</span>
-                  <span class="filter-count">${allAccounts.length}</span>
-                </button>
-                ${usedCurrencies.map((cur) => {
-                  const count = allAccounts.filter((a) => a.currency === cur).length;
-                  return html`
-                    <button
-                      type="button"
-                      class="currency-filter-btn ${this.currencyFilter === cur ? 'is-active' : ''}"
-                      @click="${() => (this.currencyFilter = cur)}"
-                    >
-                      <span>${cur}</span>
-                      <span class="filter-count">${count}</span>
-                    </button>
-                  `;
-                })}
-              </div>
-            `
+                  <app-option value="all" label="${t.bankAccounts.allCurrencies}">
+                    <span slot="end" style="font-family: var(--font-mono, monospace); font-size: 0.7rem; opacity: 0.85">${allAccounts.length}</span>
+                  </app-option>
+                  ${usedCurrencies.map((cur) => {
+                    const count = allAccounts.filter((a) => a.currency === cur).length;
+                    return html`
+                      <app-option value="${cur}" label="${cur}">
+                        <span slot="end" style="font-family: var(--font-mono, monospace); font-size: 0.7rem; opacity: 0.85">${count}</span>
+                      </app-option>
+                    `;
+                  })}
+                </app-segmented-switch>
+              </div>   `
           : ''}
 
         ${this.editorOpen ? this.renderEditor(t) : ''}
@@ -317,7 +282,7 @@ export class AppBankRequisites extends LitElement {
           : sorted.length > 0
             ? html`
                 <div class="accounts-grid">
-                  ${sorted.map((acc) => this.renderAccountCard(acc, t))}
+                  ${sorted.map((acc) => this.renderAccountCard(acc))}
                 </div>
               `
             : ''}
@@ -348,126 +313,16 @@ export class AppBankRequisites extends LitElement {
     `;
   }
 
-  private renderAccountCard(acc: BankRequisite, t: ReturnType<typeof getTranslation>) {
-    const isCopied = this.copiedId === acc.id;
-
+  private renderAccountCard(acc: BankRequisite) {
     return html`
-      <article class="account-card ${acc.isDefault ? 'is-default' : ''}">
-        <div class="account-head">
-          <div class="account-head-left">
-            <span class="currency-tag cur-${acc.currency}">${acc.currency}</span>
-            <span class="bank-name">${acc.bankName}</span>
-            ${acc.isDefault
-              ? html`
-                  <app-badge variant="success" appearance="soft" size="sm">
-                    ${t.bankAccounts.primaryBadge}
-                  </app-badge>
-                `
-              : ''}
-          </div>
-
-          <div class="account-actions">
-            <app-button
-              size="sm"
-              variant="icon"
-              class="${isCopied ? 'copy-success' : ''}"
-              title="${isCopied ? t.bankAccounts.copied : t.bankAccounts.copyRequisites}"
-              @click="${() => this.copyAccount(acc)}"
-            >
-              <span slot="start">${isCopied ? iconCheck(14) : iconCopy(14)}</span>
-            </app-button>
-
-            ${this.editable && !acc.isDefault
-              ? html`
-                  <app-button
-                    size="sm"
-                    variant="icon"
-                    title="${t.bankAccounts.setPrimary}"
-                    @click="${() => this.handleSetPrimary(acc.id)}"
-                  >
-                    <span slot="start">${iconCheck(14)}</span>
-                  </app-button>
-                `
-              : ''}
-
-            ${this.editable
-              ? html`
-                  <app-button
-                    size="sm"
-                    variant="icon"
-                    title="${t.common.edit}"
-                    @click="${() => this.openEditEditor(acc)}"
-                  >
-                    <span slot="start">${iconEdit(14)}</span>
-                  </app-button>
-                  <app-button
-                    size="sm"
-                    variant="icon"
-                    action="delete"
-                    title="${t.common.delete}"
-                    @click="${() => this.requestDelete(acc)}"
-                  >
-                    <span slot="start">${iconTrash(14)}</span>
-                  </app-button>
-                `
-              : ''}
-          </div>
-        </div>
-
-        <div class="reqs-grid">
-          <div class="req-field full-span">
-            <span class="req-label">${t.bankAccounts.accountNumberLabel}</span>
-            <span class="req-value mono primary-number">${acc.accountNumber}</span>
-          </div>
-
-          ${acc.bik
-            ? html`
-                <div class="req-field">
-                  <span class="req-label">${t.bankAccounts.bikLabel}</span>
-                  <span class="req-value mono">${acc.bik}</span>
-                </div>
-              `
-            : ''}
-
-          ${acc.corrAccount
-            ? html`
-                <div class="req-field">
-                  <span class="req-label">${t.bankAccounts.corrAccountLabel}</span>
-                  <span class="req-value mono">${acc.corrAccount}</span>
-                </div>
-              `
-            : ''}
-
-          ${acc.swift
-            ? html`
-                <div class="req-field">
-                  <span class="req-label">${t.bankAccounts.swiftLabel}</span>
-                  <span class="req-value mono">${acc.swift}</span>
-                </div>
-              `
-            : ''}
-
-          ${acc.iban
-            ? html`
-                <div class="req-field">
-                  <span class="req-label">${t.bankAccounts.ibanLabel}</span>
-                  <span class="req-value mono">${acc.iban}</span>
-                </div>
-              `
-            : ''}
-
-          ${acc.bankAddress
-            ? html`
-                <div class="req-field full-span">
-                  <span class="req-label">${t.bankAccounts.bankAddressLabel}</span>
-                  <span class="req-value">${acc.bankAddress}</span>
-                </div>
-              `
-            : ''}
-        </div>
-
-        ${acc.comment ? html`<div class="account-comment">${acc.comment}</div>` : ''}
-      </article>
+      <app-bank-account-card
+        .account="${acc}"
+        ?editable="${this.editable}"
+        ?compact="${this.compact}"
+        @set-primary="${(e: CustomEvent<BankAccountCardEventDetail>) => this.handleSetPrimary(e.detail.account.id)}"
+        @edit-account="${(e: CustomEvent<BankAccountCardEventDetail>) => this.openEditEditor(e.detail.account)}"
+        @delete-account="${(e: CustomEvent<BankAccountCardEventDetail>) => this.requestDelete(e.detail.account)}"
+      ></app-bank-account-card>
     `;
   }
 

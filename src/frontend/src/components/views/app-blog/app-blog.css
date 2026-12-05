@@ -29,9 +29,16 @@ app-cards-table {
   flex-direction: column;
   gap: 1.25rem;
   width: 100%;
-  max-width: 920px;
+  /* article column + right topic outline rail */
+  max-width: 1180px;
   margin: 0 auto;
   padding-bottom: 2rem;
+}
+
+.reader-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.25rem;
 }
 
 .reader-topbar {
@@ -58,11 +65,88 @@ app-cards-table {
   display: flex;
   flex-direction: column;
   gap: 1.35rem;
+  flex: 1;
+  min-width: 0;
   padding: 2rem 2.25rem;
   border-radius: var(--radius-lg, 12px);
   background: var(--bg-surface, #111827);
   border: 1px solid var(--border-subtle, #1e293b);
   box-shadow: var(--shadow-sm), var(--surface-glow, none);
+}
+
+/* right topic outline rail: sticky card next to the article, built in the app
+   view (never in app-markdown), so the PDF export does not include it */
+.reader-outline {
+  flex-shrink: 0;
+  width: 232px;
+  position: sticky;
+  top: 0.75rem;
+  padding: 1rem 1rem 1.1rem;
+  border-radius: var(--radius-lg, 12px);
+  background: var(--bg-surface, #111827);
+  border: 1px solid var(--border-subtle, #1e293b);
+  box-shadow: var(--shadow-sm), var(--surface-glow, none);
+}
+
+.outline-title {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 0.5rem;
+  font-size: 0.86rem;
+  font-weight: 650;
+  color: var(--text-secondary, #94a3b8);
+}
+
+.outline-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.outline-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  font-size: 0.8rem;
+  line-height: 1.35;
+  padding: 0.32rem 0.5rem;
+  border: none;
+  border-left: 2px solid transparent;
+  border-radius: 0 6px 6px 0;
+  background: none;
+  color: var(--text-secondary, #94a3b8);
+  cursor: pointer;
+}
+
+.outline-item:hover {
+  color: var(--text-primary, #f1f5f9);
+  background: var(--bg-hover, #1e293b);
+}
+
+.outline-item.is-active {
+  color: var(--accent-primary, #6366f1);
+  border-left-color: var(--accent-primary, #6366f1);
+  background: var(--accent-soft, rgba(99, 102, 241, 0.08));
+  font-weight: 600;
+}
+
+.outline-item.lvl-3 {
+  padding-left: 1.15rem;
+  font-size: 0.76rem;
+}
+
+.outline-item.lvl-4 {
+  padding-left: 1.8rem;
+  font-size: 0.74rem;
+}
+
+.outline-item.lvl-5,
+.outline-item.lvl-6 {
+  padding-left: 2.45rem;
+  font-size: 0.72rem;
+  color: var(--text-muted, #64748b);
 }
 
 .article-kicker-row {
@@ -538,6 +622,29 @@ app-modal.post-editor-modal {
   justify-content: flex-end;
   gap: 0.5rem;
   width: 100%;
+}
+
+/* narrow viewport: the outline rail drops under the article card */
+@media (max-width: 1100px) {
+  .reader-body {
+    flex-direction: column;
+  }
+
+  .reader-outline {
+    width: 100%;
+    position: static;
+  }
+
+  .outline-list {
+    flex-wrap: wrap;
+    gap: 0.2rem;
+  }
+
+  .outline-item {
+    width: auto;
+    border-radius: 6px;
+    border-left: 1px solid transparent;
+  }
 }
 
 @media (max-width: 820px) {

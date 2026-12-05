@@ -1161,6 +1161,7 @@ export const en = {
     previewEmpty: 'Start writing in the editor — the rendered Markdown appears here right away...',
     toolbarH2: 'H2',
     toolbarH3: 'H3',
+    toolbarH4: 'H4',
     toolbarBold: 'B',
     toolbarItalic: 'I',
     toolbarCode: 'Code',
@@ -1178,6 +1179,7 @@ export const en = {
     toolbarTitles: {
       h2: 'Section heading (##)',
       h3: 'Subsection heading (###)',
+      h4: 'Minor heading (####)',
       bold: 'Bold (**...**)',
       italic: 'Italic (*...*)',
       code: 'Inline code (`...`)',
@@ -3386,6 +3388,7 @@ export const en = {
       fieldMarkdownPlaceholder: '## Introduction\n\nWrite in Markdown: **bold**, *italic*, `code`, tables, lists, blockquotes, and checklists...',
       toolbarH2: 'H2',
       toolbarH3: 'H3',
+      toolbarH4: 'H4',
       toolbarBold: 'B',
       toolbarItalic: 'I',
       toolbarCode: 'Code',
@@ -3402,6 +3405,7 @@ export const en = {
       zoomInLabel: 'Zoom in the article text',
       zoomOutLabel: 'Zoom out the article text',
       textSizeLabel: 'Text size',
+      outlineTitle: 'Contents',
       toolbarImage: 'Image',
       imageModalTitle: 'Insert image',
       imageUrlLabel: 'Image URL',
@@ -3415,6 +3419,7 @@ export const en = {
       toolbarTitles: {
         h2: 'Section heading (##)',
         h3: 'Subsection heading (###)',
+        h4: 'Minor heading (####)',
         bold: 'Bold (**...**)',
         italic: 'Italic (*...*)',
         code: 'Inline code (`...`)',
@@ -3439,6 +3444,15 @@ export const en = {
       exportMarkdownTitle: 'Save article as Markdown (.md) with YAML Frontmatter',
       exportedNotification: (fileName: string) =>
         `Saved "${fileName}" with YAML Frontmatter metadata`,
+      exportPdfBtn: 'Save PDF',
+      exportPdfTitle: 'Export the article to PDF via the print dialog',
+      pdfDialogNotification: (fileName: string) =>
+        `Print dialog opened for "${fileName}" — choose "Save as PDF" as the printer`,
+      pdfBlockedError: 'The browser blocked the print window — allow pop-ups for BusinessUI',
+      pdfBarHint: (title: string) =>
+        `"${title}" is built through the print dialog: choose "Save as PDF" as the printer`,
+      pdfBarPrintBtn: 'Print',
+      pdfFooterNote: (date: string) => `Exported from BusinessUI · ${date}`,
       importMarkdownBtn: 'Import .md',
       importMarkdownTitle: 'Import blog article from a Markdown (.md) file',
       importModalTitle: 'Import Article from Markdown (.md)',

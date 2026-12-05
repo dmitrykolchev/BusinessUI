@@ -18,7 +18,7 @@ export interface MarkdownListItem {
 }
 
 export interface MarkdownBlock {
-  type: 'h1' | 'h2' | 'h3' | 'p' | 'quote' | 'ul' | 'ol' | 'checklist' | 'code' | 'table' | 'math' | 'hr' | 'image';
+  type: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'p' | 'quote' | 'ul' | 'ol' | 'checklist' | 'code' | 'table' | 'math' | 'hr' | 'image';
   text?: string;
   lang?: string;
   // image block: alt text (figcaption), text carries the src
@@ -26,6 +26,9 @@ export interface MarkdownBlock {
   items?: MarkdownListItem[];
   header?: MarkdownCell[];
   rows?: MarkdownCell[][];
+  /** Nested blocks of a blockquote: the `> ` prefix is stripped and the inner
+      lines parse as blocks of their own (paragraphs, `$$` math, lists, nested quotes). */
+  blocks?: MarkdownBlock[];
 }
 
 /** List item line: bullet, numbered or checklist marker (after trim). */
@@ -112,12 +115,13 @@ export function renderMath(latex: string, displayMode: boolean): TemplateResult 
 }
 
 /**
- * Split raw markdown into top-level blocks: headings, paragraphs, quotes,
- * bullet / numbered lists, checklists, fenced code and GFM pipe tables.
- * Inline markup is left intact for `renderInlineMarkdown`.
+ * Split markdown lines into blocks: headings, paragraphs, quotes, bullet /
+ * numbered lists, checklists, fenced code and GFM pipe tables. Inline markup is
+ * left intact for `renderInlineMarkdown`; `offset` is the index of the first line
+ * in the original source, so checklist items keep their real line numbers when a
+ * nested block (a blockquote) is parsed recursively.
  */
-export function parseMarkdownBlocks(raw: string): MarkdownBlock[] {
-  const lines = (raw || '').split('\n');
+function parseBlocks(lines: string[], offset: number): MarkdownBlock[] {
   const blocks: MarkdownBlock[] = [];
   let i = 0;
 
@@ -181,29 +185,33 @@ export function parseMarkdownBlocks(raw: string): MarkdownBlock[] {
       continue;
     }
 
-    if (trimmed.startsWith('### ')) {
-      blocks.push({ type: 'h3', text: trimmed.slice(4) });
-      i += 1;
-      continue;
-    }
-    if (trimmed.startsWith('## ')) {
-      blocks.push({ type: 'h2', text: trimmed.slice(3) });
-      i += 1;
-      continue;
-    }
-    if (trimmed.startsWith('# ')) {
-      blocks.push({ type: 'h1', text: trimmed.slice(2) });
+    // ATX heading: `# ` .. `###### `, level = hash count (7+ hashes stay a paragraph)
+    const headingMatch = /^(#{1,6}) (.*)$/.exec(trimmed);
+    if (headingMatch) {
+      blocks.push({
+        type: `h${headingMatch[1].length}` as MarkdownBlock['type'],
+        text: headingMatch[2],
+      });
       i += 1;
       continue;
     }
 
     if (trimmed.startsWith('> ')) {
+      // a blockquote keeps its inner structure: strip the `> ` prefix and parse the
+      // inner lines as blocks. Folding quote lines into one paragraph let inline
+      // `$ ... $` pair the `$` of a `$$` fence with the formula that follows, so a
+      // whole run of prose ended up rendered as KaTeX math (spaces eaten by TeX).
       const quoteLines: string[] = [];
+      const start = i;
       while (i < lines.length && lines[i].trim().startsWith('> ')) {
-        quoteLines.push(lines[i].trim().slice(2));
+        quoteLines.push(lines[i].trim().replace(/^> /, ''));
         i += 1;
       }
-      blocks.push({ type: 'quote', text: quoteLines.join(' ') });
+      blocks.push({
+        type: 'quote',
+        text: quoteLines.join(' '),
+        blocks: parseBlocks(quoteLines, offset + start),
+      });
       continue;
     }
 
@@ -224,7 +232,7 @@ export function parseMarkdownBlocks(raw: string): MarkdownBlock[] {
         items.push({
           text: stripListMarker(cur),
           checked: kind === 'check' ? cur[3].toLowerCase() === 'x' : undefined,
-          line: i,
+          line: offset + i,
           level,
           ordered: kind === 'ol',
         });
@@ -288,6 +296,13 @@ export function parseMarkdownBlocks(raw: string): MarkdownBlock[] {
   return blocks;
 }
 
+/**
+ * Split raw markdown into top-level blocks for the renderer.
+ */
+export function parseMarkdownBlocks(raw: string): MarkdownBlock[] {
+  return parseBlocks((raw || '').split('\n'), 0);
+}
+
 function isSafeHref(url: string): boolean {
   const trimmed = url.trim();
   return (
@@ -304,12 +319,24 @@ export function isSafeImageSrc(url: string): boolean {
   return isSafeHref(trimmed) || trimmed.startsWith('data:image/');
 }
 
-/** Inline markdown: `code` spans, **bold**, *italic*, ~~strike~~, [links](url), and `$...$` / `\( ... \)` math. */
-export function renderInlineMarkdown(text: string): (string | TemplateResult)[] {
+/** Nesting limit for inline markup parsed inside bold / italic / strike spans. */
+const MAX_INLINE_DEPTH = 6;
+
+/** Inline markdown: `code` spans, **bold**, *italic*, ~~strike~~, [links](url),
+ * and `$...$` / `\( ... \)` math. A `$$ ... $$` pair is matched first: inline
+ * `$ ... $` must never start or end on a `$` that belongs to a display fence,
+ * otherwise the prose after a fence gets paired into a math span and rendered by
+ * KaTeX (which collapses the spaces of the text it is fed). The content of a
+ * bold / italic / strike span is parsed again, so markup nested inside formatting
+ * (`**Непрерывность $f$ в точке $c$**`) keeps working. */
+export function renderInlineMarkdown(text: string, depth = 0): (string | TemplateResult)[] {
   const tokens = text.split(
-    /(!\[[^\]\n]*\]\([^)\s\n]+\)|`[^`]+`|\[[^\]\n]+\]\([^)\s\n]+\)|\*\*[^*]+\*\*|~~[^~]+~~|\*[^*\n]+\*|\$[^$\n]+\$|\\\((?:\\.|[^\n\\])*?\\\))/g
+    /(!\[[^\]\n]*\]\([^)\s\n]+\)|`[^`]+`|\[[^\]\n]+\]\([^)\s\n]+\)|\*\*[^*]+\*\*|~~[^~]+~~|\*[^*\n]+\*|\$\$[^$\n]*\$\$|\$(?!\$)[^$\n]*\$(?!\$)|\\\((?:\\.|[^\n\\])*?\\\))/g
   );
   return tokens.map((part) => {
+    // inner content of formatting spans is parsed again (math, code, links inside bold)
+    const nested = (inner: string) =>
+      depth < MAX_INLINE_DEPTH ? renderInlineMarkdown(inner, depth + 1) : inner;
     const imageMatch = /^!\[([^\]\n]*)\]\(([^)\s\n]+)\)$/.exec(part);
     if (imageMatch) {
       const [, alt, src] = imageMatch;
@@ -338,13 +365,16 @@ export function renderInlineMarkdown(text: string): (string | TemplateResult)[] 
       return label;
     }
     if (part.startsWith('**') && part.endsWith('**') && part.length >= 4) {
-      return html`<strong>${part.slice(2, -2)}</strong>`;
+      return html`<strong>${nested(part.slice(2, -2))}</strong>`;
     }
     if (part.startsWith('~~') && part.endsWith('~~') && part.length >= 4) {
-      return html`<del>${part.slice(2, -2)}</del>`;
+      return html`<del>${nested(part.slice(2, -2))}</del>`;
     }
     if (part.startsWith('*') && part.endsWith('*') && part.length >= 3) {
-      return html`<em>${part.slice(1, -1)}</em>`;
+      return html`<em>${nested(part.slice(1, -1))}</em>`;
+    }
+    if (part.startsWith('$$') && part.endsWith('$$') && part.length >= 5) {
+      return renderMath(part.slice(2, -2), true);
     }
     if (part.startsWith('$') && part.endsWith('$') && part.length >= 3) {
       return renderMath(part.slice(1, -1), false);

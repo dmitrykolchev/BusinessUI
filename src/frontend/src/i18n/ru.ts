@@ -1161,6 +1161,7 @@ export const ru = {
     previewEmpty: 'Начните писать текст в редакторе — здесь сразу появится отрендеренный Markdown...',
     toolbarH2: 'H2',
     toolbarH3: 'H3',
+    toolbarH4: 'H4',
     toolbarBold: 'B',
     toolbarItalic: 'I',
     toolbarCode: 'Код',
@@ -1178,6 +1179,7 @@ export const ru = {
     toolbarTitles: {
       h2: 'Заголовок раздела (##)',
       h3: 'Подзаголовок (###)',
+      h4: 'Мелкий подзаголовок (####)',
       bold: 'Жирный текст (**...**)',
       italic: 'Курсив (*...*)',
       code: 'Встроенный код (`...`)',
@@ -3386,6 +3388,7 @@ export const ru = {
       fieldMarkdownPlaceholder: '## Введение\n\nПишите текст статьи на Markdown: **жирный**, *курсив*, `код`, таблицы, списки, цитаты и чек-листы...',
       toolbarH2: 'H2',
       toolbarH3: 'H3',
+      toolbarH4: 'H4',
       toolbarBold: 'B',
       toolbarItalic: 'I',
       toolbarCode: 'Код',
@@ -3402,6 +3405,7 @@ export const ru = {
       zoomInLabel: 'Увеличить текст статьи',
       zoomOutLabel: 'Уменьшить текст статьи',
       textSizeLabel: 'Размер текста',
+      outlineTitle: 'Содержание',
       toolbarImage: 'Изображение',
       imageModalTitle: 'Вставка изображения',
       imageUrlLabel: 'Ссылка на изображение',
@@ -3415,6 +3419,7 @@ export const ru = {
       toolbarTitles: {
         h2: 'Заголовок раздела (##)',
         h3: 'Подзаголовок (###)',
+        h4: 'Мелкий подзаголовок (####)',
         bold: 'Жирный текст (**...**)',
         italic: 'Курсив (*...*)',
         code: 'Встроенный код (`...`)',
@@ -3439,6 +3444,15 @@ export const ru = {
       exportMarkdownTitle: 'Сохранить статью в Markdown (.md) с YAML Frontmatter',
       exportedNotification: (fileName: string) =>
         `Файл «${fileName}» сохранён с метаданными YAML Frontmatter`,
+      exportPdfBtn: 'Сохранить PDF',
+      exportPdfTitle: 'Экспорт статьи в PDF через диалог печати',
+      pdfDialogNotification: (fileName: string) =>
+        `Открыт диалог печати статьи «${fileName}» — выберите принтер «Сохранить как PDF»`,
+      pdfBlockedError: 'Браузер заблокировал окно печати — разрешите всплывающие окна для BusinessUI',
+      pdfBarHint: (title: string) =>
+        `«${title}» формируется через диалог печати: выберите принтер «Сохранить как PDF»`,
+      pdfBarPrintBtn: 'Печать',
+      pdfFooterNote: (date: string) => `Экспортировано из BusinessUI · ${date}`,
       importMarkdownBtn: 'Загрузить .md',
       importMarkdownTitle: 'Загрузить статью из Markdown-файла (.md)',
       importModalTitle: 'Загрузка статьи из Markdown (.md)',

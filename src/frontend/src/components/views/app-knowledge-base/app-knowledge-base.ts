@@ -978,6 +978,10 @@ export class AppKnowledgeBase extends LitElement {
           aria-label="${tt.h3}"
           @click="${() => this.applyToolbarSnippet('\n### ', '\n', kb.toolbarH3)}"
         >${kb.toolbarH3}</app-toolbar-button>
+        <app-toolbar-button
+          aria-label="${tt.h4}"
+          @click="${() => this.applyToolbarSnippet('\n#### ', '\n', kb.toolbarH4)}"
+        >${kb.toolbarH4}</app-toolbar-button>
         <app-toolbar-separator></app-toolbar-separator>
         <app-toolbar-button
           aria-label="${tt.bold}"

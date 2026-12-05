@@ -7,10 +7,17 @@ import { BlogCategory, BlogComment, BlogPost, BlogPostStatus } from '../../../ty
 import { effectivePresence } from '../../../domain/presence-tokens';
 import { eventValue } from '../../common/event-value';
 import {
+  buildBlogMarkdownFileName,
   downloadBlogPostMarkdown,
   ParsedBlogMarkdown,
   parseMarkdownToBlogDraft,
 } from '../../../domain/blog-markdown';
+import {
+  buildBlogPrintDocumentHtml,
+  collectPrintFontFaceCss,
+  openBlogPrintWindow,
+} from '../../../domain/blog-print';
+import { MarkdownBlock, parseMarkdownBlocks } from '../../common/markdown';
 import {
   iconArchive,
   iconArrowLeft,
@@ -32,6 +39,7 @@ import {
   iconMessageSquare,
   iconPin,
   iconPlus,
+  iconPrinter,
   iconSearch,
   iconSend,
   iconSettings,
@@ -100,6 +108,25 @@ const ZOOM_STEP = 5;
 const MAX_INLINE_IMAGE_BYTES = 250 * 1024;
 const MAX_IMPORT_MD_BYTES = 1024 * 1024; // 1 MB
 
+// topic outline entry: a heading block in document order, label stripped of
+// inline markdown markup (bold / code / links / math) for the right rail
+interface OutlineItem {
+  level: number;
+  label: string;
+}
+
+function plainHeadingText(raw: string): string {
+  return raw
+    .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/\$([^$]*)\$/g, '$1')
+    .replace(/~~([^~]+)~~/g, '$1')
+    .replace(/\*\*([^*]+)\*\*/g, '$1')
+    .replace(/\*([^*]+)\*/g, '$1')
+    .replace(/`([^`]+)`/g, '$1')
+    .trim();
+}
+
 @customElement('app-blog')
 export class AppBlog extends LitElement {
   @state() private posts: BlogPost[] = store.blogPosts;
@@ -150,6 +177,9 @@ export class AppBlog extends LitElement {
   // reader text zoom (percent of the fixed set below); it scales only the article
   // prose through app-markdown's scale hook, never the card chrome around it
   @state() private readerScale = 100;
+  // outline section currently in view: index among the article's heading elements,
+  // tracked from the page scroller; the right rail highlights it
+  @state() private activeHeadingIndex = 0;
   // image insertion modal: source is a URL or a base64 data URL from a picked file
   @state() private imageModalOpen = false;
   @state() private imageUrl = '';
@@ -172,6 +202,9 @@ export class AppBlog extends LitElement {
   @state() private deletingPost: BlogPost | null = null;
 
   private unsubscribe?: () => void;
+  // app-root's scrolling area, resolved once on mount (the scroll event does not
+  // cross the shadow boundary, so the listener goes on the scroller element)
+  private scroller: HTMLElement | null = null;
 
   static styles = [baseStyles, tableStyles, styles];
 
@@ -179,17 +212,23 @@ export class AppBlog extends LitElement {
     super.connectedCallback();
     this.syncState();
     this.unsubscribe = store.subscribe(() => this.syncState());
+    this.scroller = this.pageScroller();
+    this.scroller?.addEventListener('scroll', this.handleScroll, { passive: true });
   }
 
   disconnectedCallback() {
     super.disconnectedCallback();
     if (this.unsubscribe) this.unsubscribe();
+    this.scroller?.removeEventListener('scroll', this.handleScroll);
+    this.scroller = null;
   }
 
   private syncState() {
     this.posts = store.blogPosts;
     this.currentLang = store.customization.language;
     this.editorTheme = store.customization.theme === 'light' ? 'light' : 'dark';
+    // switching articles resets the outline tracking
+    if (this.detailPostId !== store.detailBlogPostId) this.activeHeadingIndex = 0;
     this.detailPostId = store.detailBlogPostId;
     this.globalSearch = store.searchQuery;
     this.currentPage = store.activeView === 'blog' ? store.activePage : 1;
@@ -472,6 +511,108 @@ export class AppBlog extends LitElement {
     const project = post.projectId ? store.projects.find((p) => p.id === post.projectId) : undefined;
     const fileName = downloadBlogPostMarkdown(post, { author, project });
     store.addNotification('success', t.storeTexts.blog.title, t.viewTexts.blog.exportedNotification(fileName));
+  }
+
+  // PDF export runs through the browser print dialog (the "Save as PDF" printer):
+  // the reader's rendered prose is serialized from app-markdown's shadow tree and
+  // printed with its own stylesheet on white A4 paper, so formulas, tables, code
+  // and base64 images come out exactly as read
+  private exportPostPdf(post: BlogPost) {
+    const t = getTranslation(this.currentLang);
+    const b = t.viewTexts.blog;
+    // serialize the rendered prose from app-markdown's shadow tree; the reader
+    // zoom is a reading preference, not part of the printed layout
+    const shadow = this.renderRoot.querySelector('app-markdown')?.shadowRoot;
+    const prose = shadow?.querySelector('.prose');
+    if (!shadow || !prose) return;
+    const proseClone = prose.cloneNode(true) as HTMLElement;
+    proseClone.removeAttribute('style');
+    // app-markdown + katex styles travel with the shadow tree as cssText
+    const proseCss = Array.from(shadow.adoptedStyleSheets)
+      .map((sheet) => Array.from(sheet.cssRules).map((rule) => rule.cssText).join('\n'))
+      .join('\n');
+    const fileName = buildBlogMarkdownFileName(post).replace(/\.md$/, '.pdf');
+    const printWindow = openBlogPrintWindow(
+      buildBlogPrintDocumentHtml({
+        post,
+        author: store.users.find((u) => u.id === post.authorId),
+        project: post.projectId ? store.projects.find((p) => p.id === post.projectId) : undefined,
+        appName: t.common.appName,
+        lang: this.currentLang,
+        categoryLabel: t.blog.categories[post.category] || post.category,
+        statusLabel: t.blog.statuses[post.status],
+        dateText: this.formatDate(post.publishedAt || post.updatedAt),
+        readTimeText: b.readTimeMinutes(store.estimateReadingTimeMin(post.content)),
+        footerText: b.pdfFooterNote(this.formatDateTime(new Date().toISOString())),
+        barHintText: b.pdfBarHint(post.title),
+        barPrintLabel: b.pdfBarPrintBtn,
+        fileName,
+        proseHtml: proseClone.innerHTML,
+        proseCss,
+        fontFaceCss: collectPrintFontFaceCss(),
+      })
+    );
+    if (!printWindow) {
+      store.addNotification('warning', t.storeTexts.blog.title, b.pdfBlockedError);
+      return;
+    }
+    store.addNotification('success', t.storeTexts.blog.title, b.pdfDialogNotification(fileName));
+  }
+
+  // the app scrolls an inner container inside app-root's shadow DOM; the scroll
+  // event does not cross shadow boundaries, so the outline spy listens on the
+  // scroller element itself, resolved from app-blog's shadow root upward
+  private pageScroller(): HTMLElement | null {
+    const root = this.getRootNode() as ShadowRoot;
+    for (const el of Array.from(root.querySelectorAll('*'))) {
+      const cs = getComputedStyle(el);
+      if (/(auto|scroll)/.test(cs.overflowY) && el.scrollHeight > el.clientHeight + 1) {
+        return el as HTMLElement;
+      }
+    }
+    return null;
+  }
+
+  private handleScroll = () => {
+    const heads = this.articleHeadings();
+    if (!heads || heads.length === 0) return;
+    const top = this.scroller ? this.scroller.getBoundingClientRect().top : 0;
+    let idx = 0;
+    heads.forEach((head, i) => {
+      if (head.getBoundingClientRect().top - top <= 96) idx = i;
+    });
+    if (idx !== this.activeHeadingIndex) this.activeHeadingIndex = idx;
+  };
+
+  // heading elements of the rendered article, in document order — the same order
+  // as the heading blocks the outline is built from
+  private articleHeadings(): NodeListOf<HTMLHeadingElement> | null {
+    const md = this.renderRoot.querySelector('app-markdown');
+    return md?.shadowRoot?.querySelectorAll('h1,h2,h3,h4,h5,h6') ?? null;
+  }
+
+  private outlineItems(post: BlogPost): OutlineItem[] {
+    const items: OutlineItem[] = [];
+    const walk = (blocks: MarkdownBlock[]) => {
+      for (const block of blocks) {
+        if (/^h[1-6]$/.test(block.type)) {
+          items.push({ level: Number(block.type.slice(1)), label: plainHeadingText(block.text || '') });
+        } else if (block.type === 'quote' && block.blocks) {
+          // headings nested inside quotes are real heading elements in the shadow
+          // tree, so the outline must keep them in the same order
+          walk(block.blocks);
+        }
+      }
+    };
+    walk(parseMarkdownBlocks(post.content));
+    return items;
+  }
+
+  private scrollToHeading(index: number) {
+    const target = this.articleHeadings()?.[index];
+    if (!target) return;
+    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    this.activeHeadingIndex = index;
   }
 
   private exportEditorDraftMarkdown() {
@@ -1307,6 +1448,9 @@ export class AppBlog extends LitElement {
     const isBookmarked = post.bookmarkedByUserIds.includes(uid);
     const readMin = store.estimateReadingTimeMin(post.content);
     const displayDate = this.formatDate(post.publishedAt || post.updatedAt);
+    // the outline lives in app-blog's own shadow DOM (next to the article), not
+    // in app-markdown, so the PDF export never serializes it
+    const outline = this.outlineItems(post);
 
     const authorOptions = store.users.map((u) => ({ value: u.id, label: u.name }));
 
@@ -1327,6 +1471,15 @@ export class AppBlog extends LitElement {
             >
               <span slot="start">${iconDownload(14)}</span>
               <span>${b.exportMarkdownBtn}</span>
+            </app-button>
+            <app-button
+              variant="secondary"
+              size="sm"
+              title="${b.exportPdfTitle}"
+              @click="${() => this.exportPostPdf(post)}"
+            >
+              <span slot="start">${iconPrinter(14)}</span>
+              <span>${b.exportPdfBtn}</span>
             </app-button>
             ${canEditPost
               ? html`
@@ -1384,6 +1537,7 @@ export class AppBlog extends LitElement {
           </div>
         </div>
 
+        <div class="reader-body">
         <article class="reader-article-card">
           <div class="article-kicker-row">
             <div class="article-kicker-meta">
@@ -1508,6 +1662,29 @@ export class AppBlog extends LitElement {
             </div>
           </div>
         </article>
+
+        ${outline.length > 0
+          ? html`
+              <aside class="reader-outline" aria-label="${b.outlineTitle}">
+                <div class="outline-title">${iconList(14)}<span>${b.outlineTitle}</span></div>
+                <nav class="outline-list">
+                  ${outline.map(
+                    (item, idx) => html`
+                      <button
+                        type="button"
+                        class="outline-item lvl-${item.level} ${idx === this.activeHeadingIndex ? 'is-active' : ''}"
+                        title="${item.label}"
+                        @click="${() => this.scrollToHeading(idx)}"
+                      >
+                        <span>${item.label}</span>
+                      </button>
+                    `
+                  )}
+                </nav>
+              </aside>
+            `
+          : ''}
+        </div>
 
         <app-section-card caption="${b.commentsSectionTitle(post.comments?.length || 0)}">
           ${(post.comments || []).length === 0
@@ -1933,6 +2110,10 @@ export class AppBlog extends LitElement {
           aria-label="${tt.h3}"
           @click="${() => this.applyToolbarSnippet('\n### ', '\n', b.toolbarH3)}"
         >${b.toolbarH3}</app-toolbar-button>
+        <app-toolbar-button
+          aria-label="${tt.h4}"
+          @click="${() => this.applyToolbarSnippet('\n#### ', '\n', b.toolbarH4)}"
+        >${b.toolbarH4}</app-toolbar-button>
         <app-toolbar-separator></app-toolbar-separator>
         <app-toolbar-button
           aria-label="${tt.bold}"

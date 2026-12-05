@@ -39,6 +39,10 @@ interface ListListNode {
  * the document stylesheet (index.css) — a font face inside a shadow root is not
  * used by that shadow tree, which is why integrals and large delimiters need
  * the document scope to render at their proper sizes.
+ * A blockquote keeps its inner structure: the `> ` prefix is stripped and the
+ * inner lines parse as blocks, so a `$$` formula inside a quote stays a display
+ * block, and markup nested inside `**bold**` / `*italic*` / `~~strike~~`
+ * (`**Непрерывность $f$ в точке $c$**`) is rendered as math.
  */
 @customElement('app-markdown')
 export class AppMarkdown extends LitElement {
@@ -162,8 +166,107 @@ export class AppMarkdown extends LitElement {
     return html`<li>${renderInlineMarkdown(it.text)}${nested}</li>`;
   }
 
-  render() {
+  /** One parsed block rendered to prose markup; `key` namespaces the code-block copy state. */
+  private renderBlock(block: MarkdownBlock, key: string): TemplateResult {
     const t = getTranslation(this.currentLang);
+    switch (block.type) {
+      case 'h1':
+        return html`<h1>${renderInlineMarkdown(block.text || '')}</h1>`;
+      case 'h2':
+        return html`<h2>${renderInlineMarkdown(block.text || '')}</h2>`;
+      case 'h3':
+        return html`<h3>${renderInlineMarkdown(block.text || '')}</h3>`;
+      case 'h4':
+        return html`<h4>${renderInlineMarkdown(block.text || '')}</h4>`;
+      case 'h5':
+        return html`<h5>${renderInlineMarkdown(block.text || '')}</h5>`;
+      case 'h6':
+        return html`<h6>${renderInlineMarkdown(block.text || '')}</h6>`;
+      case 'hr':
+        return html`<hr class="prose-hr" />`;
+      case 'quote': {
+        // nested blocks (the `> ` prefix stripped): paragraphs, `$$` display math,
+        // lists, tables, code, images and nested quotes keep their own structure
+        const inner = block.blocks?.length
+          ? block.blocks.map((child, cIdx) => this.renderBlock(child, `${key}-${cIdx}`))
+          : renderInlineMarkdown(block.text || '');
+        return html`<div class="prose-quote">${inner}</div>`;
+      }
+      case 'ul':
+        return this.renderListBlock(block);
+      case 'ol':
+        return this.renderListBlock(block);
+      case 'checklist':
+        return this.renderListBlock(block);
+      case 'image': {
+        const src = (block.text || '').trim();
+        if (!isSafeImageSrc(src)) {
+          // unsafe source keeps the alt text, no broken image icon
+          return html`<div class="prose-quote">${block.alt || ''}</div>`;
+        }
+        return html`
+          <figure class="image-figure">
+            <img class="prose-img" src="${src}" alt="${block.alt || ''}" loading="lazy" />
+            ${block.alt ? html`<figcaption class="image-caption">${block.alt}</figcaption>` : ''}
+          </figure>
+        `;
+      }
+      case 'math':
+        return html`<div class="math-block">${renderMath(block.text || '', true)}</div>`;
+      case 'table': {
+        const alignClass = (align: MarkdownCell['align']) =>
+          align === 'center' ? 'cell-center' : align === 'right' ? 'cell-right' : '';
+        return html`
+          <div class="table-wrap">
+            <table class="prose-table">
+              <thead>
+                <tr>
+                  ${(block.header || []).map(
+                    (cell) => html`<th class="${alignClass(cell.align)}">${renderInlineMarkdown(cell.text)}</th>`
+                  )}
+                </tr>
+              </thead>
+              <tbody>
+                ${(block.rows || []).map(
+                  (row) => html`
+                    <tr>
+                      ${row.map(
+                        (cell) => html`<td class="${alignClass(cell.align)}">${renderInlineMarkdown(cell.text)}</td>`
+                      )}
+                    </tr>
+                  `
+                )}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+      case 'code': {
+        const copyKey = key;
+        const isCopied = this.copiedBlockKey === copyKey;
+        return html`
+          <div class="code-block-wrap">
+            <div class="code-block-head">
+              <span>${block.lang || 'snippet'}</span>
+              <app-button
+                size="xs"
+                variant="ghost"
+                @click="${() => this.copySnippet(copyKey, block.text || '')}"
+              >
+                <span slot="start">${iconCopy(13)}</span>
+                <span>${isCopied ? t.markdown.copiedCode : t.markdown.copyCode}</span>
+              </app-button>
+            </div>
+            <pre class="code-block-pre">${block.text}</pre>
+          </div>
+        `;
+      }
+      default:
+        return html`<p>${renderInlineMarkdown(block.text || '')}</p>`;
+    }
+  }
+
+  render() {
     const source = this.content || this.slottedText;
     const blocks = parseMarkdownBlocks(source);
 
@@ -176,91 +279,7 @@ export class AppMarkdown extends LitElement {
     return html`
       <slot @slotchange="${(e: Event) => this.handleSlotChange(e)}"></slot>
       <div class="prose" style="--md-scale: ${scale}">
-        ${blocks.map((block, bIdx) => {
-          switch (block.type) {
-            case 'h1':
-              return html`<h1>${renderInlineMarkdown(block.text || '')}</h1>`;
-            case 'h2':
-              return html`<h2>${renderInlineMarkdown(block.text || '')}</h2>`;
-            case 'h3':
-              return html`<h3>${renderInlineMarkdown(block.text || '')}</h3>`;
-            case 'hr':
-              return html`<hr class="prose-hr" />`;
-            case 'quote':
-              return html`<div class="prose-quote">${renderInlineMarkdown(block.text || '')}</div>`;
-            case 'ul':
-              return this.renderListBlock(block);
-            case 'ol':
-              return this.renderListBlock(block);
-            case 'checklist':
-              return this.renderListBlock(block);
-            case 'image': {
-              const src = (block.text || '').trim();
-              if (!isSafeImageSrc(src)) {
-                // unsafe source keeps the alt text, no broken image icon
-                return html`<div class="prose-quote">${block.alt || ''}</div>`;
-              }
-              return html`
-                <figure class="image-figure">
-                  <img class="prose-img" src="${src}" alt="${block.alt || ''}" loading="lazy" />
-                  ${block.alt ? html`<figcaption class="image-caption">${block.alt}</figcaption>` : ''}
-                </figure>
-              `;
-            }
-            case 'math':
-              return html`<div class="math-block">${renderMath(block.text || '', true)}</div>`;
-            case 'table': {
-              const alignClass = (align: MarkdownCell['align']) =>
-                align === 'center' ? 'cell-center' : align === 'right' ? 'cell-right' : '';
-              return html`
-                <div class="table-wrap">
-                  <table class="prose-table">
-                    <thead>
-                      <tr>
-                        ${(block.header || []).map(
-                          (cell) => html`<th class="${alignClass(cell.align)}">${renderInlineMarkdown(cell.text)}</th>`
-                        )}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      ${(block.rows || []).map(
-                        (row) => html`
-                          <tr>
-                            ${row.map(
-                              (cell) => html`<td class="${alignClass(cell.align)}">${renderInlineMarkdown(cell.text)}</td>`
-                            )}
-                          </tr>
-                        `
-                      )}
-                    </tbody>
-                  </table>
-                </div>
-              `;
-            }
-            case 'code': {
-              const key = `md-${bIdx}`;
-              const isCopied = this.copiedBlockKey === key;
-              return html`
-                <div class="code-block-wrap">
-                  <div class="code-block-head">
-                    <span>${block.lang || 'snippet'}</span>
-                    <app-button
-                      size="xs"
-                      variant="ghost"
-                      @click="${() => this.copySnippet(key, block.text || '')}"
-                    >
-                      <span slot="start">${iconCopy(13)}</span>
-                      <span>${isCopied ? t.markdown.copiedCode : t.markdown.copyCode}</span>
-                    </app-button>
-                  </div>
-                  <pre class="code-block-pre">${block.text}</pre>
-                </div>
-              `;
-            }
-            default:
-              return html`<p>${renderInlineMarkdown(block.text || '')}</p>`;
-          }
-        })}
+        ${blocks.map((block, bIdx) => this.renderBlock(block, `md-${bIdx}`))}
       </div>
     `;
   }

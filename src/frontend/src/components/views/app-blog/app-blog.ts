@@ -202,8 +202,9 @@ export class AppBlog extends LitElement {
   @state() private deletingPost: BlogPost | null = null;
 
   private unsubscribe?: () => void;
-  // app-root's scrolling area, resolved once on mount (the scroll event does not
-  // cross the shadow boundary, so the listener goes on the scroller element)
+  // the element the outline scroll-spy listens on: the blog page scrolls inside
+  // the app-blog host (:host has overflow-y: auto), and the scroll event does not
+  // cross shadow boundaries, so the listener goes on the scroller element itself
   private scroller: HTMLElement | null = null;
 
   static styles = [baseStyles, tableStyles, styles];
@@ -212,8 +213,12 @@ export class AppBlog extends LitElement {
     super.connectedCallback();
     this.syncState();
     this.unsubscribe = store.subscribe(() => this.syncState());
-    this.scroller = this.pageScroller();
-    this.scroller?.addEventListener('scroll', this.handleScroll, { passive: true });
+    this.attachScroller();
+  }
+
+  protected updated() {
+    // the host style cannot be resolved before the first layout; retry lazily
+    if (!this.scroller) this.attachScroller();
   }
 
   disconnectedCallback() {
@@ -221,6 +226,13 @@ export class AppBlog extends LitElement {
     if (this.unsubscribe) this.unsubscribe();
     this.scroller?.removeEventListener('scroll', this.handleScroll);
     this.scroller = null;
+  }
+
+  private attachScroller() {
+    const cs = getComputedStyle(this);
+    if (!/(auto|scroll)/.test(cs.overflowY)) return;
+    this.scroller = this;
+    this.scroller.addEventListener('scroll', this.handleScroll, { passive: true });
   }
 
   private syncState() {
@@ -557,20 +569,6 @@ export class AppBlog extends LitElement {
       return;
     }
     store.addNotification('success', t.storeTexts.blog.title, b.pdfDialogNotification(fileName));
-  }
-
-  // the app scrolls an inner container inside app-root's shadow DOM; the scroll
-  // event does not cross shadow boundaries, so the outline spy listens on the
-  // scroller element itself, resolved from app-blog's shadow root upward
-  private pageScroller(): HTMLElement | null {
-    const root = this.getRootNode() as ShadowRoot;
-    for (const el of Array.from(root.querySelectorAll('*'))) {
-      const cs = getComputedStyle(el);
-      if (/(auto|scroll)/.test(cs.overflowY) && el.scrollHeight > el.clientHeight + 1) {
-        return el as HTMLElement;
-      }
-    }
-    return null;
   }
 
   private handleScroll = () => {

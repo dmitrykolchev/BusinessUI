@@ -47,6 +47,8 @@ import {
   Reminder,
   ReminderEntityType,
   ReminderRecurrence,
+  ReminderNotificationChannel,
+  ReminderNotificationConfig,
   ReminderNotificationRule,
   SidebarGroupMode,
   Sprint,
@@ -150,6 +152,25 @@ const STORAGE_KEY_AUTH_SESSION = 'businessui_auth_session_v1';
 const STORAGE_KEY_TRUSTED_DEVICES = 'businessui_trusted_2fa_v1';
 const STORAGE_KEY_AUTH_ACCOUNTS = 'businessui_auth_accounts_v1';
 const STORAGE_KEY_RBAC = 'businessui_rbac_policy_v1';
+
+// entity types kept in BusinessUI; legacy localStorage may carry removed ones
+const REMINDER_ENTITY_TYPES: ReminderEntityType[] = [
+  'company',
+  'counterparty',
+  'contact',
+  'contract',
+  'employee',
+  'project',
+  'task',
+  'document',
+  'none',
+];
+
+function normalizeReminderEntityType(type: unknown): ReminderEntityType {
+  return REMINDER_ENTITY_TYPES.includes(type as ReminderEntityType)
+    ? (type as ReminderEntityType)
+    : 'none';
+}
 
 const defaultCustomization: UserCustomization = {
   theme: 'dark',
@@ -804,9 +825,19 @@ export class AppStore {
         const parsedRems: Reminder[] = JSON.parse(storedReminders);
         this.reminders = parsedRems.map((r) => {
           const fallback = initialReminders.find((ir) => ir.id === r.id);
+          // entity types removed from BusinessUI (task_request, invoice, ...) fall back to unlinked
+          const entityType = normalizeReminderEntityType(r.entityType);
+          const entityId = r.id === 'rem-2' && r.entityId === 'cont-1' ? 'ctr-1' : r.entityId;
+          const cfg: ReminderNotificationConfig | undefined =
+            r.notifications || fallback?.notifications;
           return {
             ...r,
-            entityId: r.id === 'rem-2' && r.entityId === 'cont-1' ? 'ctr-1' : r.entityId,
+            entityType,
+            entityId: entityType === 'none' ? undefined : entityId,
+            notifications: {
+              ...cfg,
+              rules: Array.isArray(cfg?.rules) ? cfg.rules.map((rule) => ({ ...rule })) : [],
+            },
             attachmentIds: Array.isArray(r.attachmentIds)
               ? [...r.attachmentIds]
               : fallback?.attachmentIds
@@ -5882,6 +5913,9 @@ export class AppStore {
           navigable: Boolean(d),
         };
       }
+      default:
+        // entity type removed from BusinessUI, kept only in stored data
+        return { typeLabel, label: id, navigable: false };
     }
   }
 
@@ -6405,7 +6439,11 @@ export class AppStore {
 
       const effectiveDue = this.getEffectiveReminderDueAt(rem);
       const dueMs = this.parseLocalDateTime(effectiveDue).getTime();
-      const enabledRules = rem.notifications.rules.filter((r) => r.enabled);
+      if (!Number.isFinite(dueMs)) continue;
+      const cfg = rem.notifications;
+      const channelLabel = (channel: ReminderNotificationChannel) =>
+        t.reminders.channels[channel] || channel;
+      const enabledRules = (cfg?.rules || []).filter((r) => r.enabled);
       const keys = rem.triggeredKeys ? [...rem.triggeredKeys] : [];
       const firedChannels: string[] = [];
       let nagFired = false;
@@ -6414,27 +6452,27 @@ export class AppStore {
         if (nowMs < dueMs - this.leadOffsetMs(rule)) continue;
         const key = `${rule.id}|${effectiveDue}`;
         if (keys.includes(key)) continue;
-        if (rem.notifications.quietHoursRespect && quiet) continue;
+        if (cfg?.quietHoursRespect && quiet) continue;
         keys.push(key);
-        firedChannels.push(t.reminders.channels[rule.channel]);
+        firedChannels.push(channelLabel(rule.channel));
       }
 
       // repeat nag: overdue, unacknowledged, at least nagMinutes since the last delivery
-      const nagMinutes = rem.notifications.repeatNagMinutes || 0;
+      const nagMinutes = cfg?.repeatNagMinutes || 0;
       const overdueNow = nowMs >= dueMs;
       if (nagMinutes > 0 && overdueNow && !quiet && firedChannels.length === 0) {
         const nagDone = keys.filter((k) => k.startsWith(`nag|${effectiveDue}|`)).length;
         const lastMs = rem.lastTriggeredAt ? new Date(rem.lastTriggeredAt).getTime() : dueMs;
         if (nagDone < 3 && nowMs - lastMs >= nagMinutes * 60000) {
           keys.push(`nag|${effectiveDue}|${nagDone}`);
-          firedChannels.push(...enabledRules.map((r) => t.reminders.channels[r.channel]));
+          firedChannels.push(...enabledRules.map((r) => channelLabel(r.channel)));
           nagFired = true;
         }
       }
 
       // escalation of an unacknowledged overdue reminder to the designated user
-      const escId = rem.notifications.escalationUserId;
-      const escalate = Boolean(escId) && rem.notifications.requireAck && overdueNow && !quiet
+      const escId = cfg?.escalationUserId;
+      const escalate = Boolean(escId) && Boolean(cfg?.requireAck) && overdueNow && !quiet
         && !keys.includes(`esc|${effectiveDue}`);
       if (escalate) keys.push(`esc|${effectiveDue}`);
 
@@ -6500,9 +6538,10 @@ export class AppStore {
     const rem = this.reminders.find((r) => r.id === id);
     if (!rem) return;
     const t = getTranslation(this.customization.language);
-    const enabledRules = rem.notifications.rules.filter((r) => r.enabled);
+    const cfg = rem.notifications;
+    const enabledRules = (cfg?.rules || []).filter((r) => r.enabled);
     const channelNames = enabledRules.length > 0
-      ? enabledRules.map((r) => t.reminders.channels[r.channel]).join(', ')
+      ? enabledRules.map((r) => t.reminders.channels[r.channel] || r.channel).join(', ')
       : t.reminders.channels.in_app;
     const now = new Date().toISOString();
     const updated: Reminder = {

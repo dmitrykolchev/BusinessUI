@@ -26,8 +26,11 @@ export interface MarkdownBlock {
   items?: MarkdownListItem[];
   header?: MarkdownCell[];
   rows?: MarkdownCell[][];
-  /** Nested blocks of a blockquote: the `> ` prefix is stripped and the inner
-      lines parse as blocks of their own (paragraphs, `$$` math, lists, nested quotes). */
+  /** Nested blocks of a blockquote: the `>` prefix is stripped from every
+      consecutive quote line (the empty quote line `>` keeps the run together as a
+      blank inner line) and the inner lines parse as blocks of their own
+      (paragraphs, `$$` math, lists, nested quotes). An empty quote line between
+      blocks becomes an empty paragraph (`text: ''`), rendered as a blank line. */
   blocks?: MarkdownBlock[];
 }
 
@@ -75,6 +78,21 @@ function cellAlignsFromSeparator(trimmed: string): MarkdownCell['align'][] {
   });
 }
 
+/** Blockquote line: `> text`, a nested `> > text`, and the empty quote line `>`
+ * (a blank paragraph inside the quote). Every consecutive quote line belongs to
+ * one blockquote block. */
+function isQuoteLine(trimmed: string): boolean {
+  return trimmed.startsWith('>');
+}
+
+/** Strip the `>` marker and the one space that may follow it: a bare `>` becomes
+ * an empty line, which separates the inner paragraphs when the quote is parsed.
+ * Deeper indentation after the marker is kept, so a list nested inside a quote
+ * (`>   - item`) keeps its nesting level. */
+function stripQuotePrefix(trimmed: string): string {
+  return trimmed.replace(/^> ?/, '');
+}
+
 /**
  * Display math fence `$$ ... $$` / `\[ ... \]`: a single-line fence closes on
  * the same line, otherwise lines are collected up to the closing delimiter.
@@ -119,9 +137,11 @@ export function renderMath(latex: string, displayMode: boolean): TemplateResult 
  * numbered lists, checklists, fenced code and GFM pipe tables. Inline markup is
  * left intact for `renderInlineMarkdown`; `offset` is the index of the first line
  * in the original source, so checklist items keep their real line numbers when a
- * nested block (a blockquote) is parsed recursively.
+ * nested block (a blockquote) is parsed recursively. `inQuote` is set for the
+ * inner lines of a blockquote: there an empty line (the source `>` line with no
+ * content) is an empty paragraph of its own, not just a block separator.
  */
-function parseBlocks(lines: string[], offset: number): MarkdownBlock[] {
+function parseBlocks(lines: string[], offset: number, inQuote = false): MarkdownBlock[] {
   const blocks: MarkdownBlock[] = [];
   let i = 0;
 
@@ -130,6 +150,16 @@ function parseBlocks(lines: string[], offset: number): MarkdownBlock[] {
     const trimmed = line.trim();
 
     if (!trimmed) {
+      // inside a quote the empty `>` line is a blank paragraph: keep it as an
+      // empty paragraph block so the rendered quote shows the empty line between
+      // its paragraphs. Consecutive empty quote lines collapse into one, and a
+      // quote that starts with an empty `>` line gets no leading blank line
+      if (inQuote && blocks.length) {
+        const last = blocks[blocks.length - 1];
+        if (last.type !== 'p' || last.text) {
+          blocks.push({ type: 'p', text: '' });
+        }
+      }
       i += 1;
       continue;
     }
@@ -196,22 +226,33 @@ function parseBlocks(lines: string[], offset: number): MarkdownBlock[] {
       continue;
     }
 
-    if (trimmed.startsWith('> ')) {
-      // a blockquote keeps its inner structure: strip the `> ` prefix and parse the
-      // inner lines as blocks. Folding quote lines into one paragraph let inline
-      // `$ ... $` pair the `$` of a `$$` fence with the formula that follows, so a
-      // whole run of prose ended up rendered as KaTeX math (spaces eaten by TeX).
+    if (isQuoteLine(trimmed)) {
+      // a blockquote keeps its inner structure: strip the `>` prefix and parse the
+      // inner lines as blocks. Every consecutive quote line is one block, including
+      // the empty quote line `>` — it becomes an empty inner line, so the paragraphs,
+      // lists and fences it separates stay separate blocks. Folding quote lines into
+      // one paragraph let inline `$ ... $` pair the `$` of a `$$` fence with the
+      // formula that follows, so a whole run of prose ended up rendered as KaTeX math
+      // (spaces eaten by TeX).
       const quoteLines: string[] = [];
       const start = i;
-      while (i < lines.length && lines[i].trim().startsWith('> ')) {
-        quoteLines.push(lines[i].trim().replace(/^> /, ''));
+      while (i < lines.length && isQuoteLine(lines[i].trim())) {
+        quoteLines.push(stripQuotePrefix(lines[i].trim()));
         i += 1;
       }
-      blocks.push({
-        type: 'quote',
-        text: quoteLines.join(' '),
-        blocks: parseBlocks(quoteLines, offset + start),
-      });
+      const innerBlocks = parseBlocks(quoteLines, offset + start, true);
+      // a quote that ends with empty `>` lines gets no trailing blank line
+      while (innerBlocks.length && innerBlocks[innerBlocks.length - 1].type === 'p' && !innerBlocks[innerBlocks.length - 1].text) {
+        innerBlocks.pop();
+      }
+      // a quote made only of empty `>` lines has nothing to render: consume the lines
+      if (innerBlocks.length) {
+        blocks.push({
+          type: 'quote',
+          text: quoteLines.filter((line) => line).join(' '),
+          blocks: innerBlocks,
+        });
+      }
       continue;
     }
 

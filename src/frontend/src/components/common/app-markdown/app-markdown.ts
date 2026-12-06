@@ -39,9 +39,11 @@ interface ListListNode {
  * the document stylesheet (index.css) — a font face inside a shadow root is not
  * used by that shadow tree, which is why integrals and large delimiters need
  * the document scope to render at their proper sizes.
- * A blockquote keeps its inner structure: the `> ` prefix is stripped and the
- * inner lines parse as blocks, so a `$$` formula inside a quote stays a display
- * block, and markup nested inside `**bold**` / `*italic*` / `~~strike~~`
+ * A blockquote keeps its inner structure: the `>` prefix is stripped from every
+ * consecutive quote line (the empty quote line `>` separates the inner paragraphs),
+ * so a whole run of quote lines is one quote, a `$$` formula inside a quote stays a
+ * display block, an empty quote line renders as a blank line (`p.empty-line`), and
+ * markup nested inside `**bold**` / `*italic*` / `~~strike~~`
  * (`**Непрерывность $f$ в точке $c$**`) is rendered as math.
  */
 @customElement('app-markdown')
@@ -185,7 +187,7 @@ export class AppMarkdown extends LitElement {
       case 'hr':
         return html`<hr class="prose-hr" />`;
       case 'quote': {
-        // nested blocks (the `> ` prefix stripped): paragraphs, `$$` display math,
+        // nested blocks (the `>` prefix stripped): paragraphs, `$$` display math,
         // lists, tables, code, images and nested quotes keep their own structure
         const inner = block.blocks?.length
           ? block.blocks.map((child, cIdx) => this.renderBlock(child, `${key}-${cIdx}`))
@@ -261,6 +263,13 @@ export class AppMarkdown extends LitElement {
           </div>
         `;
       }
+      case 'p':
+        // the empty quote line `>` is an empty paragraph: it renders as a blank
+        // line in the output, so the quote shows the same paragraph breaks as its
+        // markdown source
+        return block.text
+          ? html`<p>${renderInlineMarkdown(block.text)}</p>`
+          : html`<p class="empty-line" aria-hidden="true"></p>`;
       default:
         return html`<p>${renderInlineMarkdown(block.text || '')}</p>`;
     }

@@ -181,6 +181,17 @@ slot {
   margin-top: 0.45rem;
 }
 
+/* the empty quote line `>` renders as an empty paragraph: the blank line takes one
+   text line of height (0.9rem × line-height 1.55), and the sibling margin after it
+   is dropped so the paragraph gap is the blank line itself, not margin + line */
+.prose-quote > .empty-line {
+  min-height: 1.55em;
+}
+
+.prose-quote > .empty-line + * {
+  margin-top: 0;
+}
+
 .math-block {
   /* overflow-x: auto forces the second axis to auto as well (visible is not
      allowed on one axis when the other scrolls), and a display formula's margins

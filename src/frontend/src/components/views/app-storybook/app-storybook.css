@@ -284,14 +284,17 @@
 
 .sb-import-line {
   margin: 0;
-  background: #020617;
+  /* the code surfaces follow the theme: inset surface fill and the info accent, so
+     light themes get a light plate with dark-on-light text (a hardcoded #020617 /
+     #38bdf8 pair stays dark in every light theme) */
+  background: var(--bg-subtle, #1a2438);
   border: 1px solid var(--border-subtle, #1e293b);
   border-radius: var(--radius-md, 8px);
   padding: 0.6rem 1rem;
   font-family: var(--font-mono, monospace);
   font-size: 0.75rem;
   line-height: 1.5;
-  color: #38bdf8;
+  color: var(--color-info, #38bdf8);
   white-space: pre-wrap;
 }
 
@@ -330,14 +333,14 @@
   flex: 1;
   min-height: 240px;
   resize: vertical;
-  background: #020617;
+  background: var(--bg-subtle, #1a2438);
   border: 1px solid var(--border-subtle, #334155);
   border-radius: var(--radius-md, 8px);
   padding: 2.5rem 1rem 1rem;
   font-family: var(--font-mono, monospace);
   font-size: 0.8125rem;
   line-height: 1.5;
-  color: #e2e8f0;
+  color: var(--text-primary, #f8fafc);
   outline: none;
   transition: border-color var(--transition-fast, 150ms ease);
 }
@@ -403,14 +406,14 @@
 .sb-prop-type {
   font-family: var(--font-mono, monospace);
   font-size: 0.75rem;
-  color: #eab308;
+  color: var(--color-warning, #eab308);
 }
 
 .sb-prop-attr,
 .sb-prop-default {
   font-family: var(--font-mono, monospace);
   font-size: 0.75rem;
-  color: #38bdf8;
+  color: var(--color-info, #38bdf8);
 }
 
 .sb-prop-only {
@@ -482,7 +485,7 @@
 
 .sb-story-code-wrap {
   border-top: 1px solid var(--border-subtle, #1e293b);
-  background: #020617;
+  background: var(--bg-subtle, #1a2438);
 }
 
 .sb-story-code-actions {
@@ -497,7 +500,7 @@
   font-family: var(--font-mono, monospace);
   font-size: 0.8125rem;
   line-height: 1.5;
-  color: #e2e8f0;
+  color: var(--text-primary, #f8fafc);
   overflow-x: auto;
   white-space: pre;
 }
@@ -532,7 +535,7 @@
 .sb-prop-type {
   font-family: var(--font-mono, monospace);
   font-size: 0.75rem;
-  color: #eab308;
+  color: var(--color-warning, #eab308);
 }
 
 :host([hidden]) {

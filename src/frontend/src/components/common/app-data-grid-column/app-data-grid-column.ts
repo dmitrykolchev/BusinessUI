@@ -12,7 +12,10 @@ export type DataGridCellType =
   | 'dates'
   | 'progress'
   | 'tags'
-  | 'badge';
+  | 'badge'
+  | 'actions';
+
+export type DataGridTotalFunction = 'count' | 'sum' | 'avg' | 'min' | 'max';
 
 export type DataGridCellTemplate = (
   row: Record<string, unknown>,
@@ -87,8 +90,8 @@ export class AppDataGridColumn extends LitElement {
   @property({ type: String }) header: string = '';
   @property({ type: Number }) width: number = 150;
   @property({ type: Number, attribute: 'min-width' }) minWidth: number = 70;
-  @property({ type: Boolean }) sortable: boolean = false;
-  @property({ type: Boolean }) groupable: boolean = false;
+  @property({ type: Boolean, converter: flexibleBooleanConverter }) sortable: boolean = true;
+  @property({ type: Boolean, converter: flexibleBooleanConverter }) groupable: boolean = true;
   @property({ type: Boolean, converter: flexibleBooleanConverter }) resizable: boolean = true;
   @property({ type: Boolean, converter: flexibleBooleanConverter }) reorderable: boolean = true;
   @property({ type: Boolean, reflect: true }) override hidden: boolean = false;
@@ -97,11 +100,14 @@ export class AppDataGridColumn extends LitElement {
   @property({ type: Boolean, converter: flexibleBooleanConverter }) exportable: boolean = true;
   @property({ type: String }) align: 'left' | 'center' | 'right' = 'left';
   @property({ type: String, attribute: 'cell-type' }) cellType: DataGridCellType = 'text';
+  @property({ type: String, attribute: 'total-function' }) totalFunction?: DataGridTotalFunction;
+  @property({ type: Boolean, attribute: 'show-totals', converter: flexibleBooleanConverter }) showTotals: boolean = false;
 
   @property({ type: Object, attribute: false }) template?: DataGridCellTemplate;
   @property({ type: Object, attribute: false }) renderer?: DataGridCellTemplate;
   @property({ type: Object, attribute: false }) sortValue?: (row: Record<string, unknown>, value: unknown) => string | number;
   @property({ type: Object, attribute: false }) groupFormatter?: (value: unknown) => string;
+  @property({ type: Object, attribute: false }) totalFormatter?: (value: number, fn: DataGridTotalFunction) => string;
 
   static styles = styles;
 

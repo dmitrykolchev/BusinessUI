@@ -105,7 +105,11 @@ export { AppFileDropzone } from './app-file-dropzone/app-file-dropzone';
 export { AppDocumentPreviewer } from './app-document-previewer/app-document-previewer';
 export { AppTaskAiPanel } from './app-task-ai-panel/app-task-ai-panel';
 export { AppDataGridColumn } from './app-data-grid-column/app-data-grid-column';
-export type { DataGridCellType, DataGridCellTemplate } from './app-data-grid-column/app-data-grid-column';
+export type {
+  DataGridCellType,
+  DataGridCellTemplate,
+  DataGridTotalFunction,
+} from './app-data-grid-column/app-data-grid-column';
 export { AppBankRequisites } from './app-bank-requisites/app-bank-requisites';
 export { AppCounterpartyContacts } from './app-counterparty-contacts/app-counterparty-contacts';
 export {

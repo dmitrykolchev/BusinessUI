@@ -48,10 +48,12 @@ const VIRTUAL_DEMO_ROWS = buildVirtualStoryRows(1500);
 export const meta: ComponentStoryMeta = {
   title: 'Views/DataGrid',
   component: 'app-data-grid',
-  description: 'Universal declarative enterprise data grid composed with <app-data-grid-column>, supporting virtual row scrolling, group-first multi-column sorting, multi-level hierarchical grouping, column visibility (hidden), custom templates, drag reorder, and column resize.',
+  description:
+    'Universal declarative enterprise data grid composed with <app-data-grid-column>, featuring a drag-to-group dropbar with grid configuration menu (column visibility, expand/collapse groups, export dialog in CSV/XLS/JSON), strictly fixed configurable row height, default sortable/groupable columns, column footer totals (count/sum/avg/min/max with show-totals), and built-in kebab actions column.',
   category: 'Views',
   childrenDoc: {
-    'app-data-grid-column': 'Declarative column config child (field, caption, width, resizable, hidden, sortable, groupable, template, sortValue)',
+    'app-data-grid-column':
+      'Declarative column config child (field, caption, width, resizable, hidden, sortable=true, groupable=true, total-function, show-totals, cell-type="actions", template, sortValue)',
   },
   propsDoc: {
     rows: 'Row objects rendered by the grid',
@@ -59,12 +61,13 @@ export const meta: ComponentStoryMeta = {
     selectedKeys: 'Keys of the currently selected rows (property binding, array)',
     selectable: 'Enables the row selection column; false renders no checkbox column',
     virtual: 'Virtualized row windowing (default true) — only visible rows render in high-volume lists',
-    emptyText: "Caption passed to the compact empty state when rows is empty (attribute empty-text)",
-    exportFilename: 'Base name of the CSV file produced by the export action (attribute export-filename); the date is appended',
+    emptyText: 'Caption passed to the compact empty state when rows is empty (attribute empty-text)',
+    exportFilename: 'Base name of the exported file (attribute export-filename); date and chosen extension are appended',
     groupBy: 'Field whose values define the first grouping level (attribute group-by); empty = no grouping',
     sortBy: 'Field currently used for sorting (attribute sort-by); arrow shown on its header',
     compact: 'High-density row layout (30px rows, tighter padding); falls back to the global density customization',
-    hideDensitySwitch: 'Hides the comfortable/compact density switch in the grid toolbar (attribute hide-density-switch)',
+    rowHeight: 'Strictly fixed row height in pixels (attribute row-height); defaults to 42px (30px compact)',
+    rowActions: 'Declarative kebab row action items (array or row callback) rendered automatically in actions column',
   },
   eventsDoc: {
     'row-click': {
@@ -74,6 +77,10 @@ export const meta: ComponentStoryMeta = {
     'selection-change': {
       detail: '{ selectedIds: string[], selectedRows: Record<string, unknown>[] }',
       description: 'Fires when row selection changes',
+    },
+    'row-action': {
+      detail: '{ actionId: string, row: Record<string, unknown>, rowId: string }',
+      description: 'Fires when a built-in kebab row action item is selected',
     },
   },
   stories: [
@@ -157,6 +164,40 @@ export const meta: ComponentStoryMeta = {
           </app-data-grid>
         </div>
       `,
+    },
+    {
+      name: 'Fixed Row Height, Footer Totals & Kebab Actions',
+      description:
+        'Demonstrates strictly fixed row-height="52", default sortable/groupable columns, column totals (total-function + show-totals), and built-in rowActions kebab menu',
+      render: () => {
+        const sampleTotalsRows = VIRTUAL_DEMO_ROWS.slice(0, 12).map((r, idx) => ({
+          ...r,
+          estimate: (idx + 1) * 4,
+          budget: (idx + 1) * 15000,
+        }));
+        const actions = (row: Record<string, unknown>) => [
+          { id: 'open', label: `Открыть ${String(row.id ?? '')}` },
+          { id: 'archive', label: 'Архивировать', danger: true },
+        ];
+        return html`
+          <div style="height: 460px; width: 100%; display: flex; flex-direction: column; border: 1px solid var(--border-subtle, #334155); border-radius: var(--radius-lg, 12px); overflow: hidden;">
+            <app-data-grid
+              .rows="${sampleTotalsRows}"
+              .rowActions="${actions}"
+              row-height="52"
+              .selectable="${false}"
+              export-filename="story_totals"
+            >
+              <app-data-grid-column field="id" caption="Код" width="105" cell-type="key" total-function="count" show-totals></app-data-grid-column>
+              <app-data-grid-column field="title" caption="Задача" width="270" cell-type="title"></app-data-grid-column>
+              <app-data-grid-column field="status" caption="Статус" width="135" cell-type="status"></app-data-grid-column>
+              <app-data-grid-column field="estimate" caption="Часы" width="110" align="right" total-function="avg" show-totals></app-data-grid-column>
+              <app-data-grid-column field="budget" caption="Бюджет" width="140" align="right" total-function="sum" show-totals></app-data-grid-column>
+              <app-data-grid-column field="_actions" caption="" width="64" align="center" cell-type="actions"></app-data-grid-column>
+            </app-data-grid>
+          </div>
+        `;
+      },
     },
   ],
 };

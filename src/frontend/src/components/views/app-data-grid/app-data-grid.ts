@@ -24,25 +24,66 @@ import {
   iconTrash,
   iconCheck,
   iconChevronRight,
+  iconChevronDown,
+  iconChevronUp,
   iconLayers,
+  iconSettings,
+  iconColumns,
   iconX,
 } from '../../common/icons';
 import '../../common/app-button/app-button';
 import '../../common/app-link/app-link';
 import '../../common/app-checkbox/app-checkbox';
 import '../../common/app-badge/app-badge';
-import '../../common/app-toggle-button/app-toggle-button';
 import '../../common/app-confirm-dialog/app-confirm-dialog';
 import '../../common/app-pagination/app-pagination';
-import '../../common/app-segmented-switch/app-segmented-switch';
-import { eventValue } from '../../common/event-value';
-import { AppDataGridColumn, DataGridCellTemplate } from '../../common/app-data-grid-column/app-data-grid-column';
+import '../../common/app-dropdown-button/app-dropdown-button';
+import '../../common/app-menu-item/app-menu-item';
+import '../../common/app-menu-divider/app-menu-divider';
+import '../../common/app-material-icon/app-material-icon';
+import '../../common/app-modal/app-modal';
+import '../../common/app-radio-group/app-radio-group';
+import type { MenuItemSelectDetail } from '../../common/app-menu-item/app-menu-item';
+import type { RadioGroupChangeDetail } from '../../common/app-radio-group/app-radio-group';
+import {
+  AppDataGridColumn,
+  DataGridCellTemplate,
+  DataGridTotalFunction,
+} from '../../common/app-data-grid-column/app-data-grid-column';
 import '../../common/app-data-grid-column/app-data-grid-column';
 import { PortalHandle, portalManager } from '../../common/app-modal-portal/app-modal-portal';
+import {
+  buildGridExportContent,
+  computeColumnTotal,
+  formatColumnTotalValue,
+  GridExportColumnsScope,
+  GridExportFormat,
+  isActionsColumn,
+  normalizeExportFilename,
+  resolveFieldPath,
+  resolveRowHeightPx,
+  selectExportColumns,
+} from '../../../domain/data-grid-utils';
 
 export interface GridSortRule {
   field: string;
   direction: 'asc' | 'desc';
+}
+
+export interface DataGridRowAction {
+  id: string;
+  label: string;
+  icon?: TemplateResult | string;
+  disabled?: boolean;
+  danger?: boolean;
+  hidden?: boolean;
+  onClick?: (row: Record<string, unknown>) => void;
+}
+
+export interface DataGridRowActionEventDetail {
+  actionId: string;
+  row: Record<string, unknown>;
+  rowId: string;
 }
 
 interface EffectiveSortRule extends GridSortRule {
@@ -63,6 +104,9 @@ interface ColumnConfig {
   exportable: boolean;
   align: 'left' | 'center' | 'right';
   cellType: string;
+  totalFunction?: DataGridTotalFunction;
+  showTotals: boolean;
+  totalFormatter?: (value: number, fn: DataGridTotalFunction) => string;
   template?: DataGridCellTemplate;
   sortValue?: (row: Record<string, unknown>, value: unknown) => string | number;
   groupFormatter?: (value: unknown) => string;
@@ -93,8 +137,6 @@ const STATUS_ORDER: Record<string, number> = {
   rejected: 6,
 };
 
-const ROW_HEIGHT_COMFORTABLE = 42;
-const ROW_HEIGHT_COMPACT = 30;
 const ROW_OVERSCAN = 8;
 
 type VirtualRowItem =
@@ -129,8 +171,14 @@ export class AppDataGrid extends LitElement {
   @property({ type: String, attribute: 'sort-by' }) sortBy: string = '';
   /** Compact high-density grid mode with tighter rows and cells */
   @property({ type: Boolean }) compact?: boolean;
-  /** Hides the internal density switch for views that own the display-mode row */
+  /** Strictly fixed row height in pixels; defaults to 42px (30px in compact mode) */
+  @property({ type: Number, attribute: 'row-height' }) rowHeight?: number;
+  /** Declarative kebab row actions when using built-in actions column */
+  @property({ type: Object, attribute: false })
+  rowActions?: DataGridRowAction[] | ((row: Record<string, unknown>) => DataGridRowAction[]);
+  /** Compatibility properties preserved for existing callers */
   @property({ type: Boolean, attribute: 'hide-density-switch' }) hideDensitySwitch: boolean = false;
+  @property({ type: Boolean, attribute: 'hide-virtual-switch' }) hideVirtualSwitch: boolean = false;
 
   @state() private storeTasks: Task[] = [];
   @state() private columns: ColumnConfig[] = [];
@@ -141,7 +189,6 @@ export class AppDataGrid extends LitElement {
   @state() private selectedIds: Set<string> = new Set();
   @state() private confirmBulkDeleteOpen = false;
   @state() private sortRules: GridSortRule[] = [];
-  @state() private multiSortEnabled: boolean = false;
   @state() private groupByFields: string[] = [];
   @state() private collapsedGroups: Set<string> = new Set();
 
@@ -152,9 +199,11 @@ export class AppDataGrid extends LitElement {
   @state() private columnMenuTop: number | null = null;
   @state() private columnMenuBottom: number | null = null;
   @state() private columnMenuMaxHeight: number = 280;
+  @state() private showExportDialog: boolean = false;
+  @state() private exportFormat: GridExportFormat = 'csv';
+  @state() private exportColumnsScope: GridExportColumnsScope = 'visible';
   @state() private currentLang = store.customization.language;
   @state() private currentDensity = store.customization.density;
-  @state() private localCompact: boolean | null = null;
 
   // Virtual scroll window state
   @state() private visStartRow: number = 0;
@@ -229,7 +278,7 @@ export class AppDataGrid extends LitElement {
   }
 
   private updateColumnMenuPosition() {
-    const trigger = this.shadowRoot?.querySelector('.column-visibility-btn') as HTMLElement | null;
+    const trigger = this.shadowRoot?.querySelector('.grid-config-btn') as HTMLElement | null;
     if (!trigger) return;
     const rect = trigger.getBoundingClientRect();
     this.columnMenuRight = Math.max(8, Math.round(window.innerWidth - rect.right));
@@ -239,44 +288,65 @@ export class AppDataGrid extends LitElement {
     if (spaceBelow >= 160 || spaceBelow >= spaceAbove) {
       this.columnMenuTop = Math.round(rect.bottom + 4);
       this.columnMenuBottom = null;
-      this.columnMenuMaxHeight = Math.max(120, Math.min(300, spaceBelow));
+      this.columnMenuMaxHeight = Math.max(120, Math.min(320, spaceBelow));
     } else {
       this.columnMenuTop = null;
       this.columnMenuBottom = Math.round(window.innerHeight - rect.top + 4);
-      this.columnMenuMaxHeight = Math.max(120, Math.min(300, spaceAbove));
+      this.columnMenuMaxHeight = Math.max(120, Math.min(320, spaceAbove));
     }
   }
 
-  private toggleColumnMenu() {
-    if (!this.showColumnMenu) {
-      this.updateColumnMenuPosition();
-      this.showColumnMenu = true;
-    } else {
-      this.showColumnMenu = false;
+  private openColumnMenu() {
+    this.updateColumnMenuPosition();
+    this.showColumnMenu = true;
+  }
+
+  private showAllColumns() {
+    const next = new Set(this.hiddenColumns);
+    for (const col of this.columns) {
+      if (col.hideable && col.caption.trim() !== '') {
+        next.delete(col.field);
+      }
     }
+    this.hiddenColumns = next;
   }
 
   private renderColumnMenuPopover(): TemplateResult {
+    const t = getTranslation(this.currentLang);
     const vertStyle =
       this.columnMenuBottom !== null
         ? `bottom: ${this.columnMenuBottom}px; top: auto;`
         : `top: ${this.columnMenuTop ?? 0}px; bottom: auto;`;
     const popoverStyle = `right: ${this.columnMenuRight}px; left: auto; ${vertStyle} max-height: ${this.columnMenuMaxHeight}px;`;
+    const hideableCols = this.columns.filter((col) => col.hideable && col.caption.trim() !== '');
+    const anyHidden = hideableCols.some((col) => this.hiddenColumns.has(col.field));
 
     return html`
       <div class="column-menu-popover" style="${popoverStyle}">
-        ${this.columns
-          .filter((col) => col.hideable && col.caption.trim() !== '')
-          .map((col) => {
-            const isVisible = !this.hiddenColumns.has(col.field);
-            return html`
-              <app-checkbox
-                ?checked="${isVisible}"
-                label="${col.caption}"
-                @change="${() => this.toggleColumnVisibility(col.field)}"
-              ></app-checkbox>
-            `;
-          })}
+        <div class="column-menu-header">
+          <span>${t.grid.columnVisibility}</span>
+          ${anyHidden
+            ? html`
+                <button
+                  type="button"
+                  class="column-menu-show-all"
+                  @click="${() => this.showAllColumns()}"
+                >
+                  ${t.grid.showAllColumns}
+                </button>
+              `
+            : ''}
+        </div>
+        ${hideableCols.map((col) => {
+          const isVisible = !this.hiddenColumns.has(col.field);
+          return html`
+            <app-checkbox
+              ?checked="${isVisible}"
+              label="${col.caption}"
+              @change="${() => this.toggleColumnVisibility(col.field)}"
+            ></app-checkbox>
+          `;
+        })}
       </div>
     `;
   }
@@ -298,9 +368,6 @@ export class AppDataGrid extends LitElement {
         .filter(Boolean);
       this.collapsedGroups = new Set();
     }
-    if (changed.has('compact')) {
-      this.localCompact = null;
-    }
     if (changed.has('sortBy')) {
       const parsed = this.sortBy
         .split(',')
@@ -315,9 +382,6 @@ export class AppDataGrid extends LitElement {
         })
         .filter((r) => Boolean(r.field));
       this.sortRules = parsed;
-      if (parsed.length > 1) {
-        this.multiSortEnabled = true;
-      }
     }
     // Виртуальное окно — производное значение: пересчитывается в willUpdate(),
     // чтобы сет @state не планировал второй цикл после updated()
@@ -331,7 +395,7 @@ export class AppDataGrid extends LitElement {
       changed.has('collapsedGroups') ||
       changed.has('currentDensity') ||
       changed.has('compact') ||
-      changed.has('localCompact')
+      changed.has('rowHeight')
     ) {
       if (changed.has('sortRules') || changed.has('groupByFields') || changed.has('virtual')) {
         this.currentScrollTop = 0;
@@ -414,11 +478,11 @@ export class AppDataGrid extends LitElement {
   }
 
   private get isCompactMode(): boolean {
-    return this.localCompact ?? this.compact ?? (this.currentDensity === 'compact');
+    return this.compact ?? (this.currentDensity === 'compact');
   }
 
   private get rowHeightPx(): number {
-    return this.isCompactMode ? ROW_HEIGHT_COMPACT : ROW_HEIGHT_COMFORTABLE;
+    return resolveRowHeightPx(this.rowHeight, this.isCompactMode);
   }
 
   private syncState() {
@@ -465,20 +529,25 @@ export class AppDataGrid extends LitElement {
       const tpl = col.getEffectiveTemplate
         ? col.getEffectiveTemplate()
         : col.template ?? col.renderer;
+      const cellType = col.cellType || 'text';
+      const isActions = isActionsColumn({ field: col.field, cellType });
       return {
         field: col.field,
         caption,
         width: col.width || 150,
         minWidth: col.minWidth || 70,
-        sortable: Boolean(col.sortable),
-        groupable: Boolean(col.groupable),
+        sortable: !isActions && col.sortable !== false,
+        groupable: !isActions && col.groupable !== false,
         resizable: col.resizable !== false,
         reorderable: col.reorderable !== false,
         hidden: isHidden,
-        hideable: col.hideable !== false && col.field !== '_actions',
-        exportable: col.exportable !== false && col.field !== '_actions',
+        hideable: !isActions && col.hideable !== false,
+        exportable: !isActions && col.exportable !== false,
         align: col.align || 'left',
-        cellType: col.cellType || 'text',
+        cellType,
+        totalFunction: col.totalFunction,
+        showTotals: Boolean(col.showTotals),
+        totalFormatter: col.totalFormatter,
         template: tpl,
         sortValue: col.sortValue,
         groupFormatter: col.groupFormatter,
@@ -509,10 +578,33 @@ export class AppDataGrid extends LitElement {
     this.hiddenColumns = nextHidden;
   }
 
-  private get orderedVisibleColumns(): ColumnConfig[] {
-    return this.columnOrder
+  private get orderedColumns(): ColumnConfig[] {
+    const base = this.columnOrder
       .map((field) => this.columns.find((c) => c.field === field))
-      .filter((c): c is ColumnConfig => Boolean(c && !this.hiddenColumns.has(c.field)));
+      .filter((c): c is ColumnConfig => Boolean(c));
+    if (this.rowActions && !base.some((c) => isActionsColumn(c))) {
+      base.push({
+        field: '_actions',
+        caption: '',
+        width: 56,
+        minWidth: 56,
+        sortable: false,
+        groupable: false,
+        resizable: false,
+        reorderable: false,
+        hidden: false,
+        hideable: false,
+        exportable: false,
+        align: 'center',
+        cellType: 'actions',
+        showTotals: false,
+      });
+    }
+    return base;
+  }
+
+  private get orderedVisibleColumns(): ColumnConfig[] {
+    return this.orderedColumns.filter((c) => !this.hiddenColumns.has(c.field));
   }
 
   private get activeRows(): Record<string, unknown>[] {
@@ -520,15 +612,7 @@ export class AppDataGrid extends LitElement {
   }
 
   private resolveFieldValue(row: Record<string, unknown>, field: string): unknown {
-    if (!field) return undefined;
-    if (field in row) return row[field];
-    if (!field.includes('.')) return undefined;
-    return field.split('.').reduce<unknown>((acc, part) => {
-      if (acc && typeof acc === 'object' && part in (acc as Record<string, unknown>)) {
-        return (acc as Record<string, unknown>)[part];
-      }
-      return undefined;
-    }, row);
+    return resolveFieldPath(row, field);
   }
 
   private getRowId(row: Record<string, unknown>, fallbackIndex = 0): string {
@@ -824,13 +908,11 @@ export class AppDataGrid extends LitElement {
   render() {
     const t = getTranslation(this.currentLang);
     const activeCols = this.orderedVisibleColumns;
-    const allRows = this.activeRows;
     const sortedRows = this.getSortedRows();
     const effectiveSortRules = this.getEffectiveSortRules();
 
     const isGrouped = this.groupByFields.length > 0;
     const virtualItems = this.virtual ? this.buildVirtualItems(sortedRows, t) : [];
-    const totalVirtualCount = virtualItems.length;
 
     const totalPages = Math.max(1, Math.ceil(sortedRows.length / this.rowsPerPage));
     const safePage = Math.min(this.currentPage, totalPages);
@@ -848,186 +930,28 @@ export class AppDataGrid extends LitElement {
       this.selectedIds.has(this.getRowId(r, i))
     );
 
-    const availableGroupCols = this.columns.filter(
-      (c) => c.groupable && !this.groupByFields.includes(c.field)
-    );
-
     const hasHideableCols = this.columns.some((c) => c.hideable && c.caption.trim() !== '');
     const isTaskStoreMode = this.rows === undefined;
+    const totalCols = activeCols.filter((c) => c.showTotals && c.totalFunction);
+    const exportTargetCols = this.getExportTargetColumns();
 
     return html`
       <div class="columns-slot-hidden">
         <slot @slotchange="${this.readSlottedColumns}"></slot>
       </div>
 
-      <div class="grid-toolbar">
-        <div class="toolbar-left">
-          ${this.selectable && this.selectedIds.size > 0
+      <!-- Multi-Level Drag-to-Group Dropbar with Grid Configuration Menu -->
+      <div
+        class="group-dropbar ${this.isGroupDropOver ? 'is-drag-over' : ''}"
+        @dragover="${this.handleGroupBarDragOver}"
+        @dragleave="${() => (this.isGroupDropOver = false)}"
+        @drop="${this.handleGroupBarDrop}"
+      >
+        <div class="group-chips-row">
+          ${this.columns.some((c) => c.groupable) || isGrouped
             ? html`
-                <span class="bulk-badge">${this.selectedIds.size} ${t.grid.selected}</span>
-                ${isTaskStoreMode
-                  ? (() => {
-                      const selTasks = this.storeTasks.filter((tk) => this.selectedIds.has(tk.id));
-                      const canEditAny = selTasks.some((tk) =>
-                        store.canInProject('tasks:task:edit', tk.projectId, {
-                          isOwner: store.isTaskOwner(tk),
-                        })
-                      );
-                      const canDeleteAny = selTasks.some((tk) =>
-                        store.canInProject('tasks:task:delete', tk.projectId, {
-                          isOwner: store.isTaskOwner(tk),
-                        })
-                      );
-                      return html`
-                        ${canEditAny
-                          ? html`
-                              <app-button size="sm" variant="secondary" @click="${this.bulkMarkDone}">
-                                <span slot="start">${iconCheck(14)}</span>
-                                <span>${t.grid.markDone}</span>
-                              </app-button>
-                            `
-                          : ''}
-                        ${canDeleteAny
-                          ? html`
-                              <app-button size="sm" variant="danger" @click="${this.bulkDelete}">
-                                <span slot="start">${iconTrash(14)}</span>
-                                <span>${t.grid.deleteSelected}</span>
-                              </app-button>
-                            `
-                          : ''}
-                      `;
-                    })()
-                  : html`<slot name="bulk-actions"></slot>`}
-              `
-            : html`
-                <span style="font-size: 0.8125rem; color: var(--text-muted, #64748b);">
-                  ${t.common.total}:
-                  <strong class="tabular-nums" style="color: var(--text-primary, #f8fafc);">
-                    ${allRows.length}
-                  </strong>
-                </span>
-              `}
-        </div>
-
-        <div class="toolbar-right">
-          <slot name="toolbar-actions"></slot>
-
-          ${this.columns.some((c) => c.groupable)
-            ? html`
-                <div class="group-select-wrap">
-                  <span>${iconLayers(14)}</span>
-                  <select
-                    class="group-select"
-                    .value=""
-                    @change="${(e: Event) => {
-                      const select = e.target as HTMLSelectElement;
-                      const field = select.value;
-                      if (field && !this.groupByFields.includes(field)) {
-                        this.groupByFields = [...this.groupByFields, field];
-                        this.collapsedGroups = new Set();
-                      }
-                      select.value = '';
-                    }}"
-                  >
-                    <option value="">${t.grid.addGroup}</option>
-                    ${availableGroupCols.map(
-                      (c) => html`<option value="${c.field}">${c.caption}</option>`
-                    )}
-                  </select>
-                </div>
-              `
-            : ''}
-
-          ${this.hideDensitySwitch
-            ? ''
-            : html`<app-segmented-switch
-                size="sm"
-                title="${t.grid.densitySwitchTitle}"
-                .value="${this.isCompactMode ? 'compact' : 'standard'}"
-                .options="${[
-                  { value: 'standard', label: t.grid.standardMode },
-                  { value: 'compact', label: t.grid.compactMode },
-                ]}"
-                @change="${(e: CustomEvent) => {
-                  this.localCompact = eventValue(e) === 'compact';
-                }}"
-              ></app-segmented-switch>`}
-
-          <app-toggle-button
-            size="sm"
-            ?pressed="${this.virtual}"
-            @change="${(e: CustomEvent<{ pressed: boolean }>) => {
-              this.virtual = e.detail.pressed;
-              this.currentPage = 1;
-              if (isTaskStoreMode && store.activeView === 'grid') {
-                store.setActivePage(1, false);
-              }
-            }}"
-          >
-            ${t.grid.virtualMode}
-          </app-toggle-button>
-
-          <app-toggle-button
-            size="sm"
-            title="${t.grid.sortHint}"
-            ?pressed="${this.multiSortEnabled}"
-            @change="${(e: CustomEvent<{ pressed: boolean }>) => {
-              this.multiSortEnabled = e.detail.pressed;
-            }}"
-          >
-            ${t.grid.multiSort}
-          </app-toggle-button>
-
-          ${this.sortRules.some((r) => !this.groupByFields.includes(r.field))
-            ? html`
-                <app-button
-                  size="sm"
-                  variant="ghost"
-                  title="${t.grid.clearSorts}"
-                  @click="${() => {
-                    this.sortRules = this.sortRules.filter((r) =>
-                      this.groupByFields.includes(r.field)
-                    );
-                  }}"
-                >
-                  <span slot="start">${iconX(13)}</span>
-                  <span>${t.grid.clearSorts}</span>
-                </app-button>
-              `
-            : ''}
-
-          ${hasHideableCols
-            ? html`
-                <app-button
-                  class="column-visibility-btn"
-                  size="sm"
-                  variant="outline"
-                  @click="${this.toggleColumnMenu}"
-                >
-                  ${t.grid.columnVisibility}
-                </app-button>
-              `
-            : ''}
-
-          <app-button size="sm" variant="secondary" @click="${this.exportCsv}">
-            <span slot="start">${iconDownload(14)}</span>
-            <span>${t.common.exportCsv}</span>
-          </app-button>
-        </div>
-      </div>
-
-      <!-- Multi-Level Drag-to-Group Dropbar -->
-      ${this.columns.some((c) => c.groupable) || this.groupByFields.length > 0
-        ? html`
-            <div
-              class="group-dropbar ${this.isGroupDropOver ? 'is-drag-over' : ''}"
-              @dragover="${this.handleGroupBarDragOver}"
-              @dragleave="${() => (this.isGroupDropOver = false)}"
-              @drop="${this.handleGroupBarDrop}"
-            >
-              <div class="group-chips-row">
                 <span>${iconLayers(13)}</span>
-                ${this.groupByFields.length > 0
+                ${isGrouped
                   ? html`
                       <span>${t.grid.groupBy}:</span>
                       ${this.groupByFields.map((field, index) => {
@@ -1065,44 +989,100 @@ export class AppDataGrid extends LitElement {
                       })}
                     `
                   : html`<span>${t.grid.dragHint}</span>`}
-              </div>
+              `
+            : ''}
+        </div>
 
-              ${this.groupByFields.length > 0
-                ? html`
-                    <div class="bar-actions">
-                      <app-link
-                        class="bar-link-btn"
-                        size="md"
-                        variant="secondary"
-                        @click="${() => (this.collapsedGroups = new Set())}"
-                      >
-                        ${t.grid.expandAll}
-                      </app-link>
-                      <app-link
-                        class="bar-link-btn"
-                        size="md"
-                        variant="secondary"
-                        @click="${() => this.collapseAllGroups(sortedRows)}"
-                      >
-                        ${t.grid.collapseAll}
-                      </app-link>
-                      <app-link
-                        class="bar-link-btn"
-                        size="md"
-                        variant="secondary"
-                        @click="${() => {
-                          this.groupByFields = [];
-                          this.collapsedGroups = new Set();
-                        }}"
-                      >
-                        ${t.grid.clearGroups}
-                      </app-link>
-                    </div>
-                  `
-                : ''}
-            </div>
-          `
-        : ''}
+        <div class="bar-actions">
+          ${this.selectable && this.selectedIds.size > 0
+            ? html`
+                <span class="bulk-badge">${this.selectedIds.size} ${t.grid.selected}</span>
+                ${isTaskStoreMode
+                  ? (() => {
+                      const selTasks = this.storeTasks.filter((tk) => this.selectedIds.has(tk.id));
+                      const canEditAny = selTasks.some((tk) =>
+                        store.canInProject('tasks:task:edit', tk.projectId, {
+                          isOwner: store.isTaskOwner(tk),
+                        })
+                      );
+                      const canDeleteAny = selTasks.some((tk) =>
+                        store.canInProject('tasks:task:delete', tk.projectId, {
+                          isOwner: store.isTaskOwner(tk),
+                        })
+                      );
+                      return html`
+                        ${canEditAny
+                          ? html`
+                              <app-button size="xs" variant="secondary" @click="${this.bulkMarkDone}">
+                                <span slot="start">${iconCheck(13)}</span>
+                                <span>${t.grid.markDone}</span>
+                              </app-button>
+                            `
+                          : ''}
+                        ${canDeleteAny
+                          ? html`
+                              <app-button size="xs" variant="danger" @click="${this.bulkDelete}">
+                                <span slot="start">${iconTrash(13)}</span>
+                                <span>${t.grid.deleteSelected}</span>
+                              </app-button>
+                            `
+                          : ''}
+                      `;
+                    })()
+                  : html`<slot name="bulk-actions"></slot>`}
+              `
+            : ''}
+
+          <app-dropdown-button
+            class="grid-config-btn"
+            size="xs"
+            variant="ghost"
+            placement="bottom-end"
+            label="${t.grid.configMenuLabel}"
+            aria-label="${t.grid.configMenuTitle}"
+            title="${t.grid.configMenuTitle}"
+            @select="${this.handleConfigMenuSelect}"
+          >
+            <span slot="start">${iconSettings(14)}</span>
+            ${hasHideableCols
+              ? html`
+                  <app-menu-item
+                    value="columns"
+                    label="${t.grid.columnVisibility}"
+                    .icon="${iconColumns(14)}"
+                  ></app-menu-item>
+                `
+              : ''}
+            <app-menu-item
+              value="expandAll"
+              label="${t.grid.expandAll}"
+              .icon="${iconChevronDown(14)}"
+              ?disabled="${!isGrouped}"
+            ></app-menu-item>
+            <app-menu-item
+              value="collapseAll"
+              label="${t.grid.collapseAll}"
+              .icon="${iconChevronUp(14)}"
+              ?disabled="${!isGrouped}"
+            ></app-menu-item>
+            ${isGrouped
+              ? html`
+                  <app-menu-item
+                    value="clearGroups"
+                    label="${t.grid.clearGroups}"
+                    .icon="${iconX(14)}"
+                  ></app-menu-item>
+                `
+              : ''}
+            <app-menu-divider></app-menu-divider>
+            <app-menu-item
+              value="export"
+              label="${t.grid.exportMenu}"
+              .icon="${iconDownload(14)}"
+            ></app-menu-item>
+          </app-dropdown-button>
+        </div>
+      </div>
 
       <div class="table-container" @scroll="${this.handleTableScroll}">
         <table>
@@ -1196,6 +1176,7 @@ export class AppDataGrid extends LitElement {
                   <tr>
                     <td
                       colspan="${activeCols.length + (this.selectable ? 1 : 0)}"
+                      class="empty-cell"
                       style="text-align: center; padding: 3rem; color: var(--text-muted, #64748b);"
                     >
                       ${this.emptyText || t.grid.noMatchingRecords}
@@ -1215,9 +1196,9 @@ export class AppDataGrid extends LitElement {
         </table>
       </div>
 
-      ${!this.virtual && !isGrouped
-        ? html`
-            <div class="grid-footer">
+      <div class="grid-footer">
+        ${!this.virtual && !isGrouped
+          ? html`
               <app-pagination
                 variant="bare"
                 compact
@@ -1240,23 +1221,98 @@ export class AppDataGrid extends LitElement {
                   store.setTablePageSize(e.detail.pageSize);
                 }}"
               ></app-pagination>
-            </div>
-          `
-        : this.virtual && totalVirtualCount > 0
-        ? html`
-            <div class="grid-footer">
-              <span class="page-info">
-                ${t.grid.virtualMode} · ${t.grid.showingRows}:
-                <strong class="tabular-nums">${Math.min(this.visStartRow + 1, totalVirtualCount)}–${Math.min(this.visEndRow, totalVirtualCount)}</strong>
-                ${t.grid.pageOf}
-                <strong class="tabular-nums">${totalVirtualCount}</strong>
-              </span>
-              <span class="page-info">
-                ${t.common.total}: <strong class="tabular-nums">${sortedRows.length}</strong>
-              </span>
-            </div>
-          `
-        : ''}
+            `
+          : ''}
+        <div class="grid-footer-summary">
+          <span class="page-info">
+            ${t.common.total}: <strong class="tabular-nums">${sortedRows.length}</strong>
+          </span>
+          ${totalCols.length > 0
+            ? html`
+                <div class="grid-footer-totals">
+                  ${totalCols.map((col) => {
+                    const fn = col.totalFunction!;
+                    const rawTotal = computeColumnTotal(sortedRows, col.field, fn, (r, f) =>
+                      this.resolveFieldValue(r, f)
+                    );
+                    const formatted = formatColumnTotalValue(
+                      rawTotal,
+                      fn,
+                      this.currentLang,
+                      col.totalFormatter
+                    );
+                    const fnLabel = t.grid.totalFunctions[fn];
+                    return html`
+                      <span class="grid-total-chip" title="${col.caption} (${fnLabel})">
+                        <span class="grid-total-col">${col.caption}</span>
+                        <span class="grid-total-fn">(${fnLabel}):</span>
+                        <strong class="grid-total-val tabular-nums">${formatted}</strong>
+                      </span>
+                    `;
+                  })}
+                </div>
+              `
+            : ''}
+        </div>
+      </div>
+
+      <app-modal
+        .open="${this.showExportDialog}"
+        size="sm"
+        caption="${t.grid.exportDialogTitle}"
+        @close="${() => (this.showExportDialog = false)}"
+      >
+        <div class="export-modal-stack">
+          <app-radio-group
+            label="${t.grid.exportFormatLabel}"
+            .value="${this.exportFormat}"
+            .options="${[
+              { value: 'csv', label: t.grid.exportFormatCsv },
+              { value: 'xls', label: t.grid.exportFormatXls },
+              { value: 'json', label: t.grid.exportFormatJson },
+            ]}"
+            @change="${(e: CustomEvent<RadioGroupChangeDetail>) => {
+              this.exportFormat = e.detail.value as GridExportFormat;
+            }}"
+          ></app-radio-group>
+
+          <app-radio-group
+            label="${t.grid.exportColumnsLabel}"
+            .value="${this.exportColumnsScope}"
+            .options="${[
+              { value: 'visible', label: t.grid.exportColsVisible },
+              { value: 'all', label: t.grid.exportColsAll },
+            ]}"
+            @change="${(e: CustomEvent<RadioGroupChangeDetail>) => {
+              this.exportColumnsScope = e.detail.value as GridExportColumnsScope;
+            }}"
+          ></app-radio-group>
+
+          <p class="export-summary">
+            ${t.grid.exportSummary(sortedRows.length, exportTargetCols.length)}
+          </p>
+        </div>
+
+        <div slot="footer" class="export-modal-footer">
+          <app-button
+            size="sm"
+            variant="secondary"
+            @click="${() => (this.showExportDialog = false)}"
+          >
+            ${t.common.cancel}
+          </app-button>
+          <app-button
+            size="sm"
+            variant="primary"
+            ?disabled="${exportTargetCols.length === 0}"
+            @click="${() => this.performExport(sortedRows)}"
+          >
+            <span slot="start">${iconDownload(14)}</span>
+            <span>${t.grid.exportBtn}</span>
+          </app-button>
+        </div>
+      </app-modal>
+
       <app-confirm-dialog
         .open="${this.confirmBulkDeleteOpen}"
         size="sm"
@@ -1421,7 +1477,9 @@ export class AppDataGrid extends LitElement {
           const val = this.resolveFieldValue(row, col.field);
           return html`
             <td style="text-align: ${col.align};">
-              ${col.template ? col.template(row, val) : this.renderBuiltInCell(col, row, val, t)}
+              <div class="dg-cell-box align-${col.align}">
+                ${col.template ? col.template(row, val) : this.renderBuiltInCell(col, row, val, t)}
+              </div>
             </td>
           `;
         })}
@@ -1532,6 +1590,51 @@ export class AppDataGrid extends LitElement {
       case 'badge':
         return html`<app-badge size="sm" variant="primary">${String(val ?? '')}</app-badge>`;
 
+      case 'actions': {
+        const rawActions =
+          typeof this.rowActions === 'function' ? this.rowActions(row) : this.rowActions ?? [];
+        const visibleActions = rawActions.filter((a) => !a.hidden);
+        if (visibleActions.length === 0) return html``;
+        const rowId = this.getRowId(row);
+        return html`
+          <div class="kebab-cell" @click="${(e: Event) => e.stopPropagation()}">
+            <app-dropdown-button
+              size="xs"
+              variant="ghost"
+              placement="bottom-end"
+              label=""
+              @select="${(e: CustomEvent<MenuItemSelectDetail>) => {
+                const action = visibleActions.find((a) => a.id === e.detail.id);
+                if (!action || action.disabled) return;
+                action.onClick?.(row);
+                this.dispatchEvent(
+                  new CustomEvent<DataGridRowActionEventDetail>('row-action', {
+                    detail: { actionId: action.id, row, rowId },
+                    bubbles: true,
+                    composed: true,
+                  })
+                );
+              }}"
+            >
+              <span slot="start">
+                <app-material-icon name="bolt" size="sm" decorative></app-material-icon>
+              </span>
+              ${visibleActions.map(
+                (act) => html`
+                  <app-menu-item
+                    value="${act.id}"
+                    label="${act.label}"
+                    .icon="${act.icon}"
+                    ?disabled="${Boolean(act.disabled)}"
+                    ?danger="${Boolean(act.danger)}"
+                  ></app-menu-item>
+                `
+              )}
+            </app-dropdown-button>
+          </div>
+        `;
+      }
+
       default:
         return html`<span>${String(val ?? '')}</span>`;
     }
@@ -1597,7 +1700,7 @@ export class AppDataGrid extends LitElement {
   }
 
   private handleSort(field: string, shiftKey: boolean) {
-    const isMulti = shiftKey || this.multiSortEnabled;
+    const isMulti = shiftKey;
     const isGroupedField = this.groupByFields.includes(field);
     const existingIdx = this.sortRules.findIndex((r) => r.field === field);
 
@@ -1830,6 +1933,8 @@ export class AppDataGrid extends LitElement {
         tag === 'app-button' ||
         tag === 'app-checkbox' ||
         tag === 'app-link' ||
+        tag === 'app-dropdown-button' ||
+        tag === 'app-menu-item' ||
         node.hasAttribute('data-no-row-click')
       );
     });
@@ -1929,25 +2034,47 @@ export class AppDataGrid extends LitElement {
     this.hiddenColumns = next;
   }
 
-  private exportCsv() {
-    const cols = this.orderedVisibleColumns.filter((c) => c.exportable);
-    const headers = cols.map((c) => `"${c.caption.replace(/"/g, '""')}"`);
-    const rows = this.activeRows.map((row) =>
-      cols.map((c) => {
-        const val = this.resolveFieldValue(row, c.field);
-        const str = Array.isArray(val) ? val.join('; ') : String(val ?? '');
-        return `"${str.replace(/"/g, '""')}"`;
-      })
-    );
-    const csvContent = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  private handleConfigMenuSelect(e: CustomEvent<MenuItemSelectDetail>) {
+    const val = e.detail.value || e.detail.id;
+    if (val === 'columns') {
+      this.openColumnMenu();
+    } else if (val === 'expandAll') {
+      this.collapsedGroups = new Set();
+    } else if (val === 'collapseAll') {
+      this.collapseAllGroups(this.getSortedRows());
+    } else if (val === 'clearGroups') {
+      this.groupByFields = [];
+      this.collapsedGroups = new Set();
+    } else if (val === 'export') {
+      this.showExportDialog = true;
+    }
+  }
+
+  private getExportTargetColumns(): ColumnConfig[] {
+    return selectExportColumns(this.orderedColumns, this.hiddenColumns, this.exportColumnsScope);
+  }
+
+  private performExport(rows: Record<string, unknown>[]) {
+    const cols = this.getExportTargetColumns();
+    if (cols.length === 0) return;
+
+    const { content, mimeType } = buildGridExportContent({
+      format: this.exportFormat,
+      rows,
+      columns: cols,
+      resolver: (row, field) => this.resolveFieldValue(row, field),
+    });
+
+    const blob = new Blob([content], { type: mimeType });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `${this.exportFilename || 'projectflow_export'}_${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = normalizeExportFilename(this.exportFilename, this.exportFormat);
     a.click();
     URL.revokeObjectURL(url);
+
+    this.showExportDialog = false;
     const t = getTranslation(this.currentLang);
-    store.addNotification('info', t.common.exportCsv, t.common.exportSuccess);
+    store.addNotification('info', t.grid.exportDialogTitle, t.common.exportSuccess);
   }
 }

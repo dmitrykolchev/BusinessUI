@@ -17,58 +17,6 @@
   display: none;
 }
 
-.grid-toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.75rem 1.25rem;
-  background: var(--bg-surface, #111827);
-  border-bottom: 1px solid var(--border-subtle, #1e293b);
-  flex-wrap: wrap;
-}
-
-.toolbar-left {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  flex-wrap: wrap;
-}
-
-.toolbar-right {
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
-  position: relative;
-  flex-wrap: wrap;
-}
-
-.group-select-wrap {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  font-size: 0.8125rem;
-  color: var(--text-secondary, #94a3b8);
-}
-
-.group-select {  /* form controls do not inherit font in shadow DOM (the global font-family:
-     inherit reset in index.css reaches light DOM only) — declare the page family */
-  font-family: var(--font-sans, inherit);
-
-  background: var(--bg-subtle, #1a2438);
-  border: 1px solid var(--border-subtle, #334155);
-  border-radius: var(--radius-sm, 6px);
-  color: var(--text-primary, #f8fafc);
-  padding: 0.35rem 0.6rem;
-  font-size: 0.8125rem;
-  outline: none;
-  cursor: pointer;
-}
-
-.group-select:focus {
-  border-color: var(--accent-primary, #6366f1);
-}
-
 /* Grouping & Sort Dropzone Bar */
 .group-dropbar {
   display: flex;
@@ -168,8 +116,13 @@
 .bar-actions {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.45rem;
   margin-left: auto;
+  flex-wrap: wrap;
+}
+
+.grid-config-btn {
+  flex-shrink: 0;
 }
 
 /* toolbar text chips are app-link web components at size md restoring the historical UA control
@@ -411,6 +364,7 @@ th:hover .th-group-icon {
 tbody tr.data-row,
 tbody tr.group-row {
   height: var(--grid-row-height, 42px);
+  max-height: var(--grid-row-height, 42px);
 }
 
 tbody tr {
@@ -432,6 +386,8 @@ tbody tr.virtual-spacer-row td {
   padding: 0;
   border: none;
   line-height: 0;
+  height: auto;
+  max-height: none;
 }
 
 tbody tr:hover:not(.group-row):not(.virtual-spacer-row) {
@@ -464,6 +420,7 @@ tbody tr.group-row:hover {
 td {
   padding: 0 0.9rem;
   height: var(--grid-row-height, 42px);
+  max-height: var(--grid-row-height, 42px);
   color: var(--text-primary, #f8fafc);
   vertical-align: middle;
   overflow: hidden;
@@ -471,14 +428,75 @@ td {
   white-space: nowrap;
 }
 
-/* The row height is a contract of the virtualized grid: the pitch (row box + its 1px
-   border-bottom) must stay constant for the spacers and the scroll window math. A td
-   height is only a minimum — content can stretch the row — so every block-level cell
-   child is capped to the row box and clipped; the rendered pitch never exceeds the
-   nominal one, in compact mode as well. */
-td > * {
-  max-height: calc(var(--grid-row-height) - 2px);
+td.empty-cell {
+  height: auto;
+  max-height: none;
+}
+
+/* Strictly fixed row height regardless of cell contents: HTML table td treats height as
+   min-height, so .dg-cell-box clamps content to the exact row box minus the 1px border. */
+.dg-cell-box {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: calc(var(--grid-row-height, 42px) - 1px);
+  max-height: calc(var(--grid-row-height, 42px) - 1px);
   overflow: hidden;
+  min-width: 0;
+}
+
+.dg-cell-box.align-left {
+  justify-content: flex-start;
+}
+
+.dg-cell-box.align-center {
+  justify-content: center;
+}
+
+.dg-cell-box.align-right {
+  justify-content: flex-end;
+}
+
+.dg-cell-box > * {
+  min-width: 0;
+  max-width: 100%;
+  max-height: 100%;
+  overflow: hidden;
+}
+
+.dg-cell-box > app-progress-bar,
+.dg-cell-box > .dg-stack,
+.dg-cell-box > .task-title-cell,
+.dg-cell-box > .tags-container,
+.dg-cell-box > .kebab-cell,
+.dg-cell-box > .dg-link,
+.dg-cell-box > div:not(.status-chip):not(.assignee-chip):not(.dg-user):not(.dg-dot-row) {
+  flex: 1 1 0%;
+  width: 100%;
+}
+
+.dg-cell-box.align-center > .dg-stack {
+  align-items: center;
+}
+
+.dg-cell-box.align-right > .dg-stack {
+  align-items: flex-end;
+}
+
+.dg-cell-box > span {
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kebab-cell {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+.kebab-cell app-dropdown-button {
+  --control-height-xs: 26px;
 }
 
 .group-cell {
@@ -491,6 +509,9 @@ td > * {
   display: flex;
   align-items: center;
   gap: 0.55rem;
+  height: calc(var(--grid-row-height, 42px) - 1px);
+  max-height: calc(var(--grid-row-height, 42px) - 1px);
+  overflow: hidden;
 }
 
 .group-field-label {
@@ -584,7 +605,7 @@ td > * {
   gap: 0.5rem;
   z-index: 1;
   pointer-events: auto;
-  min-width: 190px;
+  min-width: 220px;
   max-width: calc(100vw - 16px);
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -592,18 +613,53 @@ td > * {
   scrollbar-gutter: stable;
 }
 
-.grid-footer {
+.column-menu-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.7rem 1.25rem;
+  gap: 0.5rem;
+  padding-bottom: 0.4rem;
+  margin-bottom: 0.15rem;
+  border-bottom: 1px solid var(--border-subtle, #1e293b);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-secondary, #94a3b8);
+}
+
+.column-menu-show-all {
+  font-family: var(--font-sans, inherit);
+  background: transparent;
+  border: none;
+  padding: 0;
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--accent-primary, #818cf8);
+  cursor: pointer;
+}
+
+.column-menu-show-all:hover {
+  text-decoration: underline;
+}
+
+.grid-footer {
+  display: flex;
+  flex-direction: column;
+  padding: 0.6rem 1.25rem;
   background: var(--bg-surface, #111827);
   border-top: 1px solid var(--border-subtle, #1e293b);
-  flex-wrap: wrap;
-  gap: 0.75rem;
+  gap: 0.45rem;
 }
 
 .grid-footer app-pagination {
+  width: 100%;
+}
+
+.grid-footer-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.6rem 1rem;
   width: 100%;
 }
 
@@ -612,12 +668,70 @@ td > * {
   color: var(--text-muted, #64748b);
 }
 
+.page-info strong {
+  color: var(--text-primary, #f8fafc);
+}
+
+.grid-footer-totals {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.9rem;
+  margin-left: auto;
+}
+
+.grid-total-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.15rem 0.55rem;
+  border-radius: var(--radius-sm, 6px);
+  background: var(--bg-surface-elevated, #162032);
+  border: 1px solid var(--border-subtle, #1e293b);
+  font-size: 0.75rem;
+  color: var(--text-secondary, #94a3b8);
+}
+
+.grid-total-col {
+  font-weight: 600;
+  color: var(--text-primary, #f8fafc);
+}
+
+.grid-total-fn {
+  color: var(--text-muted, #64748b);
+}
+
+.grid-total-val {
+  color: var(--accent-primary, #818cf8);
+  font-weight: 700;
+}
+
+.export-modal-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.export-summary {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--text-muted, #64748b);
+}
+
+.export-modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
 /* Universal declarative template cell helpers (Shadow DOM scoped) */
 .dg-stack {
   display: flex;
   flex-direction: column;
   justify-content: center;
   gap: 1px;
+  width: 100%;
   min-width: 0;
   line-height: 1.25;
 }
@@ -770,11 +884,6 @@ td > * {
 /* ==========================================================================
    Compact High-Density Grid Mode (:host(.is-compact))
    ========================================================================== */
-:host(.is-compact) .grid-toolbar {
-  padding: 0.45rem 1rem;
-  gap: 0.65rem;
-}
-
 :host(.is-compact) .group-dropbar {
   padding: 0.3rem 1rem;
   gap: 0.45rem;
@@ -793,7 +902,7 @@ td > * {
 
 :host(.is-compact) .grid-footer {
   padding: 0.4rem 1rem;
-  gap: 0.5rem;
+  gap: 0.4rem;
 }
 
 :host(.is-compact) table {
@@ -823,7 +932,12 @@ td > * {
 :host(.is-compact) td {
   padding: 0 0.6rem;
   height: var(--grid-row-height, 30px);
+  max-height: var(--grid-row-height, 30px);
   font-size: 0.75rem;
+}
+
+:host(.is-compact) .kebab-cell app-dropdown-button {
+  --control-height-xs: 22px;
 }
 
 :host(.is-compact) .group-cell {

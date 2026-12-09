@@ -34,6 +34,7 @@ const VIEW_SEGMENTS: Record<ActiveView, string> = {
   documents: 'documents',
   'task-detail': 'task-detail',
   settings: 'settings',
+  'interface-settings': 'interface-settings',
   'profile-settings': 'profile-settings',
   'access-control': 'access-control',
   'design-tokens': 'design-tokens',

@@ -398,6 +398,7 @@ export type ActiveView =
   | 'documents'
   | 'task-detail'
   | 'settings'
+  | 'interface-settings'
   | 'profile-settings'
   | 'access-control'
   | 'storybook'

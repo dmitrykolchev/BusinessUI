@@ -10,11 +10,17 @@ with finance/planning features stripped out.
 blog, knowledge base, documents/files, reminders, projects & tasks (basic TODO level),
 calendar with internal modes «Расписание / Отсутствия и доступность / Производственный
 календарь»; system views: activity log, Storybook, Material Symbols, Design Tokens,
-Settings, Profile, access control.
+Settings, Interface Settings (Настройки интерфейса), Profile, access control.
 
 **Removed (do not reintroduce):** invoices, payments, expenses, calculations, time
 tracking, Gantt, analytics, requirements, sprints, decomposition, forms, print, heatmap.
 Projects/tasks stay at the most basic level: no finance, no planning.
+
+**Known leftovers (present in code, pending decision):** the base `app-gantt` component
+and the «Gantt» tab in project detail (plain task timeline over `projectTasks`, no
+planning data) are still there, as are dead store fields (`pendingInvoiceForContractId`,
+`pendingCalculationForContractId`, `requirementFilterProjectId`) and unused i18n/rbac
+entries for the removed domains.
 
 ## Hard rules
 
@@ -56,6 +62,13 @@ errors.
 - `src/app-root.ts` — shell: sidebar, `VIEW_LOADERS: Record<ActiveView, () => Promise<unknown>>`,
   render switch per view, sidebar select handler. Removed views keep stub loaders
   `() => Promise.resolve()` where their `ActiveView` keys remain.
+- Settings are split across two views: «Настройки» (`settings`, `#/settings` — background
+  palette, density, default view, sidebar groups, pagination, AI endpoint/budget, backup)
+  and «Настройки интерфейса» (`interface-settings`, `#/interface-settings` — theme mode,
+  base colors of the active theme, accent color; component `app-interface-settings/`).
+  The interface-settings page is not in the sidebar: it opens from the header theme
+  split-button menu (last item «Настройка интерфейса…», separated by a menu divider) and
+  shares the `system:settings:view` permission with «Настройки» in `canViewNavTarget`.
 - `src/domain/navigation.ts` — `VIEW_SEGMENTS` (view → URL hash segment).
 - `src/domain/rbac.ts` — `canViewNavTarget` per view.
 - `src/types/index.ts` — all shared types incl. `ActiveView`.
@@ -83,6 +96,7 @@ errors.
 
 1. `tsc --noEmit` clean, `vite build` succeeds.
 2. Browser smoke test of affected views on http://127.0.0.1:3100 (hash routes, e.g.
-   `#/project-detail/proj-1`, `#/task-detail/CORE-107`, `#/calendar?mode=production`).
+   `#/project-detail/proj-1`, `#/task-detail/CORE-107`, `#/calendar?mode=production`,
+   `#/interface-settings`).
 3. Console must be error-free; compare against the source app on 3200 when checking
    visual fidelity.

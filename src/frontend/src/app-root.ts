@@ -72,6 +72,8 @@ const VIEW_LOADERS: Record<ActiveView, () => Promise<unknown>> = {
   'contract-detail': () => import('./components/views/app-contract-detail/app-contract-detail'),
   directories: () => import('./components/views/app-directories/app-directories'),
   settings: () => import('./components/views/app-settings/app-settings'),
+  'interface-settings': () =>
+    import('./components/views/app-interface-settings/app-interface-settings'),
   'profile-settings': () => import('./components/views/app-profile-settings/app-profile-settings'),
   'access-control': () => import('./components/views/app-access-control/app-access-control'),
   storybook: () => import('./components/views/app-storybook/app-storybook'),
@@ -650,6 +652,8 @@ export class AppRoot extends LitElement {
         return html`<app-directories></app-directories>`;
       case 'settings':
         return html`<app-settings></app-settings>`;
+      case 'interface-settings':
+        return html`<app-interface-settings></app-interface-settings>`;
       case 'profile-settings':
         return html`<app-profile-settings></app-profile-settings>`;
       case 'access-control':

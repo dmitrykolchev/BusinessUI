@@ -121,6 +121,10 @@ export class AppHeader extends LitElement {
   private handleThemeSelect(e: CustomEvent) {
     e.stopPropagation();
     const id = String((e.detail as { id?: string })?.id || '');
+    if (id === 'interface-settings') {
+      store.setActiveView('interface-settings');
+      return;
+    }
     if (id) store.setTheme(id as ThemeMode);
   }
 
@@ -190,6 +194,7 @@ export class AppHeader extends LitElement {
       contracts: t.navigation.contracts,
       'contract-detail': detailContract ? `${detailContract.number} · ${detailContract.title}` : t.navigation.contracts,
       settings: t.navigation.settings,
+      'interface-settings': t.navigation.interfaceSettings,
       'profile-settings': t.profileSettings.crumbLabel,
       'access-control': t.navigation.accessControl,
       storybook: t.navigation.storybook,
@@ -205,12 +210,19 @@ export class AppHeader extends LitElement {
       checked: lg === this.currentLang,
     }));
 
-    const themeItems: MenuItem[] = THEME_ORDER.map((th) => ({
-      id: th,
-      label: t.viewTexts.header.themeNames[th],
-      icon: themeGlyph(th, 16),
-      checked: th === this.theme,
-    }));
+    const themeItems: MenuItem[] = [
+      ...THEME_ORDER.map((th) => ({
+        id: th,
+        label: t.viewTexts.header.themeNames[th],
+        icon: themeGlyph(th, 16),
+        checked: th === this.theme,
+      })),
+      { id: 'theme-menu-divider', label: '', divider: true },
+      {
+        id: 'interface-settings',
+        label: t.viewTexts.header.interfaceSettingsMenu,
+      },
+    ];
     const themeIcon = this.theme === 'high-contrast'
       ? iconContrast(16)
       : this.theme === 'barbie'

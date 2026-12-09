@@ -1070,6 +1070,7 @@ export function canViewNavTarget(ctx: RbacEvaluationContext, view: ActiveView): 
     case 'directories':
       return evaluatePermission(ctx, 'system:directory:view').allowed;
     case 'settings':
+    case 'interface-settings':
       return evaluatePermission(ctx, 'system:settings:view').allowed;
     case 'access-control':
       return evaluatePermission(ctx, 'system:rbac:view').allowed;

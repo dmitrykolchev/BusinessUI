@@ -40,7 +40,7 @@ export class AppCounterparties extends LitElement {
   @state() private typeFilter: 'all' | CounterpartyType = 'all';
   @state() private statusFilter: 'all' | CounterpartyStatus = 'all';
   @state() private displayMode: 'cards' | 'table' = 'cards';
-  @state() private filterVisible: boolean = true;
+  @state() private filterVisible: boolean = false;
   @state() private currentPage = 1;
   @state() private cardPageSize = store.customization.cardGridPageSize;
   @state() private tablePageSize = store.customization.tablePageSize;

@@ -85,10 +85,6 @@ export class AppProjectDetail extends LitElement {
   @state() private confirmDeleteOpen = false;
   @state() private pendingRemoveMember: { userId: string; role: ProjectRole } | null = null;
 
-  // Quick Project Expense Modal
-
-  // Quick Project Time Modal
-
   @state() private documentsVersion = store.documents.length;
   @state() private storeVersion = 0;
 

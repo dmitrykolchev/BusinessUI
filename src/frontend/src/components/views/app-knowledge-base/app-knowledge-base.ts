@@ -69,7 +69,7 @@ export class AppKnowledgeBase extends LitElement {
   @state() private statusFilter: 'all' | KnowledgeArticleStatus = 'all';
   @state() private localSearch = '';
   @state() private globalSearch = store.searchQuery;
-  @state() private filterVisible: boolean = true;
+  @state() private filterVisible: boolean = false;
 
   // Editor Modal state
   @state() private modalOpen = false;

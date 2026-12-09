@@ -52,7 +52,6 @@ export class AppTaskModal extends LitElement {
   @state() private knowledgeArticleIds: string[] = [];
   @state() private isMilestone: boolean = false;
 
-  // Quick Time Entry & Task Expense inline state
   @state() private previewDoc: DocumentItem | null = null;
 
   private unsubscribe?: () => void;

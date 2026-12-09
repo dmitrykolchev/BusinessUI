@@ -140,7 +140,7 @@ export class AppBlog extends LitElement {
   @state() private statusFilter: 'all' | BlogPostStatus = 'all';
   @state() private projectFilter = 'all';
   @state() private displayMode: 'cards' | 'table' = 'cards';
-  @state() private filterVisible = true;
+  @state() private filterVisible = false;
   @state() private currentPage = 1;
   @state() private cardPageSize = store.customization.cardGridPageSize;
   @state() private tablePageSize = store.customization.tablePageSize;
@@ -1154,15 +1154,6 @@ export class AppBlog extends LitElement {
             @click="${() => store.selectBlogPost(post.id)}"
           >
             <span slot="start">${iconChevronRight(15)}</span>
-          </app-button>
-          <app-button
-            slot="end"
-            size="sm"
-            variant="icon"
-            title="${b.exportMarkdownTitle}"
-            @click="${() => this.exportPostMarkdown(post)}"
-          >
-            <span slot="start">${iconDownload(14)}</span>
           </app-button>
           ${canEditPost
             ? html`

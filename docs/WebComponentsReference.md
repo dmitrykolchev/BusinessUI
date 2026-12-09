@@ -2,7 +2,7 @@
 
 Дата: 21.11.2026. Режим: **референс, код не изменяется.**
 
-Всего компонентов: 204 (со стори: 203).
+Всего компонентов: 143 (со стори: 141).
 Документ генерируется из исходников: мета берётся из `.story.ts` (title / category / description /
 propsDoc / slotsDoc / childrenDoc / eventsDoc), API — из файла компонента (`@property`, `dispatchEvent`, `slot`).
 **После изменений кода референс актуализируется командой `npm run docs:components`**
@@ -63,23 +63,17 @@ propsDoc / slotsDoc / childrenDoc / eventsDoc), API — из файла комп
 | `app-action-row` | common | Common | Canonical action row for sets of action controls in table rows, cards and grids. |
 | `app-activity-panel` | common | Feedback | Slide-out drawer containing real-time chronological audit trail of all project events. |
 | `app-analysis-summary` | common | Common | One saved AI analysis summary for a task: author, model and date header, overview, effort… |
-| `app-author-card` | common | Common | Author card with 152-FZ PII masking, tax residency, compliance #319/241 status, and RID/c… |
-| `app-author-form-modal` | common | Overlays | Author registration/edit modal with 152-FZ PII controls and № 319/241 compliance status. |
 | `app-avatar` | common | Common | Circular initials/image avatar in five sizes, used for employees, assignees, and user pro… |
 | `app-badge` | common | Common | Semantic status, priority, and count badges supporting soft, solid, and outline styles. |
 | `app-bank-account-card` | common | Common | Canonical bank requisites card: currency tag with per-currency color, bank name, default … |
 | `app-bank-account-form` | common | Common | Canonical bank requisites editor form. |
 | `app-bank-requisites` | common | Common | Multi-bank, multi-currency bank requisites viewer and inline manager. |
 | `app-bank-summary` | common | Common | Compact bank requisites summary for entity cards: primary bank name, additional-account c… |
-| `app-broadcast-form-modal` | common | Overlays | Domain form to add a planned broadcast slot to the program grid with the live clearance v… |
-| `app-bulk-right-modal` | common | Overlays | Modal dialog for batch-assigning a rights volume across multiple selected IP objects in o… |
 | `app-button` | common | Elements | Interactive button with multiple semantic variants, sizes, and states. |
 | `app-button-group` | common | Common | Groups related buttons or toggle buttons horizontally or vertically with seamless joined … |
 | `app-card-footer` | common | Common | Card footer row with a border-top chrome. |
 | `app-cards-table` | common | Common | A grid of entity cards built from a per-view template. |
-| `app-chain-diagram` | common | Common | Interactive layered Graph + Tree-Table diagram displaying full IP chain of title (Author … |
 | `app-checkbox` | common | Inputs | Checkbox element with checked, unchecked, indeterminate, and disabled states. |
-| `app-clearance-modal` | common | Overlays | Quick pre-broadcast clearance check modal answering whether an IP object can air on a sel… |
 | `app-code-editor` | common | Common | Code editor for Markdown and programming languages built on the MIT-licensed Monaco Edito… |
 | `app-color-swatches` | common | Inputs | Canonical color swatch picker. |
 | `app-combobox` | common | Inputs | Searchable multi-tag combobox input with autocomplete and tag removal. |
@@ -88,10 +82,8 @@ propsDoc / slotsDoc / childrenDoc / eventsDoc), API — из файла комп
 | `app-confirm-dialog` | common | Common | Confirmation modal built on app-modal: header icon + caption, "выполняемое действие" and … |
 | `app-contact-card` | common | Common | Canonical contact person card: avatar with initials, name, primary badge, role line, comm… |
 | `app-contact-form` | common | Common | Canonical contact person editor form. |
-| `app-content-export-modal` | common | Overlays | Dual-profile registry exporter (WP-08.T2, FR-08, MR-01): switches between the Legacy Cont… |
 | `app-context-chip` | common | Common | One context source chip: kind icon badge (requirement / knowledge base / document), entit… |
 | `app-context-chips-list` | common | Common | A two-column grid of context source chips with an inner scrollbar. |
-| `app-contract-card` | common | Common | Входящая исключительная лицензия на эфир, кабель и OTT (SVOD/AVOD). |
 | `app-contract-form` | common | Overlays | Canonical contract create and edit form. |
 | `app-counterparty-contacts` | common | Common | Multi-person counterparty contacts viewer and inline CRUD manager. |
 | `app-counterparty-form` | common | Overlays | Canonical counterparty create and edit form. |
@@ -100,7 +92,6 @@ propsDoc / slotsDoc / childrenDoc / eventsDoc), API — из файла комп
 | `app-date-input` | common | Common | Fully custom-styled theme-aware Date Picker with interactive calendar popover, min/max bo… |
 | `app-detail-shell` | common | Layout | Shared skeleton of the entity detail views: top navigation bar (back button, entity switc… |
 | `app-directory-record-modal` | common | Common | Schema-driven modal form for creating and editing both simple (code, name, sortOrder) and… |
-| `app-directum-version-form` | common | Overlays | Mock Directum approval flow: remarks and field diff spawn the next document version (IR-0… |
 | `app-doc-library` | common | — | — |
 | `app-document-form` | common | Overlays | Canonical document create and edit form. |
 | `app-document-previewer` | common | Common | Встроенный просмотрщик документов без скачивания. |
@@ -113,21 +104,13 @@ propsDoc / slotsDoc / childrenDoc / eventsDoc), API — из файла комп
 | `app-entity-emblem` | common | Elements | Графический идентификатор сущности (иконка + семантический цветовой акцент) для заголовко… |
 | `app-entity-reminders` | common | Common | Embeddable contextual reminders widget for any system entity detail view (company, counte… |
 | `app-entity-selector` | common | Inputs | Searchable portal selector for large collections (tasks, employees, counterparties, contr… |
-| `app-episode-modal` | common | Common | Create/edit form for a season episode of an AVP object (poserial composition). |
 | `app-file-dropzone` | common | Common | Интерактивная область загрузки файлов (drag & drop + системный выбор файла) с отображение… |
 | `app-filter-bar` | common | Common | Toolbar with search input, N filter selects, optional reset button and trailing actions s… |
 | `app-form-grid` | common | Common | Two-column grid for modal form fields; collapses to one column below 640px. |
 | `app-gantt` | common | Views | 2D virtualized timeline Gantt chart supporting thousands of tasks and multi-year schedule… |
-| `app-help-panel` | common | Overlays | Online help panel (WP-14): one literary document per page identifier (ActiveView), stored… |
-| `app-holdback-form-modal` | common | Common | Create/edit holdback entry form for a right card (FR-27): control date, expiry date, usag… |
 | `app-input` | common | Inputs | Single-line text input field supporting labels, helpers, errors, and clear buttons. |
-| `app-integration-form-modal` | common | Overlays | Edit modal for integration process connection parameters: name, purpose, endpoint, authen… |
-| `app-integration-process-card` | common | Common | Canonical integration process card (WP-10): identity tile with the system icon, process n… |
-| `app-ip-card` | common | Common | Canonical IP object card for the registry «Карточки» mode: identity (checkbox, emblem, co… |
-| `app-ip-wizard-modal` | common | Overlays | Three-step wizard modal for creating and editing IP objects / AVP cards with live duplica… |
 | `app-kpi-strip` | common | Common | Responsive grid layout wrapper for KPI cards (app-metric-card), collapsing to 2 columns o… |
-| `app-licensor-report-modal` | common | Common | Licensor report generator (FR-29, EXP-30): period and contract report form selection, pre… |
-| `app-link` | common | Elements | Text link built on an anchor with a real href: an explicit href, or the app hash route pr… |
+| `app-link` | common | Elements | Text link with the canonical start / default / end slot API. |
 | `app-markdown` | common | Common | Canonical markdown renderer: headings, paragraphs, quotes, bullet / numbered lists, check… |
 | `app-material-icon` | common | Common | Material Symbols ligature icon (self-hosted variable font) with Google axes fill/weight/g… |
 | `app-material-icon-gallery` | common | Common | Material Symbols palette with search by name, category and tags; toolbar controls family,… |
@@ -137,7 +120,6 @@ propsDoc / slotsDoc / childrenDoc / eventsDoc), API — из файла комп
 | `app-menu-item` | common | Common | Declarative interactive menu entry used inside <app-menu> with support for icons, shortcu… |
 | `app-meta-grid` | common | Common | Label/value boxes in strip (1×N) or grid (2-column) layout, with mono and danger value va… |
 | `app-meta-item` | common | Common | Declarative meta field carrier for app-meta-grid. |
-| `app-method-form-modal` | common | Common | Create/edit usage method entry form for a right card (FR-04): usage method from the canon… |
 | `app-modal` | common | Overlays | Customizable modal dialog with backdrop blur, customizable sizes, header, and footer acti… |
 | `app-modal-portal` | common | Overlays | Fixed full-viewport portal overlay hosting modals, drawers, and popups while blocking bac… |
 | `app-money` | common | Common | Tabular-numeral currency formatting (RUB/USD/EUR) with full and short (K/M) formats. |
@@ -146,16 +128,9 @@ propsDoc / slotsDoc / childrenDoc / eventsDoc), API — из файла комп
 | `app-otp-input` | common | Common | 6-cell numeric OTP / TOTP input with mobile autofill (autocomplete="one-time-code"), mult… |
 | `app-page-header` | common | Layout | Standard page header with caption, subtitle, optional leading icon, and an actions zone o… |
 | `app-pagination` | common | Common | Pagination bar with smart page buttons, range summary, and mode-aware page-size presets f… |
-| `app-payment-card` | common | Common | Payment registry card (DR-09): contract royalties, state duties, author rewards with CBR … |
-| `app-payment-lifecycle-modal` | common | Common | Unified payment card & lifecycle modal (WP-15.T2): royalty accrual, CBR FX rate lock, art. |
-| `app-payment-list` | common | Common | Canonical Payment records list reused inside entity cards (WP-15.T3, DR-09 / FR-06 / FR-2… |
-| `app-payment-schedule-form-modal` | common | Common | Create/edit form for one stage of a contract payment / royalty schedule (DR-09, FR-30): s… |
 | `app-persona` | common | Common | Person representation: avatar (photo or initials on a colored tile), name, position/role … |
 | `app-pinnable-header` | common | Layout | Collapsible view header container that frees vertical screen space for tables and data gr… |
-| `app-predeal-modal` | common | Overlays | Interactive 5-axis Pre-Deal Simulator evaluating inbound/outbound authority, period & axi… |
 | `app-presence-icon` | common | Common | Presence status icon: a colored dot with the state glyph, the same geometry as the person… |
-| `app-product-card` | common | Common | Product & Merchandising registry card (DR-14, DR-02): production projects, trademark lice… |
-| `app-product-form-modal` | common | Common | Modal form for creating and editing production projects, trademark merchandising licenses… |
 | `app-progress-bar` | common | Common | Single-value or segmented progress bar with optional percentage label; sm/md heights. |
 | `app-project-attachments` | common | Common | File attachment control for time entries and expenses. |
 | `app-project-form` | common | Overlays | Canonical project create and edit form. |
@@ -167,19 +142,12 @@ propsDoc / slotsDoc / childrenDoc / eventsDoc), API — из файла комп
 | `app-recurrence-editor` | common | Common | Visual, human-friendly recurrence rule builder covering the full RFC 5545 specification (… |
 | `app-reminder-card` | common | Common | Canonical reminder card: status/priority chips with overdue and due-today badges, title b… |
 | `app-reminder-form` | common | Common | Modal form for creating and editing polymorphic reminders linked to any system entity. |
-| `app-report-card` | common | Common | Canonical report card of the registry view (WP-08): title with the status badge, schemati… |
-| `app-request-form-modal` | common | Common | Create/edit form for a Поручение (TaskRequest, FR-32): title, description, responsible, c… |
-| `app-rid-card` | common | Common | Emerging RID lifecycle card with two display modes: full (cards view, framed by the app-c… |
-| `app-rid-form-modal` | common | Overlays | Create/edit modal for emerging RIDs with multi-author selection, share percentage validat… |
-| `app-right-form-modal` | common | Common | Create/edit rights volume form with verbatim usage methods, territories, resources, quant… |
-| `app-rights-passport-modal` | common | Overlays | Evidentiary Rights Passport dialog for an IP object (WP-08.T5, FR-38, EXP-08): shows all … |
 | `app-search-input` | common | Common | Search input with a leading graphic slot, canonical sm/md/lg control scale, and focus wid… |
 | `app-section-card` | common | Common | Card container with header (caption, subtitle, actions slot) and body; optional collapsib… |
 | `app-segmented-switch` | common | Common | Compact segmented control for switching between mutually exclusive views, timeframes, or … |
 | `app-select` | common | Inputs | Custom dropdown select with indicator dots, keyboard navigation, and smooth popover. |
 | `app-split-button` | common | Common | Dual-action button combining a primary action trigger with a secondary options menu. |
 | `app-status-chip` | common | Common | Domain-driven status chip: resolves label and badge variant from central STATUS_TOKENS re… |
-| `app-supplement-form-modal` | common | Common | Create/edit form for an annex / additional agreement of a contract (FR-06, DR-06): number… |
 | `app-switch` | common | Inputs | Toggle switch for boolean settings and feature flags. |
 | `app-tab-item` | common | Common | A single tab inside an app-tabs strip. |
 | `app-table-column` | common | — | Declarative column config child of app-table-scroll: field / label / type (text, number, … |
@@ -195,8 +163,6 @@ propsDoc / slotsDoc / childrenDoc / eventsDoc), API — из файла комп
 | `app-toolbar` | common | Common | Row container for toolbar buttons and separators. |
 | `app-toolbar-button` | common | Common | Toolbar control with two types: normal (push button; behaves as a dropdown when its light… |
 | `app-toolbar-separator` | common | Common | Visual divider between toolbar buttons. |
-| `app-trademark-card` | common | Common | Trademark portfolio card displaying protected sign preview, FIPS status, MKTU classes, si… |
-| `app-trademark-form-modal` | common | Common | Create/edit modal for trademarks reading dynamic sign types from trademark_sign_types dir… |
 | `app-header` | layout | Layout | Top header bar with breadcrumbs, live search, quick notification badge, and primary actio… |
 | `app-sidebar` | layout | Layout | Collapsible navigation sidebar composed declaratively with <app-sidebar-group> and <app-s… |
 | `app-sidebar-group` | layout | Layout | Collapsible navigation group container for <app-sidebar> supporting smooth CSS collapse a… |
@@ -206,69 +172,42 @@ propsDoc / slotsDoc / childrenDoc / eventsDoc), API — из файла комп
 | `app-project-progress` | dashboard | Dashboard | Portfolio progress tracker displaying completion bars, task ratios, and click-to-open pro… |
 | `app-access-control` | views | Views | Domain → Noun → Verb RBAC constructor with Application Roles, Project-Type × Project-Role… |
 | `app-auth` | views | Views | Hybrid Authentication Flow view: local credentials with visibility toggle & password mana… |
-| `app-author-detail` | views | Views | Detailed author card with 152-FZ PII masking, № 319/241 compliance, linked RIDs, contract… |
-| `app-authors` | views | Views | Authors & creators registry with 152-FZ PII RBAC masking, tax residency, and № 319/241 co… |
-| `app-avp-detail` | views | Views | Detailed intellectual property / AVP card displaying identifiers, compliance flags, and l… |
 | `app-blog` | views | Views | Employee corporate blog supporting Markdown authoring with live split preview, formatting… |
 | `app-calendar` | views | Views | Planning & Resource Calendar hub supporting Schedule (Month/Week/Day with production holi… |
-| `app-chain-report` | views | Views | Portfolio Chain-of-Title Completeness & Health Report (WP-06.T4; FR-05, FR-06, EXP-01, EX… |
-| `app-clearance` | views | Views | Upcoming-broadcasts grid with pre-broadcast clearance verdicts by rights (FR-27, IR-12). |
 | `app-companies` | views | Views | Directory of group legal entities, tax requisites, leadership, and linked projects/contra… |
 | `app-company-detail` | views | Views | Карточка компании: реквизиты, руководитель, штат, проекты, договоры, счета, привязанные ф… |
-| `app-consolidation-report` | views | Views | Consolidated Group Report with Elimination of Intra-Group Turnover (WP-07.T4; FR-43, FR-4… |
 | `app-contacts` | views | Views | Unified contact persons directory across all counterparties with cards and table views, r… |
 | `app-contract-detail` | views | Views | Отдельная страница договора: финансовое исполнение, реквизиты сторон, процедура выставлен… |
 | `app-contracts` | views | Views | Contracts registry linking internal companies, counterparties, projects, owners, and budg… |
 | `app-counterparties` | views | Views | CRM directory for clients, vendors, partners, and contractors with ratings and contract s… |
 | `app-counterparty-detail` | views | Views | Отдельная страница контрагента: реквизиты, контакты, финансовые показатели, договоры, свя… |
 | `app-dashboard` | views | Views | Executive project management dashboard combining KPI metric cards, velocity/status/priori… |
-| `app-data-grid` | views | Views | Universal declarative enterprise data grid composed with <app-data-grid-column>, supporti… |
+| `app-data-grid` | views | Views | Universal declarative enterprise data grid composed with <app-data-grid-column>, featurin… |
 | `app-design-tokens` | views | Views | Live CSS custom property reference: token swatches grouped by category (backgrounds, text… |
 | `app-directories` | views | Views | Unified master-detail workbench for administering all grouped reference directories and c… |
 | `app-documents` | views | Views | Корпоративная библиотека документов: загрузка файлов с диска, предпросмотр изображений и … |
 | `app-employee-detail` | views | Views | Отдельная страница сотрудника: профиль, ставка, загрузка в проектах по ролям, назначенные… |
 | `app-employees` | views | Views | Employee directory with card/table switch, department & company filters, rates, and workl… |
-| `app-fees` | views | Views | State Duty Registry (WP-05.T4; FR-46, FR-08): the Роспатент and Росреестр fee catalog wit… |
-| `app-flow-report` | views | Views | Rights flow report generator (WP-08.T1): the FR-17 «Поток прав» analytical report by comp… |
-| `app-import` | views | Views | Batch Excel/CSV migration and duplicate detection wizard for historical rights registries. |
-| `app-integration-detail` | views | Views | Integration process detail shell with connection config, KPI board, field mapping, per-pr… |
-| `app-integrations` | views | Views | Integration Center: process cards with KPI boards opening per-process pages, plus the ide… |
-| `app-intersections` | views | Views | Cross-company rights collision control (double exclusive, over-limit, chain gap). |
+| `app-interface-settings` | views | — | — |
 | `app-kanban` | views | Views | Full-featured agile Kanban board with 5 workflow columns and drag-and-drop support. |
 | `app-knowledge-base` | views | Views | База знаний по проектам и компаниям: архитектурные решения, регламенты, разборы инциденто… |
-| `app-law-profiles` | views | Views | Managed legal profiles directory: versioned rule packs per jurisdiction and effective dat… |
 | `app-material-icons` | views | Views | Material Symbols palette page: every ligature glyph of the self-hosted variable fonts (39… |
-| `app-notifications` | views | Views | Control Notification Delivery Journal (WP-05.T3; FR-07, EXP-27): mock warn-window and esc… |
-| `app-payments` | views | Views | Unified Payments Registry (WP-15.T1–T2, #/payments): royalties, state duties, and author … |
-| `app-product-detail` | views | Views | Product & Merchandising detail card (WP-16.T2, DR-14): Overview, Chain of Title checklist… |
-| `app-products` | views | Views | Products & Merchandising registry (WP-16.T2, DR-14): production projects, trademark licen… |
 | `app-profile-settings` | views | Views | User profile settings page in the interface-settings layout: user card, language option c… |
 | `app-project-chat` | views | Views | Внутренний чат сотрудников с разделением по каналам внутри проектов (создание, архивирова… |
 | `app-project-detail` | views | Views | Dedicated single-project page with project overview, team management grouped by project r… |
 | `app-projects` | views | Views | Projects portfolio list with cards/table toggle, budgets, role summary, and navigation to… |
-| `app-registry` | views | Views | Unified registry of intellectual property objects (AVP, software, phonograms) for the CTV… |
 | `app-reminder-detail` | views | Views | Отдельная страница напоминания: связанные объекты системы, расписание RFC 5545 и следующи… |
 | `app-reminders` | views | Views | Workspace Reminders Center with polymorphic linking to any entity, directory-driven recur… |
-| `app-report-registry` | views | Views | Card registry of the System reports (WP-08): available report cards with schematic miniat… |
-| `app-request-detail` | views | Views | Canonical Поручение detail page: status/priority badges, due/responsible/controller/remin… |
-| `app-requests` | views | Views | Поручения (TaskRequest, FR-32): control planning list with responsible, controller, prior… |
-| `app-rid-detail` | views | Views | Emerging RID detail shell with registration data, authors and shares, protection decision… |
-| `app-rids` | views | Views | Emerging RIDs lifecycle 4-stage Kanban and registry view with author share validation, ov… |
-| `app-right-detail` | views | Views | Detailed right card showing license terms, verbatim contract clauses, consumption ledger,… |
-| `app-rights` | views | Views | Rights registry: inbound/outbound volumes with flow, license, company, counterparty, meth… |
 | `app-settings` | views | Views | Full workspace personalization hub: Dark/Light theme toggle, 5 accent color themes, densi… |
 | `app-storybook` | views | Views | In-app design system explorer showcasing all Lit web components, interactive stories, and… |
 | `app-task-detail` | views | Views | Dedicated Task Detail view unifying full task history: logged time entries, linked expens… |
 | `app-task-grid` | views | Views | The task table view: canonical skeleton (page header, Standard/Compact density segmented … |
-| `app-trademark-detail` | views | Views | Trademark detail shell with protected sign preview, FIPS metadata, similar filings monito… |
-| `app-trademarks` | views | Views | Trademark portfolio management with MKTU classes, FIPS status, renewal dates, and state f… |
-| `app-violations` | views | Views | Post-factum audit registry of BroadView/VOD broadcast facts against rights (FR-28, WP-10.… |
 
 ---
 
-## 4. Группа `common` (138)
+## 4. Группа `common` (104)
 
-### Common (90)
+### Common (68)
 
 #### `app-action-row` — `AppActionRow`
 
@@ -307,18 +246,6 @@ One saved AI analysis summary for a task: author, model and date header, overvie
 |---|---|---|
 | `delete-summary` | `{ id: string }` | Fires from the delete action of the summary card |
 | `add-subtask` | `{ title: string }` | Fires when a suggested subtask is added to the owning task |
-
-#### `app-author-card` — `AppAuthorCard`
-
-`src/components/common/app-author-card/`
-
-Author card with 152-FZ PII masking, tax residency, compliance #319/241 status, and RID/contract counters.
-
-| Property | Type / default | Description |
-|---|---|---|
-| `row` | AuthorCardRow | null, default `null` | — |
-| `canEdit` | boolean, default `false` | — |
-| `canDelete` | boolean, default `false` | — |
 
 #### `app-avatar` — `AppAvatar`
 
@@ -500,22 +427,6 @@ A grid of entity cards built from a per-view template. The card content is produ
 | `page-size-change` | `{ page: number, pageSize: number, totalItems: number }` | Fires when the page size is changed |
 | `card-click` | `{ item: Record<string, unknown> }` | Fires when a card is clicked; carries the card data row |
 
-#### `app-chain-diagram` — `AppChainDiagram`
-
-`src/components/common/app-chain-diagram/`
-
-Interactive layered Graph + Tree-Table diagram displaying full IP chain of title (Author → RID → Contract → Holder → Right → Company) and component gaps.
-
-| Property | Type / default | Description |
-|---|---|---|
-| `report` | ChainOfTitleReport | null, default `null` | Computed ChainOfTitleReport built by buildChainOfTitleForObject |
-| `compact` | boolean, default `false` | Hides complex object components breakdown when compact mode is active |
-| `objectId` | String, default `''` | — |
-
-| Event | Detail | Description |
-|---|---|---|
-| `chain-navigate` | `{ entityType, entityId }` | Fired when the user clicks any node, edge, or table action link |
-
 #### `app-code-editor` — `AppCodeEditor`
 
 `src/components/common/app-code-editor/`
@@ -627,24 +538,6 @@ A two-column grid of context source chips with an inner scrollbar. items carries
 | `items` | ContextChipData[], default `[]` | ContextChipData[] — key, kind, id, title, reason, selected |
 | `mode` | 'select' | 'display', default `'display'` | select = toggleable picker chips; display = read-only chips with open action |
 
-#### `app-contract-card` — `AppContractCard`
-
-`src/components/common/app-contract-card/`
-
-Входящая исключительная лицензия на эфир, кабель и OTT (SVOD/AVOD).
-
-| Property | Type / default | Description |
-|---|---|---|
-| `contract` | Contract | null, default `null` | Contract record (null renders nothing) |
-| `can-edit` | boolean, default `false` | Shows the edit action in the footer |
-| `can-delete` | boolean, default `false` | Shows the delete action in the footer |
-
-| Event | Detail | Description |
-|---|---|---|
-| `open-contract` | `{ contract: Contract }` | Fires on the number link and the open footer button |
-| `edit-contract` | `{ contract: Contract }` | Fires on the edit footer button (can-edit) |
-| `delete-contract` | `{ contract: Contract }` | Fires on the delete footer button (can-delete) |
-
 #### `app-counterparty-contacts` — `AppCounterpartyContacts`
 
 `src/components/common/app-counterparty-contacts/`
@@ -674,15 +567,18 @@ Universal declarative column configuration element (<app-data-grid-column>) for 
 |---|---|---|
 | `field` | string, default `''` | Property name or dot-path in each row object |
 | `caption` | string, default `''` | Column header text (falls back to header or field) |
-| `hidden` | — | Hides the column initially while keeping it toggleable in the column menu |
+| `hidden` | — | Hides the column initially while keeping it toggleable in the column settings popover |
 | `resizable` | boolean, default `true` | Enables drag-to-resize handle on the column header (use resizable="false" to lock width) |
-| `sortable` | boolean, default `false` | Allows sorting by clicking the header; grouped columns sort automatically first |
-| `groupable` | boolean, default `false` | Allows grouping by this column via toolbar selector or drag-to-group bar |
+| `sortable` | boolean, default `true` | Allows sorting by clicking the header (default true; pass sortable="false" to disable) |
+| `groupable` | boolean, default `true` | Allows grouping by dragging to the dropbar or clicking the header group icon (default true; pass groupable="false" to disable) |
 | `reorderable` | boolean, default `true` | Allows drag reordering of the column header |
 | `hideable` | boolean, default `true` | Controls whether the column appears in the Columns visibility popover |
-| `exportable` | boolean, default `true` | Controls whether the column is included when exporting CSV |
+| `exportable` | boolean, default `true` | Controls whether the column is included when exporting |
 | `align` | 'left' | 'center' | 'right', default `'left'` | Horizontal cell & header alignment: left \| center \| right |
-| `cellType` | DataGridCellType, default `'text'` | Built-in formatter preset (text \| key \| title \| status \| priority \| assignee \| dates \| progress \| tags \| badge) |
+| `cellType` | DataGridCellType, default `'text'` | Built-in formatter preset (text \| key \| title \| status \| priority \| assignee \| dates \| progress \| tags \| badge \| actions) |
+| `totalFunction` | String | Aggregate function for footer totals (attribute total-function): count \| sum \| avg \| min \| max |
+| `showTotals` | boolean, default `false` | Displays the computed aggregate in grid-footer when total-function is set (attribute show-totals) |
+| `totalFormatter` | Object | Custom formatter (value, fn) => string for the footer total value |
 | `template` | Object | JS callback (row, value) => TemplateResult \| string \| number; alternatively pass an HTML <template> child using {{field}} / {{value}} placeholders |
 | `sortValue` | Object | Custom comparator value extractor (row, value) => string \| number |
 | `groupFormatter` | Object | Custom group header label formatter (value) => string |
@@ -852,20 +748,6 @@ Embeddable contextual reminders widget for any system entity detail view (compan
 | `entity-id` | string, default `''` | Target entity record identifier |
 | `columns` | number, default `1` | Number of card columns in the list; 2 is used where the section spans the full page width (contract, counterparty, employee, company detail pages) |
 
-#### `app-episode-modal` — `AppEpisodeModal`
-
-`src/components/common/app-episode-modal/`
-
-Create/edit form for a season episode of an AVP object (poserial composition).
-
-| Property | Type / default | Description |
-|---|---|---|
-| `open` | boolean, default `false` | — |
-| `objectId` | string, default `''` | — |
-| `episode` | IpEpisode | null, default `null` | — |
-
-**Events:** `close`, `saved`
-
 #### `app-file-dropzone` — `AppFileDropzone`
 
 `src/components/common/app-file-dropzone/`
@@ -952,64 +834,6 @@ Two-column grid for modal form fields; collapses to one column below 640px. Slot
 | `app-checkbox` | Checkbox child |
 | `app-switch` | Toggle switch child |
 
-#### `app-holdback-form-modal` — `AppHoldbackFormModal`
-
-`src/components/common/app-holdback-form-modal/`
-
-Create/edit holdback entry form for a right card (FR-27): control date, expiry date, usage method, territory and resource from the canonical directories, note. Save routes through store.addHoldback / store.updateHoldback with RBAC rights:right:edit.
-
-| Property | Type / default | Description |
-|---|---|---|
-| `open` | boolean, default `false` | Modal visibility |
-| `right-id` | string, default `''` | Target right id for the store save call |
-| `entry` | HoldbackEntry | null, default `null` | Existing HoldbackEntry for edit mode (null = create) |
-
-| Event | Detail | Description |
-|---|---|---|
-| `saved` | `{ rightId: string, entry: HoldbackEntry }` | Fires after a successful store.addHoldback / store.updateHoldback |
-| `close` | `—` | Re-dispatched composed from the host when open transitions to false, so the owning view resets its open flag (the portal-mounted app-modal close does not reach the consumer) |
-
-#### `app-integration-process-card` — `AppIntegrationProcessCard`
-
-`src/components/common/app-integration-process-card/`
-
-Canonical integration process card (WP-10): identity tile with the system icon, process name and system/subtitle line, online status badge, six compact KPI cards pinned to the bottom above the footer. Footer actions — open page, sync pending, stub on/off, stop/restart — are delegated to the consumer as events, gated by the can-manage flag.
-
-| Property | Type / default | Description |
-|---|---|---|
-| `process` | IntegrationProcess | null, default `null` | IntegrationProcess record (null renders nothing) |
-| `can-manage` | boolean, default `false` | Shows the management actions in the footer (RBAC rights:integration:manage) |
-
-| Event | Detail | Description |
-|---|---|---|
-| `open-process` | `{ process: IntegrationProcess }` | Fires on the open footer button |
-| `sync-process` | `{ process: IntegrationProcess }` | Fires on the sync pending footer button (can-manage, not stopped) |
-| `toggle-stub` | `{ process: IntegrationProcess }` | Fires on the stub on/off footer button (can-manage, stub, not stopped) |
-| `stop-process` | `{ process: IntegrationProcess }` | Fires on the stop/restart footer button (can-manage) |
-
-#### `app-ip-card` — `AppIpCard`
-
-`src/components/common/app-ip-card/`
-
-Canonical IP object card for the registry «Карточки» mode: identity (checkbox, emblem, code, names), type and status badges, year/producer/company/holder meta grid, rights and expiry stats, episodes badge, completeness bar with FR-34 colors. Footer carries the canon actions — open, edit, assign right, delete — delegated to the consumer as events, gated by RBAC flags.
-
-| Property | Type / default | Description |
-|---|---|---|
-| `row` | IpCardRow | null, default `null` | IpCardRow: IP object plus computed stats (companyName, rights counts, minExpiryDays, completenessPercent) (null renders nothing) |
-| `selected` | boolean, default `false` | Checkbox state of the card row |
-| `can-edit` | boolean, default `false` | Shows the edit (wizard) action in the footer |
-| `can-create-right` | boolean, default `false` | Shows the assign-right action in the footer |
-| `can-delete` | boolean, default `false` | Shows the delete action in the footer |
-| `hide-select` | boolean, default `false` | Hides the selection checkbox (embedded card usage) |
-
-| Event | Detail | Description |
-|---|---|---|
-| `select` | `{ row: IpCardRow, checked: boolean }` | Fires when the card checkbox toggles |
-| `open-object` | `{ row: IpCardRow }` | Fires on the name link and the open footer button |
-| `edit-object` | `{ row: IpCardRow }` | Fires on the edit footer button (can-edit) |
-| `create-right` | `{ row: IpCardRow }` | Fires on the assign-right footer button (can-create-right) |
-| `delete-object` | `{ row: IpCardRow }` | Fires on the delete footer button (can-delete) |
-
 #### `app-kpi-strip` — `AppKpiStrip`
 
 `src/components/common/app-kpi-strip/`
@@ -1028,21 +852,6 @@ Responsive grid layout wrapper for KPI cards (app-metric-card), collapsing to 2 
 | Child element | Role |
 |---|---|
 | `app-metric-card` | KPI card child rendered as a grid cell of the strip (label, value, trend, sparkline) |
-
-#### `app-licensor-report-modal` — `AppLicensorReportModal`
-
-`src/components/common/app-licensor-report-modal/`
-
-Licensor report generator (FR-29, EXP-30): period and contract report form selection, preview of shows by resource and remaining quantitative limits with royalty accrued by the engine, CSV export stub, and report generation through store.generateLicensorReport (RBAC finance:contract:edit) which registers the deadline as a control calendar event.
-
-| Property | Type / default | Description |
-|---|---|---|
-| `open` | boolean, default `false` | Modal visibility |
-| `contract-id` | string, default `''` | Target contract id for preview and generation |
-
-| Event | Detail | Description |
-|---|---|---|
-| `close` | `—` | Re-dispatched composed from the host when open transitions to false, so the owning view resets its open flag (the portal-mounted app-modal close does not reach the consumer) |
 
 #### `app-markdown` — `AppMarkdown`
 
@@ -1190,7 +999,7 @@ Label/value boxes in strip (1×N) or grid (2-column) layout, with mono and dange
 |---|---|---|
 | `items` | MetaItem[], default `[]` | Meta field definitions (label + value, mono / danger variants, title tooltip, link { label, onClick }) |
 | `columns` | number, default `3` | Number of columns in the grid |
-| `layout` | 'strip' | 'grid', default `'strip'` | Rendering style: strip / grid |
+| `layout` | 'strip' | 'grid', default `'strip'` | Rendering style: strip / grid / inline |
 
 | Slot | Content |
 |---|---|
@@ -1218,23 +1027,6 @@ Declarative meta field carrier for app-meta-grid. Renders nothing; the parent co
 | `start` | Graphic element rendered before the field value in the parent box (SVG, material icon) |
 | `(default)` | Fallback value text used when the value property is omitted |
 | `end` | Graphic element rendered after the field value in the parent box (SVG, material icon) |
-
-#### `app-method-form-modal` — `AppMethodFormModal`
-
-`src/components/common/app-method-form-modal/`
-
-Create/edit usage method entry form for a right card (FR-04): usage method from the canonical directory and the verbatim contract wording. Save routes through store.addRightMethod / store.updateRightMethod with RBAC rights:right:edit.
-
-| Property | Type / default | Description |
-|---|---|---|
-| `open` | boolean, default `false` | Modal visibility |
-| `right-id` | string, default `''` | Target right id for the store save call |
-| `entry` | RightMethodEntry | null, default `null` | Existing RightMethodEntry for edit mode (null = create) |
-
-| Event | Detail | Description |
-|---|---|---|
-| `saved` | `{ rightId: string, entry: RightMethodEntry }` | Fires after a successful store.addRightMethod / store.updateRightMethod |
-| `close` | `—` | Re-dispatched composed from the host when open transitions to false, so the owning view resets its open flag (the portal-mounted app-modal close does not reach the consumer) |
 
 #### `app-money` — `AppMoney`
 
@@ -1319,67 +1111,6 @@ Pagination bar with smart page buttons, range summary, and mode-aware page-size 
 | `page-change` | `{ page: number }` | Fires when the page changes |
 | `page-size-change` | `{ pageSize: number, layoutMode: PaginationLayoutMode }` | Fires when the page size changes |
 
-#### `app-payment-card` — `AppPaymentCard`
-
-`src/components/common/app-payment-card/`
-
-Payment registry card (DR-09): contract royalties, state duties, author rewards with CBR FX, art. 148/231 taxes, compliance № 319/241, and 1C queue.
-
-| Property | Type / default | Description |
-|---|---|---|
-| `row` | PaymentCardRow | null, default `null` | — |
-| `canEdit` | boolean, default `false` | — |
-| `canDelete` | boolean, default `false` | — |
-
-#### `app-payment-lifecycle-modal` — `AppPaymentLifecycleModal`
-
-`src/components/common/app-payment-lifecycle-modal/`
-
-Unified payment card & lifecycle modal (WP-15.T2): royalty accrual, CBR FX rate lock, art. 148/231 NK RF VAT agent & withholding net calculation, compliance № 319/241 gate, and idempotent 1C:ZUP / 1C:NMA dispatch.
-
-| Property | Type / default | Description |
-|---|---|---|
-| `open` | Boolean, default `false` | Modal visibility |
-| `payment` | Payment | null, default `null` | Existing Payment record for edit/lifecycle transitions (null = create) |
-| `preset-contract-id` | String, default `''` | Optional contract id prefill on create |
-| `preset-author-id` | String, default `''` | Optional author id prefill on create |
-| `preset-object-id` | String, default `''` | Optional IP object id prefill on create |
-
-| Event | Detail | Description |
-|---|---|---|
-| `saved` | `{ payment: Payment }` | Dispatched after saving payment changes to the store |
-| `close` | `—` | Re-dispatched composed when open transitions to false |
-
-#### `app-payment-list` — `AppPaymentList`
-
-`src/components/common/app-payment-list/`
-
-Canonical Payment records list reused inside entity cards (WP-15.T3, DR-09 / FR-06 / FR-24).
-
-| Property | Type / default | Description |
-|---|---|---|
-| `payments` | Payment[], default `[]` | Payment[] to render (the registry shape: type, status, currency, FX, compliance, 1С queue) |
-| `can-edit` | boolean, default `false` | Show the lifecycle action column; every action is additionally gated by the per-company finance/rights rights |
-| `show-recipient` | boolean, default `false` | Show the recipient column; an author recipient links to the author card |
-| `show-contract` | boolean, default `false` | Show the contract column with a link to the contract card |
-
-#### `app-payment-schedule-form-modal` — `AppPaymentScheduleFormModal`
-
-`src/components/common/app-payment-schedule-form-modal/`
-
-Create/edit form for one stage of a contract payment / royalty schedule (DR-09, FR-30): stage label, amount, currency, due date, paid flag. Save routes through store.addPaymentScheduleEntry / store.updatePaymentScheduleEntry with RBAC finance:contract:edit.
-
-| Property | Type / default | Description |
-|---|---|---|
-| `open` | boolean, default `false` | Modal visibility |
-| `contract-id` | string, default `''` | Target contract id for the store save call |
-| `entry` | PaymentScheduleEntry | null, default `null` | Existing PaymentScheduleEntry for edit mode (null = create) |
-
-| Event | Detail | Description |
-|---|---|---|
-| `saved` | `{ contractId: string, entry: PaymentScheduleEntry }` | Fires after a successful store.addPaymentScheduleEntry / store.updatePaymentScheduleEntry |
-| `close` | `—` | Re-dispatched composed from the host when open transitions to false, so the owning view resets its open flag |
-
 #### `app-persona` — `AppPersona`
 
 `src/components/common/app-persona/`
@@ -1420,34 +1151,6 @@ Presence status icon: a colored dot with the state glyph, the same geometry as t
 | `color` | — | Dot fill override; defaults to the presence token color |
 | `ariaLabel` | — | Accessible name override; defaults to the presence label |
 | `showOverflowTooltip` | — | Native tooltip with the presence label (default true) |
-
-#### `app-product-card` — `AppProductCard`
-
-`src/components/common/app-product-card/`
-
-Product & Merchandising registry card (DR-14, DR-02): production projects, trademark licenses, approved print runs, and chain-of-title checklist health.
-
-| Property | Type / default | Description |
-|---|---|---|
-| `row` | ProductCardRow | null, default `null` | — |
-| `canEdit` | boolean, default `false` | — |
-| `canDelete` | boolean, default `false` | — |
-
-#### `app-product-form-modal` — `AppProductFormModal`
-
-`src/components/common/app-product-form-modal/`
-
-Modal form for creating and editing production projects, trademark merchandising licenses, linked entities, and chain-of-title checklists.
-
-| Property | Type / default | Description |
-|---|---|---|
-| `open` | Boolean, default `false` | — |
-| `product` | Product | null, default `null` | — |
-| `presetObjectId` | String, default `''` | — |
-| `presetCompanyId` | String, default `''` | — |
-| `presetTrademarkId` | String, default `''` | — |
-
-**Events:** `close`, `saved`
 
 #### `app-progress-bar` — `AppProgressBar`
 
@@ -1591,73 +1294,6 @@ Modal form for creating and editing polymorphic reminders linked to any system e
 | `close` | `—` | Fires when the form is dismissed without saving |
 | `saved` | `{ reminder: Reminder }` | Fires after a successful save with the stored reminder |
 
-#### `app-report-card` — `AppReportCard`
-
-`src/components/common/app-report-card/`
-
-Canonical report card of the registry view (WP-08): title with the status badge, schematic miniature of the report form, description, footer pinned to the bottom. The open action is delegated to the consumer as the open-report event; a planned report shows the plan hint in the footer.
-
-| Property | Type / default | Description |
-|---|---|---|
-| `report` | ReportCardDef | null, default `null` | ReportCardDef record (null renders nothing) |
-
-| Event | Detail | Description |
-|---|---|---|
-| `open-report` | `{ report: ReportCardDef }` | Fires on the open footer button (available report) |
-
-#### `app-request-form-modal` — `AppRequestFormModal`
-
-`src/components/common/app-request-form-modal/`
-
-Create/edit form for a Поручение (TaskRequest, FR-32): title, description, responsible, controller, priority, start/due dates, activity kind from the DICT_REQUEST_ACTIVITY directory, optional link to any system object. Save routes through store.addTaskRequest / store.updateTaskRequest with RBAC rights:request:*.
-
-| Property | Type / default | Description |
-|---|---|---|
-| `open` | boolean, default `false` | Modal visibility |
-| `request` | TaskRequest | null, default `null` | Existing TaskRequest for edit mode (null = create) |
-| `owner-company-id` | string, default `''` | Target company id for the store save call in create mode |
-
-| Event | Detail | Description |
-|---|---|---|
-| `saved` | `{ request: TaskRequest }` | Fires after a successful store.addTaskRequest / store.updateTaskRequest |
-| `close` | `—` | Re-dispatched composed from the host when open transitions to false, so the owning view resets its open flag |
-
-#### `app-rid-card` — `AppRidCard`
-
-`src/components/common/app-rid-card/`
-
-Emerging RID lifecycle card with two display modes: full (cards view, framed by the app-cards-table shell) and compact (kanban columns).
-
-| Property | Type / default | Description |
-|---|---|---|
-| `rid` | RidRecord | null, default `null` | — |
-| `canEdit` | boolean, default `false` | — |
-| `canDelete` | boolean, default `false` | — |
-
-#### `app-right-form-modal` — `AppRightFormModal`
-
-`src/components/common/app-right-form-modal/`
-
-Create/edit rights volume form with verbatim usage methods, territories, resources, quantitative limit, and double-exclusivity collision confirmation. The verbatim method rows editor renders in create mode only — in edit mode usage methods are managed in the right card via app-method-form-modal, and the mandatory-field validation runs on the draft → confirmed transition (store.approveRight).
-
-| Property | Type / default | Description |
-|---|---|---|
-| `open` | boolean, default `false` | — |
-| `right` | Right | null, default `null` | — |
-| `presetObjectId` | string, default `''` | — |
-| `presetContractId` | string, default `''` | — |
-| `presetCompanyId` | string, default `''` | — |
-| `presetDirection` | FlowDirection | '', default `''` | — |
-| `presetExclusivity` | boolean | undefined, default `undefined` | — |
-| `presetPeriodStart` | string, default `''` | — |
-| `presetPeriodEnd` | string, default `''` | — |
-| `presetMethodIds` | string[], default `[]` | — |
-| `presetTerritories` | string[], default `[]` | — |
-| `presetResources` | string[], default `[]` | — |
-| `presetLimit` | number | undefined, default `undefined` | — |
-
-**Events:** `close`, `saved`
-
 #### `app-search-input` — `AppSearchInput`
 
 `src/components/common/app-search-input/`
@@ -1793,23 +1429,6 @@ Domain-driven status chip: resolves label and badge variant from central STATUS_
 | `appearance` | 'soft' | 'solid' | 'outline', default `'soft'` | Rendering style: soft fill / solid / outline |
 | `dot` | boolean, default `false` | Shows a leading status dot |
 
-#### `app-supplement-form-modal` — `AppSupplementFormModal`
-
-`src/components/common/app-supplement-form-modal/`
-
-Create/edit form for an annex / additional agreement of a contract (FR-06, DR-06): number, title, signed date, status. Save routes through store.addSupplement / store.updateSupplement with RBAC finance:contract:edit; imported supplements are read-only and the modal refuses to save them.
-
-| Property | Type / default | Description |
-|---|---|---|
-| `open` | boolean, default `false` | Modal visibility |
-| `contract-id` | string, default `''` | Target contract id for the store save call |
-| `supplement` | ContractSupplement | null, default `null` | Existing ContractSupplement for edit mode (null = create) |
-
-| Event | Detail | Description |
-|---|---|---|
-| `saved` | `{ contractId: string, supplement: ContractSupplement }` | Fires after a successful store.addSupplement / store.updateSupplement |
-| `close` | `—` | Re-dispatched composed from the host when open transitions to false, so the owning view resets its open flag |
-
 #### `app-tab-item` — `AppTabItem`
 
 `src/components/common/app-tab-item/`
@@ -1843,11 +1462,11 @@ Scrollable table shell with sticky sortable headers, zebra striping, inactive-ro
 | `rows` | Record<string, unknown>[], default `[]` | Array of row objects rendered by the table |
 | `sort-by` | string, default `''` | Field name currently used for sorting (arrow shown on its header) |
 | `sort-dir` | SortDirection, default `'asc'` | Current sort direction: asc / desc |
-| `active-key` | string, default `'isActive'` | Row property holding the active flag; rows explicitly set to false render as is-inactive, rows without the property are active |
+| `active-key` | string, default `'isActive'` | Row property holding the active flag; falsy rows render as is-inactive |
 | `empty-title` | string, default `''` | Title passed to the compact empty state when rows is empty |
 | `sortBy` | string, default `''` | Field name currently used for sorting (attribute form sort-by; arrow shown on its header) |
 | `sortDir` | SortDirection, default `'asc'` | Current sort direction asc / desc (attribute form sort-dir) |
-| `activeKey` | string, default `'isActive'` | Row property holding the active flag, default isActive (attribute form active-key); rows explicitly set to false render as is-inactive, rows without the property are active |
+| `activeKey` | string, default `'isActive'` | Row property holding the active flag, default isActive (attribute form active-key); falsy rows render as is-inactive |
 | `emptyTitle` | string, default `''` | Title passed to the compact empty state when rows is empty (attribute form empty-title) |
 | `locale` | string, default `'ru-RU'` | Locale used for number formatting (t.common.locale) |
 | `striped` | boolean, default `false` | Enables alternating row background coloring (zebra striping) |
@@ -1996,31 +1615,6 @@ Visual divider between toolbar buttons. It carries its own canonical size (xs / 
 |---|---|---|
 | `size` | ButtonSize, default `'md'` | Canonical control scale of the line: xs / sm / md / lg; a parent app-toolbar translates its row size into this attribute |
 
-#### `app-trademark-card` — `AppTrademarkCard`
-
-`src/components/common/app-trademark-card/`
-
-Trademark portfolio card displaying protected sign preview, FIPS status, MKTU classes, similar filings risk badge, and quick actions.
-
-| Property | Type / default | Description |
-|---|---|---|
-| `row` | TrademarkCardRow | null, default `null` | — |
-| `canEdit` | boolean, default `false` | — |
-| `canDelete` | boolean, default `false` | — |
-
-#### `app-trademark-form-modal` — `AppTrademarkFormModal`
-
-`src/components/common/app-trademark-form-modal/`
-
-Create/edit modal for trademarks reading dynamic sign types from trademark_sign_types directory with MKTU classes and live sign preview.
-
-| Property | Type / default | Description |
-|---|---|---|
-| `open` | boolean, default `false` | — |
-| `trademark` | Trademark | null, default `null` | — |
-
-**Events:** `close`, `saved`
-
 ### Elements (4)
 
 #### `app-button` — `AppButton`
@@ -2069,14 +1663,13 @@ Interactive button with multiple semantic variants, sizes, and states. Canonical
 
 `src/components/common/app-link/`
 
-Text link built on an anchor with a real href: an explicit href, or the app hash route property. Inline element, content aligned to the left edge by default; the canonical start / default / end slot API keeps graphics centered on the vertical axis.
+Text link with the canonical start / default / end slot API. Renders an anchor when href is set, a button-style link otherwise.
 
 | Property | Type / default | Description |
 |---|---|---|
-| `href` | string, default `''` | Link target; the anchor renders with this href |
-| `route` | string, default `''` | App hash route ('avp-detail/ip-12') → real '#/view/id' href; navigable by keyboard, middle-click and history |
+| `href` | string, default `''` | Link target; with href the element renders as an anchor |
 | `target` | string, default `''` | Anchor target (_blank adds rel="noopener noreferrer") |
-| `variant` | LinkVariant, default `'primary'` | Visual style: default, primary, secondary, danger |
+| `variant` | LinkVariant, default `'primary'` | Visual style: primary, secondary, danger |
 | `size` | LinkSize, default `'md'` | Font scale sm / md / lg from the canonical control tokens |
 | `disabled` | boolean, default `false` | Blocks activation and dims the link |
 | `ariaLabel` | string, default `''` | Accessible name (aria-label); falls back to title when empty |
@@ -2393,8 +1986,7 @@ Shared skeleton of the entity detail views: top navigation bar (back button, ent
 | `hero-sub` | Secondary hero line (vendor and user, description, tags) |
 | `hero-side` | Control placed to the right of the hero identity (status select) |
 | `kpi` | KPI cells rendered inside the bordered KPI strip |
-| `context` | Meta boxes rendered inside the context grid (the panel renders only when content is slotted) |
-| `overview-footer` | Strip at the bottom of the overview card (e.g. app-meta-grid panel, limit summary) |
+| `context` | Meta boxes rendered inside the context grid |
 
 | Child element | Role |
 |---|---|
@@ -2460,7 +2052,7 @@ Collapsible view header container that frees vertical screen space for tables an
 | `collapsed-actions` | Quick action buttons shown on the right of the collapsed bar |
 | `pinned-actions` | Controls rendered in the top-right overlay row of the pinned header, next to the ghost pin toggle — put the page-header actions here so they share that row and cost no extra vertical space |
 
-### Overlays (24)
+### Overlays (12)
 
 #### `app-absence-form` — `AppAbsenceForm`
 
@@ -2480,66 +2072,6 @@ Modal form for creating and editing employee absences (vacation, sick leave, day
 |---|---|---|
 | `close` | `—` | Fires when the form modal is dismissed |
 | `saved` | `{ absence: EmployeeAbsence }` | Fires after saving the absence record to the store |
-
-#### `app-author-form-modal` — `AppAuthorFormModal`
-
-`src/components/common/app-author-form-modal/`
-
-Author registration/edit modal with 152-FZ PII controls and № 319/241 compliance status.
-
-| Property | Type / default | Description |
-|---|---|---|
-| `open` | boolean, default `false` | — |
-| `author` | Author | null, default `null` | — |
-
-**Events:** `close`, `saved`
-
-#### `app-broadcast-form-modal` — `AppBroadcastFormModal`
-
-`src/components/common/app-broadcast-form-modal/`
-
-Domain form to add a planned broadcast slot to the program grid with the live clearance verdict (FR-27).
-
-| Property | Type / default | Description |
-|---|---|---|
-| `open` | boolean, default `false` | — |
-| `presetObjectId` `preset-object` | string, default `''` | — |
-| `presetResourceId` `preset-resource` | string, default `''` | — |
-
-**Events:** `close`, `saved`
-
-#### `app-bulk-right-modal` — `AppBulkRightModal`
-
-`src/components/common/app-bulk-right-modal/`
-
-Modal dialog for batch-assigning a rights volume across multiple selected IP objects in one atomic operation.
-
-| Property | Type / default | Description |
-|---|---|---|
-| `open` | boolean, default `false` | Opens the bulk assignment modal |
-| `objectIds` | string[], default `[]` | Array of selected IP object IDs |
-
-| Event | Detail | Description |
-|---|---|---|
-| `close` | `—` | Emitted when modal closes |
-| `saved` | `{ rights: Right[] }` | Emitted after batch creation completes |
-
-#### `app-clearance-modal` — `AppClearanceModal`
-
-`src/components/common/app-clearance-modal/`
-
-Quick pre-broadcast clearance check modal answering whether an IP object can air on a selected resource and date, with holdback and limit checks.
-
-| Property | Type / default | Description |
-|---|---|---|
-| `open` | boolean, default `false` | Opens the clearance dialog |
-| `presetObjectId` | string, default `''` | Preselected IP object id |
-| `presetResourceId` | string, default `''` | Preselected broadcast resource directory id |
-| `presetDate` | string, default `''` | Preselected planned broadcast date (YYYY-MM-DD) |
-
-| Event | Detail | Description |
-|---|---|---|
-| `close` | `—` | Fires when modal closes |
 
 #### `app-command-palette` — `AppCommandPalette`
 
@@ -2571,23 +2103,6 @@ Canonical company create and edit form. The component owns the twelve fields, wr
 | `close` | `—` | Fires when the form is dismissed without saving |
 | `saved` | `{ company: Company }` | Fires after a successful save with the stored company |
 
-#### `app-content-export-modal` — `AppContentExportModal`
-
-`src/components/common/app-content-export-modal/`
-
-Dual-profile registry exporter (WP-08.T2, FR-08, MR-01): switches between the Legacy Content Base format (with non-representable field warning banner) and Full Registry CSV.
-
-| Property | Type / default | Description |
-|---|---|---|
-| `open` | boolean, default `false` | Opens the export modal |
-| `defaultProfile` | ExportProfileId, default `'content_base'` | Initial profile: content_base \| full_registry |
-| `objectIds` | string[], default `[]` | Optional subset of IP object IDs to export (defaults to all accessible objects) |
-
-| Event | Detail | Description |
-|---|---|---|
-| `close` | `—` | Fires when the dialog closes |
-| `exported` | `{ profile, rowCount, filename }` | Fires after CSV download |
-
 #### `app-contract-form` — `AppContractForm`
 
 `src/components/common/app-contract-form/`
@@ -2602,12 +2117,6 @@ Canonical contract create and edit form. The component owns all fourteen fields,
 | `presetProjectId` | string, default `''` | Project prefilled for a context-bound opening |
 | `presetStatus` | ContractStatus, default `'draft'` | Status a newly created contract starts with (draft by default) |
 | `contextTitle` | string, default `''` | Modal title override for context-bound openings |
-| `presetCompanyId` | string, default `''` | — |
-| `presetTitle` | string, default `''` | — |
-| `presetType` | ContractType | '', default `''` | — |
-| `presetStartDate` | string, default `''` | — |
-| `presetEndDate` | string, default `''` | — |
-| `presetDescription` | string, default `''` | — |
 
 | Event | Detail | Description |
 |---|---|---|
@@ -2630,20 +2139,6 @@ Canonical counterparty create and edit form. The component owns the twelve field
 | `close` | `—` | Fires when the form is dismissed without saving |
 | `saved` | `{ counterparty: Counterparty }` | Fires after a successful save with the stored counterparty |
 
-#### `app-directum-version-form` — `AppDirectumVersionForm`
-
-`src/components/common/app-directum-version-form/`
-
-Mock Directum approval flow: remarks and field diff spawn the next document version (IR-04…IR-06).
-
-| Property | Type / default | Description |
-|---|---|---|
-| `open` | boolean, default `false` | — |
-| `contractId` | string, default `''` | — |
-| `firstVersion` | boolean, default `false` | — |
-
-**Events:** `close`, `saved`
-
 #### `app-document-form` — `AppDocumentForm`
 
 `src/components/common/app-document-form/`
@@ -2661,11 +2156,6 @@ Canonical document create and edit form. The component owns the file dropzone fo
 | `presetStatus` | DocumentStatus | null, default `null` | Status prefilled for a quick upload (draft by default) |
 | `presetTags` | string, default `''` | Tags prefilled for a quick upload (empty by default) |
 | `contextTitle` | string, default `''` | Modal title override for context-bound openings |
-| `presetIpObjectId` | string | null, default `null` | — |
-| `presetTrademarkId` | string | null, default `null` | — |
-| `presetRidId` | string | null, default `null` | — |
-| `presetAuthorId` | string | null, default `null` | — |
-| `presetProductId` | string | null, default `null` | — |
 
 | Event | Detail | Description |
 |---|---|---|
@@ -2715,50 +2205,6 @@ Canonical employee create and edit form. The component owns the ten fields, writ
 | `close` | `—` | Fires when the form is dismissed without saving |
 | `saved` | `{ employee: User }` | Fires after a successful save with the stored employee |
 
-#### `app-help-panel` — `AppHelpPanel`
-
-`src/components/common/app-help-panel/`
-
-Online help panel (WP-14): one literary document per page identifier (ActiveView), stored as src/frontend/help/<view>.<lang>.md and rendered by app-markdown inside the canonical right-side app-drawer. Opened for the current page via header «?», F1, or the command palette.
-
-| Property | Type / default | Description |
-|---|---|---|
-| `open` | boolean, default `false` | Opens the help panel modal |
-| `view` | ActiveView, default `'dashboard'` | Page identifier (ActiveView key) whose help document is shown |
-
-| Event | Detail | Description |
-|---|---|---|
-| `close` | `—` | Fires when the panel closes |
-
-#### `app-integration-form-modal` — `AppIntegrationFormModal`
-
-`src/components/common/app-integration-form-modal/`
-
-Edit modal for integration process connection parameters: name, purpose, endpoint, authentication, sync interval.
-
-| Property | Type / default | Description |
-|---|---|---|
-| `open` | boolean, default `false` | — |
-| `proc` | IntegrationProcess | null, default `null` | — |
-
-**Events:** `close`, `saved`
-
-#### `app-ip-wizard-modal` — `AppIpWizardModal`
-
-`src/components/common/app-ip-wizard-modal/`
-
-Three-step wizard modal for creating and editing IP objects / AVP cards with live duplicate detection and FR-34 completeness validation.
-
-| Property | Type / default | Description |
-|---|---|---|
-| `open` | boolean, default `false` | Opens the 3-step wizard modal |
-| `ipObject` | IpObject | null, default `null` | Existing IpObject to edit (null = create new with auto-generated internalCode) |
-
-| Event | Detail | Description |
-|---|---|---|
-| `close` | `—` | Emitted when the modal closes |
-| `saved` | `{ object: IpObject }` | Emitted when the object is saved to store |
-
 #### `app-modal` — `AppModal`
 
 `src/components/common/app-modal/`
@@ -2801,31 +2247,6 @@ Customizable modal dialog with backdrop blur, customizable sizes, header, and fo
 
 Fixed full-viewport portal overlay hosting modals, drawers, and popups while blocking background scroll and pointer events below in z-order.
 
-#### `app-predeal-modal` — `AppPredealModal`
-
-`src/components/common/app-predeal-modal/`
-
-Interactive 5-axis Pre-Deal Simulator evaluating inbound/outbound authority, period & axis coverage, all 6 collision types, Unknown catalog status, and launching prefilled contracts or rights.
-
-| Property | Type / default | Description |
-|---|---|---|
-| `open` | boolean, default `false` | Opens the simulator dialog |
-| `presetDirection` | FlowDirection | '', default `''` | Initial deal flow direction (inbound \| outbound) |
-| `presetCompanyId` | string, default `''` | Initial group company ID |
-| `presetCounterpartyId` | string, default `''` | Initial counterparty ID |
-| `presetObjectIds` | string[], default `[]` | Initial list of selected IP object IDs |
-| `presetMethodIds` | string[], default `[]` | Initial usage method IDs |
-| `presetTerritories` | string[], default `[]` | Initial territory IDs |
-| `presetResources` | string[], default `[]` | Initial resource / channel IDs |
-| `presetPeriodStart` | string, default `''` | Initial start date (YYYY-MM-DD) |
-| `presetPeriodEnd` | string, default `''` | Initial end date (YYYY-MM-DD) |
-| `presetExclusivity` | boolean | undefined, default `undefined` | Initial exclusivity switch state |
-| `presetLimit` | number | undefined, default `undefined` | Optional quantitative limit preset |
-
-| Event | Detail | Description |
-|---|---|---|
-| `close` | `—` | Fires when the simulator modal closes |
-
 #### `app-project-form` — `AppProjectForm`
 
 `src/components/common/app-project-form/`
@@ -2852,35 +2273,6 @@ Canonical project create and edit form. The component owns the ten fields of nam
 |---|---|---|
 | `close` | `—` | Fires when the form is dismissed without saving |
 | `saved` | `{ project: Project }` | Fires after a successful save with the stored project |
-
-#### `app-rid-form-modal` — `AppRidFormModal`
-
-`src/components/common/app-rid-form-modal/`
-
-Create/edit modal for emerging RIDs with multi-author selection, share percentage validation (100%), and protection decision.
-
-| Property | Type / default | Description |
-|---|---|---|
-| `open` | boolean, default `false` | — |
-| `rid` | RidRecord | null, default `null` | — |
-| `defaultStatus` | RidStatus, default `'created'` | — |
-
-**Events:** `close`, `saved`
-
-#### `app-rights-passport-modal` — `AppRightsPassportModal`
-
-`src/components/common/app-rights-passport-modal/`
-
-Evidentiary Rights Passport dialog for an IP object (WP-08.T5, FR-38, EXP-08): shows all rights volumes, PII-masked chain of title & authors, contracts with FR-06 scans, FIPS/Rosreestr registrations, printable HTML-to-PDF and CSV export.
-
-| Property | Type / default | Description |
-|---|---|---|
-| `open` | boolean, default `false` | Opens the Rights Passport dialog |
-| `objectId` | string, default `''` | ID of the IP object (e.g. ip-1) to build the evidentiary package for |
-
-| Event | Detail | Description |
-|---|---|---|
-| `close` | `—` | Fires when the dialog closes |
 
 #### `app-task-modal` — `AppTaskModal`
 
@@ -3043,7 +2435,7 @@ Top header bar with breadcrumbs, live search, quick notification badge, and prim
 |---|---|---|
 | `size` | ButtonSize, default `'md'` | Control scale of every header control: sm / md / lg (md default keeps the historical geometry) |
 | `activeView` | — | Currently active view id (drives the breadcrumb) |
-| `activeCompanyId` | — | Global company filter (sidebar company selector) — drives the second breadcrumb crumb; "all" renders as «Все» |
+| `selectedProjectId` | — | Project filter selection in the breadcrumb |
 | `detailProjectId` | — | Project id shown on detail pages |
 | `detailContractId` | — | Contract id shown on detail pages |
 | `detailTaskId` | — | Task code shown on detail pages |
@@ -3070,7 +2462,7 @@ Collapsible navigation sidebar composed declaratively with <app-sidebar-group> a
 | `standalone` | boolean, default `false` | Rendered outside app-root (manages its own state) |
 | `theme` | — | Current theme for icon accents |
 | `currentLang` | — | UI language |
-| `activeCompanyId` | — | Global multicompany company filter shown under the brand |
+| `selectedProjectId` | — | Project filter selection shown in the projects group |
 
 | Child element | Role |
 |---|---|
@@ -3208,9 +2600,9 @@ Portfolio progress tracker displaying completion bars, task ratios, and click-to
 |---|---|
 | `app-button` | Header control placed in the actions slot at the right of the section header |
 
-## 7. Группа `views` (59)
+## 7. Группа `views` (32)
 
-### Views (59)
+### Views (31)
 
 #### `app-access-control` — `AppAccessControl`
 
@@ -3233,24 +2625,6 @@ Hybrid Authentication Flow view: local credentials with visibility toggle & pass
 |---|---|---|
 | `auth-success` | `{ userId: string, email: string, provider: AuthProviderId, tenantId?: string, twoFactorVerified: boolean, trustedDevice: boolean }` | Fires after a successful authentication session |
 
-#### `app-author-detail` — `AppAuthorDetail`
-
-`src/components/views/app-author-detail/`
-
-Detailed author card with 152-FZ PII masking, № 319/241 compliance, linked RIDs, contracts, rewards, and 1C:ZUP queue.
-
-#### `app-authors` — `AppAuthors`
-
-`src/components/views/app-authors/`
-
-Authors & creators registry with 152-FZ PII RBAC masking, tax residency, and № 319/241 compliance gating.
-
-#### `app-avp-detail` — `AppAvpDetail`
-
-`src/components/views/app-avp-detail/`
-
-Detailed intellectual property / AVP card displaying identifiers, compliance flags, and linked rights.
-
 #### `app-blog` — `AppBlog`
 
 `src/components/views/app-blog/`
@@ -3263,18 +2637,6 @@ Employee corporate blog supporting Markdown authoring with live split preview, f
 
 Planning & Resource Calendar hub supporting Schedule (Month/Week/Day with production holidays & team absences), Absences & Availability Timeline, Resource Load Heatmap, and Production Calendar management.
 
-#### `app-chain-report` — `AppChainReport`
-
-`src/components/views/app-chain-report/`
-
-Portfolio Chain-of-Title Completeness & Health Report (WP-06.T4; FR-05, FR-06, EXP-01, EXP-31): separates chain_gap, unconfirmed licensor coverage, overdue registrations, and Unknown objects with CSV export and Monthly Health Check history.
-
-#### `app-clearance` — `AppClearance`
-
-`src/components/views/app-clearance/`
-
-Upcoming-broadcasts grid with pre-broadcast clearance verdicts by rights (FR-27, IR-12).
-
 #### `app-companies` — `AppCompanies`
 
 `src/components/views/app-companies/`
@@ -3286,12 +2648,6 @@ Directory of group legal entities, tax requisites, leadership, and linked projec
 `src/components/views/app-company-detail/`
 
 Карточка компании: реквизиты, руководитель, штат, проекты, договоры, счета, привязанные файлы и база знаний.
-
-#### `app-consolidation-report` — `AppConsolidationReport`
-
-`src/components/views/app-consolidation-report/`
-
-Consolidated Group Report with Elimination of Intra-Group Turnover (WP-07.T4; FR-43, FR-44): per-company portfolio, flows and royalties; intra-group deals eliminated (value counted once on the acquisition side), mutual affiliation and transfer price method per Art. 105.1–105.3 of the Tax Code.
 
 #### `app-contacts` — `AppContacts`
 
@@ -3333,7 +2689,7 @@ Executive project management dashboard combining KPI metric cards, velocity/stat
 
 `src/components/views/app-data-grid/`
 
-Universal declarative enterprise data grid composed with <app-data-grid-column>, supporting virtual row scrolling, group-first multi-column sorting, multi-level hierarchical grouping, column visibility (hidden), custom templates, drag reorder, and column resize.
+Universal declarative enterprise data grid composed with <app-data-grid-column>, featuring a drag-to-group dropbar with grid configuration menu (column visibility, expand/collapse groups, export dialog in CSV/XLS/JSON), strictly fixed configurable row height, default sortable/groupable columns, column footer totals (count/sum/avg/min/max with show-totals), and built-in kebab actions column.
 
 | Property | Type / default | Description |
 |---|---|---|
@@ -3343,20 +2699,22 @@ Universal declarative enterprise data grid composed with <app-data-grid-column>,
 | `selectable` | — | Enables the row selection column; false renders no checkbox column |
 | `virtual` | — | Virtualized row windowing (default true) — only visible rows render in high-volume lists |
 | `emptyText` | — | Caption passed to the compact empty state when rows is empty (attribute empty-text) |
-| `exportFilename` | — | Base name of the CSV file produced by the export action (attribute export-filename); the date is appended |
+| `exportFilename` | — | Base name of the exported file (attribute export-filename); date and chosen extension are appended |
 | `groupBy` | — | Field whose values define the first grouping level (attribute group-by); empty = no grouping |
 | `sortBy` | — | Field currently used for sorting (attribute sort-by); arrow shown on its header |
 | `compact` | — | High-density row layout (30px rows, tighter padding); falls back to the global density customization |
-| `hideDensitySwitch` | — | Hides the comfortable/compact density switch in the grid toolbar (attribute hide-density-switch) |
+| `rowHeight` | — | Strictly fixed row height in pixels (attribute row-height); defaults to 42px (30px compact) |
+| `rowActions` | — | Declarative kebab row action items (array or row callback) rendered automatically in actions column |
 
 | Event | Detail | Description |
 |---|---|---|
 | `row-click` | `{ row: Record<string, unknown>, id: string }` | Fires when a row is clicked; carries the row data and its id |
 | `selection-change` | `{ selectedIds: string[], selectedRows: Record<string, unknown>[] }` | Fires when row selection changes |
+| `row-action` | `{ actionId: string, row: Record<string, unknown>, rowId: string }` | Fires when a built-in kebab row action item is selected |
 
 | Child element | Role |
 |---|---|
-| `app-data-grid-column` | Declarative column config child (field, caption, width, resizable, hidden, sortable, groupable, template, sortValue) |
+| `app-data-grid-column` | Declarative column config child (field, caption, width, resizable, hidden, sortable=true, groupable=true, total-function, show-totals, cell-type="actions", template, sortValue) |
 
 #### `app-design-tokens` — `AppDesignTokens`
 
@@ -3388,42 +2746,6 @@ Unified master-detail workbench for administering all grouped reference director
 
 Employee directory with card/table switch, department & company filters, rates, and workload summary.
 
-#### `app-fees` — `AppFees`
-
-`src/components/views/app-fees/`
-
-State Duty Registry (WP-05.T4; FR-46, FR-08): the Роспатент and Росреестр fee catalog with a line-by-line calculator (family × action × classes/claims/variants/benefit), the shared registry of fee payments across the group, and the 12-month portfolio payment forecast.
-
-#### `app-flow-report` — `AppFlowReport`
-
-`src/components/views/app-flow-report/`
-
-Rights flow report generator (WP-08.T1): the FR-17 «Поток прав» analytical report by company or group, with CSV and printable HTML/PDF export.
-
-#### `app-import` — `AppImport`
-
-`src/components/views/app-import/`
-
-Batch Excel/CSV migration and duplicate detection wizard for historical rights registries.
-
-#### `app-integration-detail` — `AppIntegrationDetail`
-
-`src/components/views/app-integration-detail/`
-
-Integration process detail shell with connection config, KPI board, field mapping, per-process job queue, and change history.
-
-#### `app-integrations` — `AppIntegrations`
-
-`src/components/views/app-integrations/`
-
-Integration Center: process cards with KPI boards opening per-process pages, plus the idempotent job queue.
-
-#### `app-intersections` — `AppIntersections`
-
-`src/components/views/app-intersections/`
-
-Cross-company rights collision control (double exclusive, over-limit, chain gap).
-
 #### `app-kanban` — `AppKanban`
 
 `src/components/views/app-kanban/`
@@ -3436,41 +2758,11 @@ Full-featured agile Kanban board with 5 workflow columns and drag-and-drop suppo
 
 База знаний по проектам и компаниям: архитектурные решения, регламенты, разборы инцидентов, онбординг и накопление опыта с привязкой к задачам и истории правок.
 
-#### `app-law-profiles` — `AppLawProfiles`
-
-`src/components/views/app-law-profiles/`
-
-Managed legal profiles directory: versioned rule packs per jurisdiction and effective date (WP-06.T6, FR-18/FR-49).
-
 #### `app-material-icons` — `AppMaterialIcons`
 
 `src/components/views/app-material-icons/`
 
 Material Symbols palette page: every ligature glyph of the self-hosted variable fonts (3945 icons) with search by name, category and tags; the gallery toolbar drives the snippet panel, Enter/Space on a cell copies its name into the snippet, and the copy button writes the snippet to the clipboard.
-
-#### `app-notifications` — `AppNotifications`
-
-`src/components/views/app-notifications/`
-
-Control Notification Delivery Journal (WP-05.T3; FR-07, EXP-27): mock warn-window and escalation deliveries through the «event type → role → channel» matrix, with KPI, filters by event type / channel / kind and links to the поручение card.
-
-#### `app-payments` — `AppPayments`
-
-`src/components/views/app-payments/`
-
-Unified Payments Registry (WP-15.T1–T2, #/payments): royalties, state duties, and author rewards with CBR FX conversion, art. 148/231 NK RF tax badges, Decree № 319/241 compliance gate, and idempotent 1C:ZUP / 1C:NMA dispatch.
-
-#### `app-product-detail` — `AppProductDetail`
-
-`src/components/views/app-product-detail/`
-
-Product & Merchandising detail card (WP-16.T2, DR-14): Overview, Chain of Title checklist, Contracts, Merchandising, Documents, and History.
-
-#### `app-products` — `AppProducts`
-
-`src/components/views/app-products/`
-
-Products & Merchandising registry (WP-16.T2, DR-14): production projects, trademark licenses, approved print runs, and chain-of-title checklist.
 
 #### `app-profile-settings` — `AppProfileSettings`
 
@@ -3496,12 +2788,6 @@ Dedicated single-project page with project overview, team management grouped by 
 
 Projects portfolio list with cards/table toggle, budgets, role summary, and navigation to single project view.
 
-#### `app-registry` — `AppRegistry`
-
-`src/components/views/app-registry/`
-
-Unified registry of intellectual property objects (AVP, software, phonograms) for the CTV group.
-
 #### `app-reminder-detail` — `AppReminderDetail`
 
 `src/components/views/app-reminder-detail/`
@@ -3513,48 +2799,6 @@ Unified registry of intellectual property objects (AVP, software, phonograms) fo
 `src/components/views/app-reminders/`
 
 Workspace Reminders Center with polymorphic linking to any entity, directory-driven recurrence templates shown in the card meta row together with their plain-language description (editor summary canon), snooze presets, and per-reminder notification rules.
-
-#### `app-report-registry` — `AppReportRegistry`
-
-`src/components/views/app-report-registry/`
-
-Card registry of the System reports (WP-08): available report cards with schematic miniatures and planned generators marked with the stub badge.
-
-#### `app-request-detail` — `AppRequestDetail`
-
-`src/components/views/app-request-detail/`
-
-Canonical Поручение detail page: status/priority badges, due/responsible/controller/reminder KPIs, linked object and source control event, synced reminder card, audit history.
-
-#### `app-requests` — `AppRequests`
-
-`src/components/views/app-requests/`
-
-Поручения (TaskRequest, FR-32): control planning list with responsible, controller, priority, due date, activity kind directory, optional link to any system object, escalation on missed deadlines and delegation.
-
-#### `app-rid-detail` — `AppRidDetail`
-
-`src/components/views/app-rid-detail/`
-
-Emerging RID detail shell with registration data, authors and shares, protection decision, linked contract and IP object, escalations, documents, and change history.
-
-#### `app-rids` — `AppRids`
-
-`src/components/views/app-rids/`
-
-Emerging RIDs lifecycle 4-stage Kanban and registry view with author share validation, overdue escalations, and asset registration.
-
-#### `app-right-detail` — `AppRightDetail`
-
-`src/components/views/app-right-detail/`
-
-Detailed right card showing license terms, verbatim contract clauses, consumption ledger, holdbacks, and usage limits.
-
-#### `app-rights` — `AppRights`
-
-`src/components/views/app-rights/`
-
-Rights registry: inbound/outbound volumes with flow, license, company, counterparty, method, territory, period, status and registration filters; grouping by IP object, limit remaining, holdbacks, collision counters.
 
 #### `app-settings` — `AppSettings`
 
@@ -3578,32 +2822,21 @@ Dedicated Task Detail view unifying full task history: logged time entries, link
 
 `src/components/views/app-task-grid/`
 
-The task table view: canonical skeleton (page header, Standard/Compact density segmented switch with the filter toggle, filter bar with project/status/priority/assignee filters bound to the store task filters) and app-data-grid in store mode inside the framed card; the grid keeps its own toolbar (bulk actions, grouping, column menu, export) and hides its internal density switch because the view owns the mode row.
+The task table view: canonical skeleton (page header, Standard/Compact density segmented switch with the filter toggle, filter bar with project/status/priority/assignee filters bound to the store task filters) and app-data-grid in store mode inside the framed card; the group dropbar provides bulk actions (when rows are selected) and the grid configuration menu (column settings, group expand/collapse, export dialog).
 
-#### `app-trademark-detail` — `AppTrademarkDetail`
+### Other (1)
 
-`src/components/views/app-trademark-detail/`
+#### `app-interface-settings` — `AppInterfaceSettings`
 
-Trademark detail shell with protected sign preview, FIPS metadata, similar filings monitoring, fees calendar, documents, and change history.
-
-#### `app-trademarks` — `AppTrademarks`
-
-`src/components/views/app-trademarks/`
-
-Trademark portfolio management with MKTU classes, FIPS status, renewal dates, and state fees.
-
-#### `app-violations` — `AppViolations`
-
-`src/components/views/app-violations/`
-
-Post-factum audit registry of BroadView/VOD broadcast facts against rights (FR-28, WP-10.T4).
+`src/components/views/app-interface-settings/` (без стори)
 
 ---
 
-## 8. Компоненты без стори (1)
+## 8. Компоненты без стори (2)
 
 Не зарегистрированы в app-storybook: мета отсутствует, API описан по исходнику (помечены «без стори»
 в своих группах). По правилу проекта каждый компонент обязан иметь `.story.ts` — для этих компонентов
 стори нужно добавить:
 
 - `app-doc-library` (common) — описание отсутствует
+- `app-interface-settings` (views) — описание отсутствует

@@ -219,73 +219,6 @@
  },
  {
   "group": "common",
-  "tag": "app-author-card",
-  "cls": "AppAuthorCard",
-  "hasStory": true,
-  "title": "Common/Author Card",
-  "category": "Common",
-  "desc": "Author card with 152-FZ PII masking, tax residency, compliance #319/241 status, and RID/contract counters.",
-  "propsList": [
-   {
-    "name": "row",
-    "type": "AuthorCardRow | null",
-    "reflect": false,
-    "def": "null"
-   },
-   {
-    "name": "canEdit",
-    "type": "boolean",
-    "attr": "can-edit",
-    "reflect": false,
-    "def": "false"
-   },
-   {
-    "name": "canDelete",
-    "type": "boolean",
-    "attr": "can-delete",
-    "reflect": false,
-    "def": "false"
-   }
-  ],
-  "events": [],
-  "propsDoc": [],
-  "slotsDoc": [],
-  "childrenDoc": [],
-  "eventsDoc": []
- },
- {
-  "group": "common",
-  "tag": "app-author-form-modal",
-  "cls": "AppAuthorFormModal",
-  "hasStory": true,
-  "title": "Common/Author Form Modal",
-  "category": "Overlays",
-  "desc": "Author registration/edit modal with 152-FZ PII controls and № 319/241 compliance status.",
-  "propsList": [
-   {
-    "name": "open",
-    "type": "boolean",
-    "reflect": true,
-    "def": "false"
-   },
-   {
-    "name": "author",
-    "type": "Author | null",
-    "reflect": false,
-    "def": "null"
-   }
-  ],
-  "events": [
-   "close",
-   "saved"
-  ],
-  "propsDoc": [],
-  "slotsDoc": [],
-  "childrenDoc": [],
-  "eventsDoc": []
- },
- {
-  "group": "common",
   "tag": "app-avatar",
   "cls": "AppAvatar",
   "hasStory": true,
@@ -681,96 +614,6 @@
  },
  {
   "group": "common",
-  "tag": "app-broadcast-form-modal",
-  "cls": "AppBroadcastFormModal",
-  "hasStory": true,
-  "title": "Common/Broadcast Form Modal",
-  "category": "Overlays",
-  "desc": "Domain form to add a planned broadcast slot to the program grid with the live clearance verdict (FR-27).",
-  "propsList": [
-   {
-    "name": "open",
-    "type": "boolean",
-    "reflect": true,
-    "def": "false"
-   },
-   {
-    "name": "presetObjectId",
-    "type": "string",
-    "attr": "preset-object",
-    "reflect": false,
-    "def": "''"
-   },
-   {
-    "name": "presetResourceId",
-    "type": "string",
-    "attr": "preset-resource",
-    "reflect": false,
-    "def": "''"
-   }
-  ],
-  "events": [
-   "close",
-   "saved"
-  ],
-  "propsDoc": [],
-  "slotsDoc": [],
-  "childrenDoc": [],
-  "eventsDoc": []
- },
- {
-  "group": "common",
-  "tag": "app-bulk-right-modal",
-  "cls": "AppBulkRightModal",
-  "hasStory": true,
-  "title": "Overlays/BulkRightModal",
-  "category": "Overlays",
-  "desc": "Modal dialog for batch-assigning a rights volume across multiple selected IP objects in one atomic operation.",
-  "propsList": [
-   {
-    "name": "open",
-    "type": "boolean",
-    "reflect": true,
-    "def": "false"
-   },
-   {
-    "name": "objectIds",
-    "type": "string[]",
-    "reflect": false,
-    "def": "[]"
-   }
-  ],
-  "events": [
-   "close",
-   "saved"
-  ],
-  "propsDoc": [
-   {
-    "k": "open",
-    "v": "Opens the bulk assignment modal"
-   },
-   {
-    "k": "objectIds",
-    "v": "Array of selected IP object IDs"
-   }
-  ],
-  "slotsDoc": [],
-  "childrenDoc": [],
-  "eventsDoc": [
-   {
-    "k": "close",
-    "detail": "—",
-    "description": "Emitted when modal closes"
-   },
-   {
-    "k": "saved",
-    "detail": "{ rights: Right[] }",
-    "description": "Emitted after batch creation completes"
-   }
-  ]
- },
- {
-  "group": "common",
   "tag": "app-button",
   "cls": "AppButton",
   "hasStory": true,
@@ -1128,57 +971,6 @@
  },
  {
   "group": "common",
-  "tag": "app-chain-diagram",
-  "cls": "AppChainDiagram",
-  "hasStory": true,
-  "title": "Серия № 1: Поход",
-  "category": "Common",
-  "desc": "Interactive layered Graph + Tree-Table diagram displaying full IP chain of title (Author → RID → Contract → Holder → Right → Company) and component gaps.",
-  "propsList": [
-   {
-    "name": "report",
-    "type": "ChainOfTitleReport | null",
-    "reflect": false,
-    "def": "null"
-   },
-   {
-    "name": "compact",
-    "type": "boolean",
-    "reflect": false,
-    "def": "false"
-   },
-   {
-    "name": "objectId",
-    "type": "String",
-    "reflect": false,
-    "def": "''"
-   }
-  ],
-  "events": [
-   "chain-navigate"
-  ],
-  "propsDoc": [
-   {
-    "k": "report",
-    "v": "Computed ChainOfTitleReport built by buildChainOfTitleForObject"
-   },
-   {
-    "k": "compact",
-    "v": "Hides complex object components breakdown when compact mode is active"
-   }
-  ],
-  "slotsDoc": [],
-  "childrenDoc": [],
-  "eventsDoc": [
-   {
-    "k": "chain-navigate",
-    "detail": "{ entityType, entityId }",
-    "description": "Fired when the user clicks any node, edge, or table action link"
-   }
-  ]
- },
- {
-  "group": "common",
   "tag": "app-checkbox",
   "cls": "AppCheckbox",
   "hasStory": true,
@@ -1244,71 +1036,6 @@
     "k": "change",
     "detail": "{ checked: boolean }",
     "description": "Fires when the box is toggled"
-   }
-  ]
- },
- {
-  "group": "common",
-  "tag": "app-clearance-modal",
-  "cls": "AppClearanceModal",
-  "hasStory": true,
-  "title": "Overlays/ClearanceModal",
-  "category": "Overlays",
-  "desc": "Quick pre-broadcast clearance check modal answering whether an IP object can air on a selected resource and date, with holdback and limit checks.",
-  "propsList": [
-   {
-    "name": "open",
-    "type": "boolean",
-    "reflect": true,
-    "def": "false"
-   },
-   {
-    "name": "presetObjectId",
-    "type": "string",
-    "reflect": false,
-    "def": "''"
-   },
-   {
-    "name": "presetResourceId",
-    "type": "string",
-    "reflect": false,
-    "def": "''"
-   },
-   {
-    "name": "presetDate",
-    "type": "string",
-    "reflect": false,
-    "def": "''"
-   }
-  ],
-  "events": [
-   "close"
-  ],
-  "propsDoc": [
-   {
-    "k": "open",
-    "v": "Opens the clearance dialog"
-   },
-   {
-    "k": "presetObjectId",
-    "v": "Preselected IP object id"
-   },
-   {
-    "k": "presetResourceId",
-    "v": "Preselected broadcast resource directory id"
-   },
-   {
-    "k": "presetDate",
-    "v": "Preselected planned broadcast date (YYYY-MM-DD)"
-   }
-  ],
-  "slotsDoc": [],
-  "childrenDoc": [],
-  "eventsDoc": [
-   {
-    "k": "close",
-    "detail": "—",
-    "description": "Fires when modal closes"
    }
   ]
  },
@@ -1537,9 +1264,7 @@
   "desc": "Global Ctrl/Cmd + K command palette with ranked full-workspace search across tasks, projects, contracts, invoices, contacts, employees, knowledge articles, and instant workspace actions.",
   "propsList": [],
   "events": [
-   "close",
-   "pf-open-clearance-modal",
-   "pf-open-help"
+   "close"
   ],
   "propsDoc": [
    {
@@ -1906,67 +1631,6 @@
  },
  {
   "group": "common",
-  "tag": "app-content-export-modal",
-  "cls": "AppContentExportModal",
-  "hasStory": true,
-  "title": "Overlays/ContentExportModal",
-  "category": "Overlays",
-  "desc": "Dual-profile registry exporter (WP-08.T2, FR-08, MR-01): switches between the Legacy Content Base format (with non-representable field warning banner) and Full Registry CSV.",
-  "propsList": [
-   {
-    "name": "open",
-    "type": "boolean",
-    "reflect": true,
-    "def": "false"
-   },
-   {
-    "name": "defaultProfile",
-    "type": "ExportProfileId",
-    "reflect": false,
-    "def": "'content_base'"
-   },
-   {
-    "name": "objectIds",
-    "type": "string[]",
-    "reflect": false,
-    "def": "[]"
-   }
-  ],
-  "events": [
-   "close",
-   "exported"
-  ],
-  "propsDoc": [
-   {
-    "k": "open",
-    "v": "Opens the export modal"
-   },
-   {
-    "k": "defaultProfile",
-    "v": "Initial profile: content_base | full_registry"
-   },
-   {
-    "k": "objectIds",
-    "v": "Optional subset of IP object IDs to export (defaults to all accessible objects)"
-   }
-  ],
-  "slotsDoc": [],
-  "childrenDoc": [],
-  "eventsDoc": [
-   {
-    "k": "close",
-    "detail": "—",
-    "description": "Fires when the dialog closes"
-   },
-   {
-    "k": "exported",
-    "detail": "{ profile, rowCount, filename }",
-    "description": "Fires after CSV download"
-   }
-  ]
- },
- {
-  "group": "common",
   "tag": "app-context-chip",
   "cls": "AppContextChip",
   "hasStory": true,
@@ -2052,71 +1716,6 @@
  },
  {
   "group": "common",
-  "tag": "app-contract-card",
-  "cls": "AppContractCard",
-  "hasStory": true,
-  "title": "Исключительная лицензия на анимационный сериал «Ми-ми-мишки» (сезоны 1–6)",
-  "category": "Common",
-  "desc": "Входящая исключительная лицензия на эфир, кабель и OTT (SVOD/AVOD).",
-  "propsList": [
-   {
-    "name": "contract",
-    "type": "Contract | null",
-    "reflect": false,
-    "def": "null"
-   },
-   {
-    "name": "canEdit",
-    "type": "boolean",
-    "attr": "can-edit",
-    "reflect": false,
-    "def": "false"
-   },
-   {
-    "name": "canDelete",
-    "type": "boolean",
-    "attr": "can-delete",
-    "reflect": false,
-    "def": "false"
-   }
-  ],
-  "events": [],
-  "propsDoc": [
-   {
-    "k": "contract",
-    "v": "Contract record (null renders nothing)"
-   },
-   {
-    "k": "can-edit",
-    "v": "Shows the edit action in the footer"
-   },
-   {
-    "k": "can-delete",
-    "v": "Shows the delete action in the footer"
-   }
-  ],
-  "slotsDoc": [],
-  "childrenDoc": [],
-  "eventsDoc": [
-   {
-    "k": "open-contract",
-    "detail": "{ contract: Contract }",
-    "description": "Fires on the number link and the open footer button"
-   },
-   {
-    "k": "edit-contract",
-    "detail": "{ contract: Contract }",
-    "description": "Fires on the edit footer button (can-edit)"
-   },
-   {
-    "k": "delete-contract",
-    "detail": "{ contract: Contract }",
-    "description": "Fires on the delete footer button (can-delete)"
-   }
-  ]
- },
- {
-  "group": "common",
   "tag": "app-contract-form",
   "cls": "AppContractForm",
   "hasStory": true,
@@ -2144,42 +1743,6 @@
    },
    {
     "name": "presetProjectId",
-    "type": "string",
-    "reflect": false,
-    "def": "''"
-   },
-   {
-    "name": "presetCompanyId",
-    "type": "string",
-    "reflect": false,
-    "def": "''"
-   },
-   {
-    "name": "presetTitle",
-    "type": "string",
-    "reflect": false,
-    "def": "''"
-   },
-   {
-    "name": "presetType",
-    "type": "ContractType | ''",
-    "reflect": false,
-    "def": "''"
-   },
-   {
-    "name": "presetStartDate",
-    "type": "string",
-    "reflect": false,
-    "def": "''"
-   },
-   {
-    "name": "presetEndDate",
-    "type": "string",
-    "reflect": false,
-    "def": "''"
-   },
-   {
-    "name": "presetDescription",
     "type": "string",
     "reflect": false,
     "def": "''"
@@ -2417,13 +1980,13 @@
     "name": "sortable",
     "type": "boolean",
     "reflect": false,
-    "def": "false"
+    "def": "true"
    },
    {
     "name": "groupable",
     "type": "boolean",
     "reflect": false,
-    "def": "false"
+    "def": "true"
    },
    {
     "name": "resizable",
@@ -2475,6 +2038,20 @@
     "def": "'text'"
    },
    {
+    "name": "totalFunction",
+    "type": "String",
+    "attr": "total-function",
+    "reflect": false,
+    "def": ""
+   },
+   {
+    "name": "showTotals",
+    "type": "boolean",
+    "attr": "show-totals",
+    "reflect": false,
+    "def": "false"
+   },
+   {
     "name": "template",
     "type": "Object",
     "reflect": false,
@@ -2497,6 +2074,12 @@
     "type": "Object",
     "reflect": false,
     "def": ""
+   },
+   {
+    "name": "totalFormatter",
+    "type": "Object",
+    "reflect": false,
+    "def": ""
    }
   ],
   "events": [
@@ -2513,7 +2096,7 @@
    },
    {
     "k": "hidden",
-    "v": "Hides the column initially while keeping it toggleable in the column menu"
+    "v": "Hides the column initially while keeping it toggleable in the column settings popover"
    },
    {
     "k": "resizable",
@@ -2521,11 +2104,11 @@
    },
    {
     "k": "sortable",
-    "v": "Allows sorting by clicking the header; grouped columns sort automatically first"
+    "v": "Allows sorting by clicking the header (default true; pass sortable=\"false\" to disable)"
    },
    {
     "k": "groupable",
-    "v": "Allows grouping by this column via toolbar selector or drag-to-group bar"
+    "v": "Allows grouping by dragging to the dropbar or clicking the header group icon (default true; pass groupable=\"false\" to disable)"
    },
    {
     "k": "reorderable",
@@ -2537,7 +2120,7 @@
    },
    {
     "k": "exportable",
-    "v": "Controls whether the column is included when exporting CSV"
+    "v": "Controls whether the column is included when exporting"
    },
    {
     "k": "align",
@@ -2545,7 +2128,19 @@
    },
    {
     "k": "cellType",
-    "v": "Built-in formatter preset (text | key | title | status | priority | assignee | dates | progress | tags | badge)"
+    "v": "Built-in formatter preset (text | key | title | status | priority | assignee | dates | progress | tags | badge | actions)"
+   },
+   {
+    "k": "totalFunction",
+    "v": "Aggregate function for footer totals (attribute total-function): count | sum | avg | min | max"
+   },
+   {
+    "k": "showTotals",
+    "v": "Displays the computed aggregate in grid-footer when total-function is set (attribute show-totals)"
+   },
+   {
+    "k": "totalFormatter",
+    "v": "Custom formatter (value, fn) => string for the footer total value"
    },
    {
     "k": "template",
@@ -3015,11 +2610,7 @@
    },
    {
     "k": "context",
-    "v": "Meta boxes rendered inside the context grid (the panel renders only when content is slotted)"
-   },
-   {
-    "k": "overview-footer",
-    "v": "Strip at the bottom of the overview card (e.g. app-meta-grid panel, limit summary)"
+    "v": "Meta boxes rendered inside the context grid"
    }
   ],
   "childrenDoc": [
@@ -3106,44 +2697,6 @@
     "description": "Fires after a successful save with the stored record"
    }
   ]
- },
- {
-  "group": "common",
-  "tag": "app-directum-version-form",
-  "cls": "AppDirectumVersionForm",
-  "hasStory": true,
-  "title": "Common/Directum Version Form",
-  "category": "Overlays",
-  "desc": "Mock Directum approval flow: remarks and field diff spawn the next document version (IR-04…IR-06).",
-  "propsList": [
-   {
-    "name": "open",
-    "type": "boolean",
-    "reflect": true,
-    "def": "false"
-   },
-   {
-    "name": "contractId",
-    "type": "string",
-    "attr": "contract-id",
-    "reflect": false,
-    "def": "''"
-   },
-   {
-    "name": "firstVersion",
-    "type": "boolean",
-    "reflect": false,
-    "def": "false"
-   }
-  ],
-  "events": [
-   "close",
-   "saved"
-  ],
-  "propsDoc": [],
-  "slotsDoc": [],
-  "childrenDoc": [],
-  "eventsDoc": []
  },
  {
   "group": "common",
@@ -3236,36 +2789,6 @@
    },
    {
     "name": "presetContractId",
-    "type": "string | null",
-    "reflect": false,
-    "def": "null"
-   },
-   {
-    "name": "presetIpObjectId",
-    "type": "string | null",
-    "reflect": false,
-    "def": "null"
-   },
-   {
-    "name": "presetTrademarkId",
-    "type": "string | null",
-    "reflect": false,
-    "def": "null"
-   },
-   {
-    "name": "presetRidId",
-    "type": "string | null",
-    "reflect": false,
-    "def": "null"
-   },
-   {
-    "name": "presetAuthorId",
-    "type": "string | null",
-    "reflect": false,
-    "def": "null"
-   },
-   {
-    "name": "presetProductId",
     "type": "string | null",
     "reflect": false,
     "def": "null"
@@ -4268,43 +3791,6 @@
  },
  {
   "group": "common",
-  "tag": "app-episode-modal",
-  "cls": "AppEpisodeModal",
-  "hasStory": true,
-  "title": "Common/EpisodeModal",
-  "category": "Common",
-  "desc": "Create/edit form for a season episode of an AVP object (poserial composition).",
-  "propsList": [
-   {
-    "name": "open",
-    "type": "boolean",
-    "reflect": true,
-    "def": "false"
-   },
-   {
-    "name": "objectId",
-    "type": "string",
-    "reflect": false,
-    "def": "''"
-   },
-   {
-    "name": "episode",
-    "type": "IpEpisode | null",
-    "reflect": false,
-    "def": "null"
-   }
-  ],
-  "events": [
-   "close",
-   "saved"
-  ],
-  "propsDoc": [],
-  "slotsDoc": [],
-  "childrenDoc": [],
-  "eventsDoc": []
- },
- {
-  "group": "common",
   "tag": "app-file-dropzone",
   "cls": "AppFileDropzone",
   "hasStory": true,
@@ -4709,113 +4195,6 @@
  },
  {
   "group": "common",
-  "tag": "app-help-panel",
-  "cls": "AppHelpPanel",
-  "hasStory": true,
-  "title": "Overlays/HelpPanel",
-  "category": "Overlays",
-  "desc": "Online help panel (WP-14): one literary document per page identifier (ActiveView), stored as src/frontend/help/<view>.<lang>.md and rendered by app-markdown inside the canonical right-side app-drawer. Opened for the current page via header «?», F1, or the command palette.",
-  "propsList": [
-   {
-    "name": "open",
-    "type": "boolean",
-    "reflect": true,
-    "def": "false"
-   },
-   {
-    "name": "view",
-    "type": "ActiveView",
-    "reflect": false,
-    "def": "'dashboard'"
-   }
-  ],
-  "events": [
-   "close"
-  ],
-  "propsDoc": [
-   {
-    "k": "open",
-    "v": "Opens the help panel modal"
-   },
-   {
-    "k": "view",
-    "v": "Page identifier (ActiveView key) whose help document is shown"
-   }
-  ],
-  "slotsDoc": [],
-  "childrenDoc": [],
-  "eventsDoc": [
-   {
-    "k": "close",
-    "detail": "—",
-    "description": "Fires when the panel closes"
-   }
-  ]
- },
- {
-  "group": "common",
-  "tag": "app-holdback-form-modal",
-  "cls": "AppHoldbackFormModal",
-  "hasStory": true,
-  "title": "Common/Holdback Form Modal",
-  "category": "Common",
-  "desc": "Create/edit holdback entry form for a right card (FR-27): control date, expiry date, usage method, territory and resource from the canonical directories, note. Save routes through store.addHoldback / store.updateHoldback with RBAC rights:right:edit.",
-  "propsList": [
-   {
-    "name": "open",
-    "type": "boolean",
-    "reflect": true,
-    "def": "false"
-   },
-   {
-    "name": "rightId",
-    "type": "string",
-    "attr": "right-id",
-    "reflect": false,
-    "def": "''"
-   },
-   {
-    "name": "entry",
-    "type": "HoldbackEntry | null",
-    "reflect": false,
-    "def": "null"
-   }
-  ],
-  "events": [
-   "close",
-   "saved"
-  ],
-  "propsDoc": [
-   {
-    "k": "open",
-    "v": "Modal visibility"
-   },
-   {
-    "k": "right-id",
-    "v": "Target right id for the store save call"
-   },
-   {
-    "k": "entry",
-    "v": "Existing HoldbackEntry for edit mode (null = create)"
-   }
-  ],
-  "slotsDoc": [],
-  "childrenDoc": [],
-  "eventsDoc": [
-   {
-    "k": "saved",
-    "detail": "{ rightId: string, entry: HoldbackEntry }",
-    "description": "Fires after a successful store.addHoldback / store.updateHoldback"
-   },
-   {
-    "k": "close",
-    "detail": "—",
-    "description": "Re-dispatched composed from the host when open transitions to false, so the owning view resets its open flag (the portal-mounted app-modal close does not reach the consumer)"
-   }
-  ]
- },
- {
-  "group": "common",
   "tag": "app-input",
   "cls": "AppInput",
   "hasStory": true,
@@ -4958,254 +4337,6 @@
  },
  {
   "group": "common",
-  "tag": "app-integration-form-modal",
-  "cls": "AppIntegrationFormModal",
-  "hasStory": true,
-  "title": "Common/Integration Form Modal",
-  "category": "Overlays",
-  "desc": "Edit modal for integration process connection parameters: name, purpose, endpoint, authentication, sync interval.",
-  "propsList": [
-   {
-    "name": "open",
-    "type": "boolean",
-    "reflect": true,
-    "def": "false"
-   },
-   {
-    "name": "proc",
-    "type": "IntegrationProcess | null",
-    "reflect": false,
-    "def": "null"
-   }
-  ],
-  "events": [
-   "close",
-   "saved"
-  ],
-  "propsDoc": [],
-  "slotsDoc": [],
-  "childrenDoc": [],
-  "eventsDoc": []
- },
- {
-  "group": "common",
-  "tag": "app-integration-process-card",
-  "cls": "AppIntegrationProcessCard",
-  "hasStory": true,
-  "title": "Договоры распоряжения, доп. соглашения, сканы с ЭП",
-  "category": "Common",
-  "desc": "Canonical integration process card (WP-10): identity tile with the system icon, process name and system/subtitle line, online status badge, six compact KPI cards pinned to the bottom above the footer. Footer actions — open page, sync pending, stub on/off, stop/restart — are delegated to the consumer as events, gated by the can-manage flag.",
-  "propsList": [
-   {
-    "name": "process",
-    "type": "IntegrationProcess | null",
-    "reflect": false,
-    "def": "null"
-   },
-   {
-    "name": "canManage",
-    "type": "boolean",
-    "attr": "can-manage",
-    "reflect": false,
-    "def": "false"
-   }
-  ],
-  "events": [],
-  "propsDoc": [
-   {
-    "k": "process",
-    "v": "IntegrationProcess record (null renders nothing)"
-   },
-   {
-    "k": "can-manage",
-    "v": "Shows the management actions in the footer (RBAC rights:integration:manage)"
-   }
-  ],
-  "slotsDoc": [],
-  "childrenDoc": [],
-  "eventsDoc": [
-   {
-    "k": "open-process",
-    "detail": "{ process: IntegrationProcess }",
-    "description": "Fires on the open footer button"
-   },
-   {
-    "k": "sync-process",
-    "detail": "{ process: IntegrationProcess }",
-    "description": "Fires on the sync pending footer button (can-manage, not stopped)"
-   },
-   {
-    "k": "toggle-stub",
-    "detail": "{ process: IntegrationProcess }",
-    "description": "Fires on the stub on/off footer button (can-manage, stub, not stopped)"
-   },
-   {
-    "k": "stop-process",
-    "detail": "{ process: IntegrationProcess }",
-    "description": "Fires on the stop/restart footer button (can-manage)"
-   }
-  ]
- },
- {
-  "group": "common",
-  "tag": "app-ip-card",
-  "cls": "AppIpCard",
-  "hasStory": true,
-  "title": "Common/IpCard",
-  "category": "Common",
-  "desc": "Canonical IP object card for the registry «Карточки» mode: identity (checkbox, emblem, code, names), type and status badges, year/producer/company/holder meta grid, rights and expiry stats, episodes badge, completeness bar with FR-34 colors. Footer carries the canon actions — open, edit, assign right, delete — delegated to the consumer as events, gated by RBAC flags.",
-  "propsList": [
-   {
-    "name": "row",
-    "type": "IpCardRow | null",
-    "reflect": false,
-    "def": "null"
-   },
-   {
-    "name": "selected",
-    "type": "boolean",
-    "reflect": false,
-    "def": "false"
-   },
-   {
-    "name": "canEdit",
-    "type": "boolean",
-    "attr": "can-edit",
-    "reflect": false,
-    "def": "false"
-   },
-   {
-    "name": "canCreateRight",
-    "type": "boolean",
-    "attr": "can-create-right",
-    "reflect": false,
-    "def": "false"
-   },
-   {
-    "name": "canDelete",
-    "type": "boolean",
-    "attr": "can-delete",
-    "reflect": false,
-    "def": "false"
-   },
-   {
-    "name": "hideSelect",
-    "type": "boolean",
-    "attr": "hide-select",
-    "reflect": false,
-    "def": "false"
-   }
-  ],
-  "events": [],
-  "propsDoc": [
-   {
-    "k": "row",
-    "v": "IpCardRow: IP object plus computed stats (companyName, rights counts, minExpiryDays, completenessPercent) (null renders nothing)"
-   },
-   {
-    "k": "selected",
-    "v": "Checkbox state of the card row"
-   },
-   {
-    "k": "can-edit",
-    "v": "Shows the edit (wizard) action in the footer"
-   },
-   {
-    "k": "can-create-right",
-    "v": "Shows the assign-right action in the footer"
-   },
-   {
-    "k": "can-delete",
-    "v": "Shows the delete action in the footer"
-   },
-   {
-    "k": "hide-select",
-    "v": "Hides the selection checkbox (embedded card usage)"
-   }
-  ],
-  "slotsDoc": [],
-  "childrenDoc": [],
-  "eventsDoc": [
-   {
-    "k": "select",
-    "detail": "{ row: IpCardRow, checked: boolean }",
-    "description": "Fires when the card checkbox toggles"
-   },
-   {
-    "k": "open-object",
-    "detail": "{ row: IpCardRow }",
-    "description": "Fires on the name link and the open footer button"
-   },
-   {
-    "k": "edit-object",
-    "detail": "{ row: IpCardRow }",
-    "description": "Fires on the edit footer button (can-edit)"
-   },
-   {
-    "k": "create-right",
-    "detail": "{ row: IpCardRow }",
-    "description": "Fires on the assign-right footer button (can-create-right)"
-   },
-   {
-    "k": "delete-object",
-    "detail": "{ row: IpCardRow }",
-    "description": "Fires on the delete footer button (can-delete)"
-   }
-  ]
- },
- {
-  "group": "common",
-  "tag": "app-ip-wizard-modal",
-  "cls": "AppIpWizardModal",
-  "hasStory": true,
-  "title": "Overlays/IpWizardModal",
-  "category": "Overlays",
-  "desc": "Three-step wizard modal for creating and editing IP objects / AVP cards with live duplicate detection and FR-34 completeness validation.",
-  "propsList": [
-   {
-    "name": "open",
-    "type": "boolean",
-    "reflect": true,
-    "def": "false"
-   },
-   {
-    "name": "ipObject",
-    "type": "IpObject | null",
-    "reflect": false,
-    "def": "null"
-   }
-  ],
-  "events": [
-   "close",
-   "saved"
-  ],
-  "propsDoc": [
-   {
-    "k": "open",
-    "v": "Opens the 3-step wizard modal"
-   },
-   {
-    "k": "ipObject",
-    "v": "Existing IpObject to edit (null = create new with auto-generated internalCode)"
-   }
-  ],
-  "slotsDoc": [],
-  "childrenDoc": [],
-  "eventsDoc": [
-   {
-    "k": "close",
-    "detail": "—",
-    "description": "Emitted when the modal closes"
-   },
-   {
-    "k": "saved",
-    "detail": "{ object: IpObject }",
-    "description": "Emitted when the object is saved to store"
-   }
-  ]
- },
- {
-  "group": "common",
   "tag": "app-kpi-strip",
   "cls": "AppKpiStrip",
   "hasStory": true,
@@ -5253,67 +4384,15 @@
  },
  {
   "group": "common",
-  "tag": "app-licensor-report-modal",
-  "cls": "AppLicensorReportModal",
-  "hasStory": true,
-  "title": "Common/Licensor Report Modal",
-  "category": "Common",
-  "desc": "Licensor report generator (FR-29, EXP-30): period and contract report form selection, preview of shows by resource and remaining quantitative limits with royalty accrued by the engine, CSV export stub, and report generation through store.generateLicensorReport (RBAC finance:contract:edit) which registers the deadline as a control calendar event.",
-  "propsList": [
-   {
-    "name": "open",
-    "type": "boolean",
-    "reflect": true,
-    "def": "false"
-   },
-   {
-    "name": "contractId",
-    "type": "string",
-    "attr": "contract-id",
-    "reflect": false,
-    "def": "''"
-   }
-  ],
-  "events": [
-   "close"
-  ],
-  "propsDoc": [
-   {
-    "k": "open",
-    "v": "Modal visibility"
-   },
-   {
-    "k": "contract-id",
-    "v": "Target contract id for preview and generation"
-   }
-  ],
-  "slotsDoc": [],
-  "childrenDoc": [],
-  "eventsDoc": [
-   {
-    "k": "close",
-    "detail": "—",
-    "description": "Re-dispatched composed from the host when open transitions to false, so the owning view resets its open flag (the portal-mounted app-modal close does not reach the consumer)"
-   }
-  ]
- },
- {
-  "group": "common",
   "tag": "app-link",
   "cls": "AppLink",
   "hasStory": true,
   "title": "Elements/Link",
   "category": "Elements",
-  "desc": "Text link built on an anchor with a real href: an explicit href, or the app hash route property. Inline element, content aligned to the left edge by default; the canonical start / default / end slot API keeps graphics centered on the vertical axis.",
+  "desc": "Text link with the canonical start / default / end slot API. Renders an anchor when href is set, a button-style link otherwise.",
   "propsList": [
    {
     "name": "href",
-    "type": "string",
-    "reflect": false,
-    "def": "''"
-   },
-   {
-    "name": "route",
     "type": "string",
     "reflect": false,
     "def": "''"
@@ -5360,11 +4439,7 @@
   "propsDoc": [
    {
     "k": "href",
-    "v": "Link target; the anchor renders with this href"
-   },
-   {
-    "k": "route",
-    "v": "App hash route ('avp-detail/ip-12') → real '#/view/id' href; navigable by keyboard, middle-click and history"
+    "v": "Link target; with href the element renders as an anchor"
    },
    {
     "k": "target",
@@ -5372,7 +4447,7 @@
    },
    {
     "k": "variant",
-    "v": "Visual style: default, primary, secondary, danger"
+    "v": "Visual style: primary, secondary, danger"
    },
    {
     "k": "size",
@@ -5929,7 +5004,7 @@
    },
    {
     "k": "layout",
-    "v": "Rendering style: strip / grid"
+    "v": "Rendering style: strip / grid / inline"
    }
   ],
   "slotsDoc": [
@@ -6015,68 +5090,6 @@
   ],
   "childrenDoc": [],
   "eventsDoc": []
- },
- {
-  "group": "common",
-  "tag": "app-method-form-modal",
-  "cls": "AppMethodFormModal",
-  "hasStory": true,
-  "title": "Common/Method Form Modal",
-  "category": "Common",
-  "desc": "Create/edit usage method entry form for a right card (FR-04): usage method from the canonical directory and the verbatim contract wording. Save routes through store.addRightMethod / store.updateRightMethod with RBAC rights:right:edit.",
-  "propsList": [
-   {
-    "name": "open",
-    "type": "boolean",
-    "reflect": true,
-    "def": "false"
-   },
-   {
-    "name": "rightId",
-    "type": "string",
-    "attr": "right-id",
-    "reflect": false,
-    "def": "''"
-   },
-   {
-    "name": "entry",
-    "type": "RightMethodEntry | null",
-    "reflect": false,
-    "def": "null"
-   }
-  ],
-  "events": [
-   "close",
-   "saved"
-  ],
-  "propsDoc": [
-   {
-    "k": "open",
-    "v": "Modal visibility"
-   },
-   {
-    "k": "right-id",
-    "v": "Target right id for the store save call"
-   },
-   {
-    "k": "entry",
-    "v": "Existing RightMethodEntry for edit mode (null = create)"
-   }
-  ],
-  "slotsDoc": [],
-  "childrenDoc": [],
-  "eventsDoc": [
-   {
-    "k": "saved",
-    "detail": "{ rightId: string, entry: RightMethodEntry }",
-    "description": "Fires after a successful store.addRightMethod / store.updateRightMethod"
-   },
-   {
-    "k": "close",
-    "detail": "—",
-    "description": "Re-dispatched composed from the host when open transitions to false, so the owning view resets its open flag (the portal-mounted app-modal close does not reach the consumer)"
-   }
-  ]
  },
  {
   "group": "common",
@@ -6819,248 +5832,6 @@
  },
  {
   "group": "common",
-  "tag": "app-payment-card",
-  "cls": "AppPaymentCard",
-  "hasStory": true,
-  "title": "Common/Payment Card",
-  "category": "Common",
-  "desc": "Payment registry card (DR-09): contract royalties, state duties, author rewards with CBR FX, art. 148/231 taxes, compliance № 319/241, and 1C queue.",
-  "propsList": [
-   {
-    "name": "row",
-    "type": "PaymentCardRow | null",
-    "reflect": false,
-    "def": "null"
-   },
-   {
-    "name": "canEdit",
-    "type": "boolean",
-    "attr": "can-edit",
-    "reflect": false,
-    "def": "false"
-   },
-   {
-    "name": "canDelete",
-    "type": "boolean",
-    "attr": "can-delete",
-    "reflect": false,
-    "def": "false"
-   }
-  ],
-  "events": [],
-  "propsDoc": [],
-  "slotsDoc": [],
-  "childrenDoc": [],
-  "eventsDoc": []
- },
- {
-  "group": "common",
-  "tag": "app-payment-lifecycle-modal",
-  "cls": "AppPaymentLifecycleModal",
-  "hasStory": true,
-  "title": "Common/Payment Lifecycle Modal",
-  "category": "Common",
-  "desc": "Unified payment card & lifecycle modal (WP-15.T2): royalty accrual, CBR FX rate lock, art. 148/231 NK RF VAT agent & withholding net calculation, compliance № 319/241 gate, and idempotent 1C:ZUP / 1C:NMA dispatch.",
-  "propsList": [
-   {
-    "name": "open",
-    "type": "Boolean",
-    "reflect": true,
-    "def": "false"
-   },
-   {
-    "name": "payment",
-    "type": "Payment | null",
-    "reflect": false,
-    "def": "null"
-   },
-   {
-    "name": "presetContractId",
-    "type": "String",
-    "attr": "preset-contract-id",
-    "reflect": false,
-    "def": "''"
-   },
-   {
-    "name": "presetAuthorId",
-    "type": "String",
-    "attr": "preset-author-id",
-    "reflect": false,
-    "def": "''"
-   },
-   {
-    "name": "presetObjectId",
-    "type": "String",
-    "attr": "preset-object-id",
-    "reflect": false,
-    "def": "''"
-   }
-  ],
-  "events": [
-   "close",
-   "saved"
-  ],
-  "propsDoc": [
-   {
-    "k": "open",
-    "v": "Modal visibility"
-   },
-   {
-    "k": "payment",
-    "v": "Existing Payment record for edit/lifecycle transitions (null = create)"
-   },
-   {
-    "k": "preset-contract-id",
-    "v": "Optional contract id prefill on create"
-   },
-   {
-    "k": "preset-author-id",
-    "v": "Optional author id prefill on create"
-   },
-   {
-    "k": "preset-object-id",
-    "v": "Optional IP object id prefill on create"
-   }
-  ],
-  "slotsDoc": [],
-  "childrenDoc": [],
-  "eventsDoc": [
-   {
-    "k": "saved",
-    "detail": "{ payment: Payment }",
-    "description": "Dispatched after saving payment changes to the store"
-   },
-   {
-    "k": "close",
-    "detail": "—",
-    "description": "Re-dispatched composed when open transitions to false"
-   }
-  ]
- },
- {
-  "group": "common",
-  "tag": "app-payment-list",
-  "cls": "AppPaymentList",
-  "hasStory": true,
-  "title": "Common/PaymentList",
-  "category": "Common",
-  "desc": "Canonical Payment records list reused inside entity cards (WP-15.T3, DR-09 / FR-06 / FR-24).",
-  "propsList": [
-   {
-    "name": "payments",
-    "type": "Payment[]",
-    "reflect": false,
-    "def": "[]"
-   },
-   {
-    "name": "canEdit",
-    "type": "boolean",
-    "attr": "can-edit",
-    "reflect": false,
-    "def": "false"
-   },
-   {
-    "name": "showRecipient",
-    "type": "boolean",
-    "attr": "show-recipient",
-    "reflect": false,
-    "def": "false"
-   },
-   {
-    "name": "showContract",
-    "type": "boolean",
-    "attr": "show-contract",
-    "reflect": false,
-    "def": "false"
-   }
-  ],
-  "events": [],
-  "propsDoc": [
-   {
-    "k": "payments",
-    "v": "Payment[] to render (the registry shape: type, status, currency, FX, compliance, 1С queue)"
-   },
-   {
-    "k": "can-edit",
-    "v": "Show the lifecycle action column; every action is additionally gated by the per-company finance/rights rights"
-   },
-   {
-    "k": "show-recipient",
-    "v": "Show the recipient column; an author recipient links to the author card"
-   },
-   {
-    "k": "show-contract",
-    "v": "Show the contract column with a link to the contract card"
-   }
-  ],
-  "slotsDoc": [],
-  "childrenDoc": [],
-  "eventsDoc": []
- },
- {
-  "group": "common",
-  "tag": "app-payment-schedule-form-modal",
-  "cls": "AppPaymentScheduleFormModal",
-  "hasStory": true,
-  "title": "Common/Payment Schedule Form Modal",
-  "category": "Common",
-  "desc": "Create/edit form for one stage of a contract payment / royalty schedule (DR-09, FR-30): stage label, amount, currency, due date, paid flag. Save routes through store.addPaymentScheduleEntry / store.updatePaymentScheduleEntry with RBAC finance:contract:edit.",
-  "propsList": [
-   {
-    "name": "open",
-    "type": "boolean",
-    "reflect": true,
-    "def": "false"
-   },
-   {
-    "name": "contractId",
-    "type": "string",
-    "attr": "contract-id",
-    "reflect": false,
-    "def": "''"
-   },
-   {
-    "name": "entry",
-    "type": "PaymentScheduleEntry | null",
-    "reflect": false,
-    "def": "null"
-   }
-  ],
-  "events": [
-   "close",
-   "saved"
-  ],
-  "propsDoc": [
-   {
-    "k": "open",
-    "v": "Modal visibility"
-   },
-   {
-    "k": "contract-id",
-    "v": "Target contract id for the store save call"
-   },
-   {
-    "k": "entry",
-    "v": "Existing PaymentScheduleEntry for edit mode (null = create)"
-   }
-  ],
-  "slotsDoc": [],
-  "childrenDoc": [],
-  "eventsDoc": [
-   {
-    "k": "saved",
-    "detail": "{ contractId: string, entry: PaymentScheduleEntry }",
-    "description": "Fires after a successful store.addPaymentScheduleEntry / store.updatePaymentScheduleEntry"
-   },
-   {
-    "k": "close",
-    "detail": "—",
-    "description": "Re-dispatched composed from the host when open transitions to false, so the owning view resets its open flag"
-   }
-  ]
- },
- {
-  "group": "common",
   "tag": "app-persona",
   "cls": "AppPersona",
   "hasStory": true,
@@ -7369,151 +6140,6 @@
  },
  {
   "group": "common",
-  "tag": "app-predeal-modal",
-  "cls": "AppPredealModal",
-  "hasStory": true,
-  "title": "Overlays/PreDealModal",
-  "category": "Overlays",
-  "desc": "Interactive 5-axis Pre-Deal Simulator evaluating inbound/outbound authority, period & axis coverage, all 6 collision types, Unknown catalog status, and launching prefilled contracts or rights.",
-  "propsList": [
-   {
-    "name": "open",
-    "type": "boolean",
-    "reflect": true,
-    "def": "false"
-   },
-   {
-    "name": "presetDirection",
-    "type": "FlowDirection | ''",
-    "reflect": false,
-    "def": "''"
-   },
-   {
-    "name": "presetCompanyId",
-    "type": "string",
-    "reflect": false,
-    "def": "''"
-   },
-   {
-    "name": "presetCounterpartyId",
-    "type": "string",
-    "reflect": false,
-    "def": "''"
-   },
-   {
-    "name": "presetObjectIds",
-    "type": "string[]",
-    "reflect": false,
-    "def": "[]"
-   },
-   {
-    "name": "presetMethodIds",
-    "type": "string[]",
-    "reflect": false,
-    "def": "[]"
-   },
-   {
-    "name": "presetTerritories",
-    "type": "string[]",
-    "reflect": false,
-    "def": "[]"
-   },
-   {
-    "name": "presetResources",
-    "type": "string[]",
-    "reflect": false,
-    "def": "[]"
-   },
-   {
-    "name": "presetPeriodStart",
-    "type": "string",
-    "reflect": false,
-    "def": "''"
-   },
-   {
-    "name": "presetPeriodEnd",
-    "type": "string",
-    "reflect": false,
-    "def": "''"
-   },
-   {
-    "name": "presetExclusivity",
-    "type": "boolean | undefined",
-    "reflect": false,
-    "def": "undefined"
-   },
-   {
-    "name": "presetLimit",
-    "type": "number | undefined",
-    "reflect": false,
-    "def": "undefined"
-   }
-  ],
-  "events": [
-   "close"
-  ],
-  "propsDoc": [
-   {
-    "k": "open",
-    "v": "Opens the simulator dialog"
-   },
-   {
-    "k": "presetDirection",
-    "v": "Initial deal flow direction (inbound | outbound)"
-   },
-   {
-    "k": "presetCompanyId",
-    "v": "Initial group company ID"
-   },
-   {
-    "k": "presetCounterpartyId",
-    "v": "Initial counterparty ID"
-   },
-   {
-    "k": "presetObjectIds",
-    "v": "Initial list of selected IP object IDs"
-   },
-   {
-    "k": "presetMethodIds",
-    "v": "Initial usage method IDs"
-   },
-   {
-    "k": "presetTerritories",
-    "v": "Initial territory IDs"
-   },
-   {
-    "k": "presetResources",
-    "v": "Initial resource / channel IDs"
-   },
-   {
-    "k": "presetPeriodStart",
-    "v": "Initial start date (YYYY-MM-DD)"
-   },
-   {
-    "k": "presetPeriodEnd",
-    "v": "Initial end date (YYYY-MM-DD)"
-   },
-   {
-    "k": "presetExclusivity",
-    "v": "Initial exclusivity switch state"
-   },
-   {
-    "k": "presetLimit",
-    "v": "Optional quantitative limit preset"
-   }
-  ],
-  "slotsDoc": [],
-  "childrenDoc": [],
-  "eventsDoc": [
-   {
-    "k": "close",
-    "detail": "—",
-    "description": "Fires when the simulator modal closes"
-   }
-  ]
- },
- {
-  "group": "common",
   "tag": "app-presence-icon",
   "cls": "AppPresenceIcon",
   "hasStory": true,
@@ -7548,94 +6174,6 @@
     "v": "Native tooltip with the presence label (default true)"
    }
   ],
-  "slotsDoc": [],
-  "childrenDoc": [],
-  "eventsDoc": []
- },
- {
-  "group": "common",
-  "tag": "app-product-card",
-  "cls": "AppProductCard",
-  "hasStory": true,
-  "title": "Common/Product Card",
-  "category": "Common",
-  "desc": "Product & Merchandising registry card (DR-14, DR-02): production projects, trademark licenses, approved print runs, and chain-of-title checklist health.",
-  "propsList": [
-   {
-    "name": "row",
-    "type": "ProductCardRow | null",
-    "reflect": false,
-    "def": "null"
-   },
-   {
-    "name": "canEdit",
-    "type": "boolean",
-    "attr": "can-edit",
-    "reflect": false,
-    "def": "false"
-   },
-   {
-    "name": "canDelete",
-    "type": "boolean",
-    "attr": "can-delete",
-    "reflect": false,
-    "def": "false"
-   }
-  ],
-  "events": [],
-  "propsDoc": [],
-  "slotsDoc": [],
-  "childrenDoc": [],
-  "eventsDoc": []
- },
- {
-  "group": "common",
-  "tag": "app-product-form-modal",
-  "cls": "AppProductFormModal",
-  "hasStory": true,
-  "title": "Common/Product Form Modal",
-  "category": "Common",
-  "desc": "Modal form for creating and editing production projects, trademark merchandising licenses, linked entities, and chain-of-title checklists.",
-  "propsList": [
-   {
-    "name": "open",
-    "type": "Boolean",
-    "reflect": true,
-    "def": "false"
-   },
-   {
-    "name": "product",
-    "type": "Product | null",
-    "reflect": false,
-    "def": "null"
-   },
-   {
-    "name": "presetObjectId",
-    "type": "String",
-    "attr": "preset-object-id",
-    "reflect": false,
-    "def": "''"
-   },
-   {
-    "name": "presetCompanyId",
-    "type": "String",
-    "attr": "preset-company-id",
-    "reflect": false,
-    "def": "''"
-   },
-   {
-    "name": "presetTrademarkId",
-    "type": "String",
-    "attr": "preset-trademark-id",
-    "reflect": false,
-    "def": "''"
-   }
-  ],
-  "events": [
-   "close",
-   "saved"
-  ],
-  "propsDoc": [],
   "slotsDoc": [],
   "childrenDoc": [],
   "eventsDoc": []
@@ -8295,319 +6833,6 @@
  },
  {
   "group": "common",
-  "tag": "app-report-card",
-  "cls": "AppReportCard",
-  "hasStory": true,
-  "title": "Common/ReportCard",
-  "category": "Common",
-  "desc": "Canonical report card of the registry view (WP-08): title with the status badge, schematic miniature of the report form, description, footer pinned to the bottom. The open action is delegated to the consumer as the open-report event; a planned report shows the plan hint in the footer.",
-  "propsList": [
-   {
-    "name": "report",
-    "type": "ReportCardDef | null",
-    "reflect": false,
-    "def": "null"
-   }
-  ],
-  "events": [
-   "open-report"
-  ],
-  "propsDoc": [
-   {
-    "k": "report",
-    "v": "ReportCardDef record (null renders nothing)"
-   }
-  ],
-  "slotsDoc": [],
-  "childrenDoc": [],
-  "eventsDoc": [
-   {
-    "k": "open-report",
-    "detail": "{ report: ReportCardDef }",
-    "description": "Fires on the open footer button (available report)"
-   }
-  ]
- },
- {
-  "group": "common",
-  "tag": "app-request-form-modal",
-  "cls": "AppRequestFormModal",
-  "hasStory": true,
-  "title": "Common/Request Form Modal",
-  "category": "Common",
-  "desc": "Create/edit form for a Поручение (TaskRequest, FR-32): title, description, responsible, controller, priority, start/due dates, activity kind from the DICT_REQUEST_ACTIVITY directory, optional link to any system object. Save routes through store.addTaskRequest / store.updateTaskRequest with RBAC rights:request:*.",
-  "propsList": [
-   {
-    "name": "open",
-    "type": "boolean",
-    "reflect": true,
-    "def": "false"
-   },
-   {
-    "name": "request",
-    "type": "TaskRequest | null",
-    "reflect": false,
-    "def": "null"
-   },
-   {
-    "name": "ownerCompanyId",
-    "type": "string",
-    "attr": "owner-company-id",
-    "reflect": false,
-    "def": "''"
-   }
-  ],
-  "events": [
-   "close",
-   "saved"
-  ],
-  "propsDoc": [
-   {
-    "k": "open",
-    "v": "Modal visibility"
-   },
-   {
-    "k": "request",
-    "v": "Existing TaskRequest for edit mode (null = create)"
-   },
-   {
-    "k": "owner-company-id",
-    "v": "Target company id for the store save call in create mode"
-   }
-  ],
-  "slotsDoc": [],
-  "childrenDoc": [],
-  "eventsDoc": [
-   {
-    "k": "saved",
-    "detail": "{ request: TaskRequest }",
-    "description": "Fires after a successful store.addTaskRequest / store.updateTaskRequest"
-   },
-   {
-    "k": "close",
-    "detail": "—",
-    "description": "Re-dispatched composed from the host when open transitions to false, so the owning view resets its open flag"
-   }
-  ]
- },
- {
-  "group": "common",
-  "tag": "app-rid-card",
-  "cls": "AppRidCard",
-  "hasStory": true,
-  "title": "Common/RID Card",
-  "category": "Common",
-  "desc": "Emerging RID lifecycle card with two display modes: full (cards view, framed by the app-cards-table shell) and compact (kanban columns).",
-  "propsList": [
-   {
-    "name": "rid",
-    "type": "RidRecord | null",
-    "reflect": false,
-    "def": "null"
-   },
-   {
-    "name": "canEdit",
-    "type": "boolean",
-    "attr": "can-edit",
-    "reflect": false,
-    "def": "false"
-   },
-   {
-    "name": "canDelete",
-    "type": "boolean",
-    "attr": "can-delete",
-    "reflect": false,
-    "def": "false"
-   }
-  ],
-  "events": [],
-  "propsDoc": [],
-  "slotsDoc": [],
-  "childrenDoc": [],
-  "eventsDoc": []
- },
- {
-  "group": "common",
-  "tag": "app-rid-form-modal",
-  "cls": "AppRidFormModal",
-  "hasStory": true,
-  "title": "Common/RID Form Modal",
-  "category": "Overlays",
-  "desc": "Create/edit modal for emerging RIDs with multi-author selection, share percentage validation (100%), and protection decision.",
-  "propsList": [
-   {
-    "name": "open",
-    "type": "boolean",
-    "reflect": true,
-    "def": "false"
-   },
-   {
-    "name": "rid",
-    "type": "RidRecord | null",
-    "reflect": false,
-    "def": "null"
-   },
-   {
-    "name": "defaultStatus",
-    "type": "RidStatus",
-    "attr": "default-status",
-    "reflect": false,
-    "def": "'created'"
-   }
-  ],
-  "events": [
-   "close",
-   "saved"
-  ],
-  "propsDoc": [],
-  "slotsDoc": [],
-  "childrenDoc": [],
-  "eventsDoc": []
- },
- {
-  "group": "common",
-  "tag": "app-right-form-modal",
-  "cls": "AppRightFormModal",
-  "hasStory": true,
-  "title": "Common/Right Form Modal",
-  "category": "Common",
-  "desc": "Create/edit rights volume form with verbatim usage methods, territories, resources, quantitative limit, and double-exclusivity collision confirmation. The verbatim method rows editor renders in create mode only — in edit mode usage methods are managed in the right card via app-method-form-modal, and the mandatory-field validation runs on the draft → confirmed transition (store.approveRight).",
-  "propsList": [
-   {
-    "name": "open",
-    "type": "boolean",
-    "reflect": true,
-    "def": "false"
-   },
-   {
-    "name": "right",
-    "type": "Right | null",
-    "reflect": false,
-    "def": "null"
-   },
-   {
-    "name": "presetObjectId",
-    "type": "string",
-    "reflect": false,
-    "def": "''"
-   },
-   {
-    "name": "presetContractId",
-    "type": "string",
-    "reflect": false,
-    "def": "''"
-   },
-   {
-    "name": "presetCompanyId",
-    "type": "string",
-    "reflect": false,
-    "def": "''"
-   },
-   {
-    "name": "presetDirection",
-    "type": "FlowDirection | ''",
-    "reflect": false,
-    "def": "''"
-   },
-   {
-    "name": "presetExclusivity",
-    "type": "boolean | undefined",
-    "reflect": false,
-    "def": "undefined"
-   },
-   {
-    "name": "presetPeriodStart",
-    "type": "string",
-    "reflect": false,
-    "def": "''"
-   },
-   {
-    "name": "presetPeriodEnd",
-    "type": "string",
-    "reflect": false,
-    "def": "''"
-   },
-   {
-    "name": "presetMethodIds",
-    "type": "string[]",
-    "reflect": false,
-    "def": "[]"
-   },
-   {
-    "name": "presetTerritories",
-    "type": "string[]",
-    "reflect": false,
-    "def": "[]"
-   },
-   {
-    "name": "presetResources",
-    "type": "string[]",
-    "reflect": false,
-    "def": "[]"
-   },
-   {
-    "name": "presetLimit",
-    "type": "number | undefined",
-    "reflect": false,
-    "def": "undefined"
-   }
-  ],
-  "events": [
-   "close",
-   "saved"
-  ],
-  "propsDoc": [],
-  "slotsDoc": [],
-  "childrenDoc": [],
-  "eventsDoc": []
- },
- {
-  "group": "common",
-  "tag": "app-rights-passport-modal",
-  "cls": "AppRightsPassportModal",
-  "hasStory": true,
-  "title": "Overlays/RightsPassportModal",
-  "category": "Overlays",
-  "desc": "Evidentiary Rights Passport dialog for an IP object (WP-08.T5, FR-38, EXP-08): shows all rights volumes, PII-masked chain of title & authors, contracts with FR-06 scans, FIPS/Rosreestr registrations, printable HTML-to-PDF and CSV export.",
-  "propsList": [
-   {
-    "name": "open",
-    "type": "boolean",
-    "reflect": true,
-    "def": "false"
-   },
-   {
-    "name": "objectId",
-    "type": "string",
-    "reflect": false,
-    "def": "''"
-   }
-  ],
-  "events": [
-   "close"
-  ],
-  "propsDoc": [
-   {
-    "k": "open",
-    "v": "Opens the Rights Passport dialog"
-   },
-   {
-    "k": "objectId",
-    "v": "ID of the IP object (e.g. ip-1) to build the evidentiary package for"
-   }
-  ],
-  "slotsDoc": [],
-  "childrenDoc": [],
-  "eventsDoc": [
-   {
-    "k": "close",
-    "detail": "—",
-    "description": "Fires when the dialog closes"
-   }
-  ]
- },
- {
-  "group": "common",
   "tag": "app-search-input",
   "cls": "AppSearchInput",
   "hasStory": true,
@@ -9223,68 +7448,6 @@
  },
  {
   "group": "common",
-  "tag": "app-supplement-form-modal",
-  "cls": "AppSupplementFormModal",
-  "hasStory": true,
-  "title": "Common/Supplement Form Modal",
-  "category": "Common",
-  "desc": "Create/edit form for an annex / additional agreement of a contract (FR-06, DR-06): number, title, signed date, status. Save routes through store.addSupplement / store.updateSupplement with RBAC finance:contract:edit; imported supplements are read-only and the modal refuses to save them.",
-  "propsList": [
-   {
-    "name": "open",
-    "type": "boolean",
-    "reflect": true,
-    "def": "false"
-   },
-   {
-    "name": "contractId",
-    "type": "string",
-    "attr": "contract-id",
-    "reflect": false,
-    "def": "''"
-   },
-   {
-    "name": "supplement",
-    "type": "ContractSupplement | null",
-    "reflect": false,
-    "def": "null"
-   }
-  ],
-  "events": [
-   "close",
-   "saved"
-  ],
-  "propsDoc": [
-   {
-    "k": "open",
-    "v": "Modal visibility"
-   },
-   {
-    "k": "contract-id",
-    "v": "Target contract id for the store save call"
-   },
-   {
-    "k": "supplement",
-    "v": "Existing ContractSupplement for edit mode (null = create)"
-   }
-  ],
-  "slotsDoc": [],
-  "childrenDoc": [],
-  "eventsDoc": [
-   {
-    "k": "saved",
-    "detail": "{ contractId: string, supplement: ContractSupplement }",
-    "description": "Fires after a successful store.addSupplement / store.updateSupplement"
-   },
-   {
-    "k": "close",
-    "detail": "—",
-    "description": "Re-dispatched composed from the host when open transitions to false, so the owning view resets its open flag"
-   }
-  ]
- },
- {
-  "group": "common",
   "tag": "app-switch",
   "cls": "AppSwitch",
   "hasStory": true,
@@ -9667,7 +7830,7 @@
    },
    {
     "k": "active-key",
-    "v": "Row property holding the active flag; rows explicitly set to false render as is-inactive, rows without the property are active"
+    "v": "Row property holding the active flag; falsy rows render as is-inactive"
    },
    {
     "k": "empty-title",
@@ -9683,7 +7846,7 @@
    },
    {
     "k": "activeKey",
-    "v": "Row property holding the active flag, default isActive (attribute form active-key); rows explicitly set to false render as is-inactive, rows without the property are active"
+    "v": "Row property holding the active flag, default isActive (attribute form active-key); falsy rows render as is-inactive"
    },
    {
     "k": "emptyTitle",
@@ -10501,73 +8664,6 @@
   "eventsDoc": []
  },
  {
-  "group": "common",
-  "tag": "app-trademark-card",
-  "cls": "AppTrademarkCard",
-  "hasStory": true,
-  "title": "Common/TrademarkCard",
-  "category": "Common",
-  "desc": "Trademark portfolio card displaying protected sign preview, FIPS status, MKTU classes, similar filings risk badge, and quick actions.",
-  "propsList": [
-   {
-    "name": "row",
-    "type": "TrademarkCardRow | null",
-    "reflect": false,
-    "def": "null"
-   },
-   {
-    "name": "canEdit",
-    "type": "boolean",
-    "attr": "can-edit",
-    "reflect": false,
-    "def": "false"
-   },
-   {
-    "name": "canDelete",
-    "type": "boolean",
-    "attr": "can-delete",
-    "reflect": false,
-    "def": "false"
-   }
-  ],
-  "events": [],
-  "propsDoc": [],
-  "slotsDoc": [],
-  "childrenDoc": [],
-  "eventsDoc": []
- },
- {
-  "group": "common",
-  "tag": "app-trademark-form-modal",
-  "cls": "AppTrademarkFormModal",
-  "hasStory": true,
-  "title": "Common/TrademarkFormModal",
-  "category": "Common",
-  "desc": "Create/edit modal for trademarks reading dynamic sign types from trademark_sign_types directory with MKTU classes and live sign preview.",
-  "propsList": [
-   {
-    "name": "open",
-    "type": "boolean",
-    "reflect": true,
-    "def": "false"
-   },
-   {
-    "name": "trademark",
-    "type": "Trademark | null",
-    "reflect": false,
-    "def": "null"
-   }
-  ],
-  "events": [
-   "close",
-   "saved"
-  ],
-  "propsDoc": [],
-  "slotsDoc": [],
-  "childrenDoc": [],
-  "eventsDoc": []
- },
- {
   "group": "dashboard",
   "tag": "app-chart-card",
   "cls": "AppChartCard",
@@ -10855,8 +8951,7 @@
    }
   ],
   "events": [
-   "pf-open-command-palette",
-   "pf-open-help"
+   "pf-open-command-palette"
   ],
   "propsDoc": [
    {
@@ -10868,8 +8963,8 @@
     "v": "Currently active view id (drives the breadcrumb)"
    },
    {
-    "k": "activeCompanyId",
-    "v": "Global company filter (sidebar company selector) — drives the second breadcrumb crumb; \"all\" renders as «Все»"
+    "k": "selectedProjectId",
+    "v": "Project filter selection in the breadcrumb"
    },
    {
     "k": "detailProjectId",
@@ -10972,8 +9067,8 @@
     "v": "UI language"
    },
    {
-    "k": "activeCompanyId",
-    "v": "Global multicompany company filter shown under the brand"
+    "k": "selectedProjectId",
+    "v": "Project filter selection shown in the projects group"
    }
   ],
   "slotsDoc": [],
@@ -11242,51 +9337,6 @@
  },
  {
   "group": "views",
-  "tag": "app-author-detail",
-  "cls": "AppAuthorDetail",
-  "hasStory": true,
-  "title": "Views/Author Detail",
-  "category": "Views",
-  "desc": "Detailed author card with 152-FZ PII masking, № 319/241 compliance, linked RIDs, contracts, rewards, and 1C:ZUP queue.",
-  "propsList": [],
-  "events": [],
-  "propsDoc": [],
-  "slotsDoc": [],
-  "childrenDoc": [],
-  "eventsDoc": []
- },
- {
-  "group": "views",
-  "tag": "app-authors",
-  "cls": "AppAuthors",
-  "hasStory": true,
-  "title": "Views/Authors Registry",
-  "category": "Views",
-  "desc": "Authors & creators registry with 152-FZ PII RBAC masking, tax residency, and № 319/241 compliance gating.",
-  "propsList": [],
-  "events": [],
-  "propsDoc": [],
-  "slotsDoc": [],
-  "childrenDoc": [],
-  "eventsDoc": []
- },
- {
-  "group": "views",
-  "tag": "app-avp-detail",
-  "cls": "AppAvpDetail",
-  "hasStory": true,
-  "title": "Views/AVP Detail",
-  "category": "Views",
-  "desc": "Detailed intellectual property / AVP card displaying identifiers, compliance flags, and linked rights.",
-  "propsList": [],
-  "events": [],
-  "propsDoc": [],
-  "slotsDoc": [],
-  "childrenDoc": [],
-  "eventsDoc": []
- },
- {
-  "group": "views",
   "tag": "app-blog",
   "cls": "AppBlog",
   "hasStory": true,
@@ -11317,36 +9367,6 @@
  },
  {
   "group": "views",
-  "tag": "app-chain-report",
-  "cls": "AppChainReport",
-  "hasStory": true,
-  "title": "Views/Portfolio Health & Chain Report",
-  "category": "Views",
-  "desc": "Portfolio Chain-of-Title Completeness & Health Report (WP-06.T4; FR-05, FR-06, EXP-01, EXP-31): separates chain_gap, unconfirmed licensor coverage, overdue registrations, and Unknown objects with CSV export and Monthly Health Check history.",
-  "propsList": [],
-  "events": [],
-  "propsDoc": [],
-  "slotsDoc": [],
-  "childrenDoc": [],
-  "eventsDoc": []
- },
- {
-  "group": "views",
-  "tag": "app-clearance",
-  "cls": "AppClearance",
-  "hasStory": true,
-  "title": "Views/Broadcast Clearance",
-  "category": "Views",
-  "desc": "Upcoming-broadcasts grid with pre-broadcast clearance verdicts by rights (FR-27, IR-12).",
-  "propsList": [],
-  "events": [],
-  "propsDoc": [],
-  "slotsDoc": [],
-  "childrenDoc": [],
-  "eventsDoc": []
- },
- {
-  "group": "views",
   "tag": "app-companies",
   "cls": "AppCompanies",
   "hasStory": true,
@@ -11368,21 +9388,6 @@
   "title": "Views/Company Detail",
   "category": "Views",
   "desc": "Карточка компании: реквизиты, руководитель, штат, проекты, договоры, счета, привязанные файлы и база знаний.",
-  "propsList": [],
-  "events": [],
-  "propsDoc": [],
-  "slotsDoc": [],
-  "childrenDoc": [],
-  "eventsDoc": []
- },
- {
-  "group": "views",
-  "tag": "app-consolidation-report",
-  "cls": "AppConsolidationReport",
-  "hasStory": true,
-  "title": "Views/Group Consolidation Report",
-  "category": "Views",
-  "desc": "Consolidated Group Report with Elimination of Intra-Group Turnover (WP-07.T4; FR-43, FR-44): per-company portfolio, flows and royalties; intra-group deals eliminated (value counted once on the acquisition side), mutual affiliation and transfer price method per Art. 105.1–105.3 of the Tax Code.",
   "propsList": [],
   "events": [],
   "propsDoc": [],
@@ -11487,9 +9492,10 @@
   "hasStory": true,
   "title": "Виртуальная задача #${i + 1}: оптимизация модуля ${proj}",
   "category": "Views",
-  "desc": "Universal declarative enterprise data grid composed with <app-data-grid-column>, supporting virtual row scrolling, group-first multi-column sorting, multi-level hierarchical grouping, column visibility (hidden), custom templates, drag reorder, and column resize.",
+  "desc": "Universal declarative enterprise data grid composed with <app-data-grid-column>, featuring a drag-to-group dropbar with grid configuration menu (column visibility, expand/collapse groups, export dialog in CSV/XLS/JSON), strictly fixed configurable row height, default sortable/groupable columns, column footer totals (count/sum/avg/min/max with show-totals), and built-in kebab actions column.",
   "propsList": [],
   "events": [
+   "row-action",
    "row-click",
    "selection-change"
   ],
@@ -11520,7 +9526,7 @@
    },
    {
     "k": "exportFilename",
-    "v": "Base name of the CSV file produced by the export action (attribute export-filename); the date is appended"
+    "v": "Base name of the exported file (attribute export-filename); date and chosen extension are appended"
    },
    {
     "k": "groupBy",
@@ -11535,15 +9541,19 @@
     "v": "High-density row layout (30px rows, tighter padding); falls back to the global density customization"
    },
    {
-    "k": "hideDensitySwitch",
-    "v": "Hides the comfortable/compact density switch in the grid toolbar (attribute hide-density-switch)"
+    "k": "rowHeight",
+    "v": "Strictly fixed row height in pixels (attribute row-height); defaults to 42px (30px compact)"
+   },
+   {
+    "k": "rowActions",
+    "v": "Declarative kebab row action items (array or row callback) rendered automatically in actions column"
    }
   ],
   "slotsDoc": [],
   "childrenDoc": [
    {
     "k": "app-data-grid-column",
-    "v": "Declarative column config child (field, caption, width, resizable, hidden, sortable, groupable, template, sortValue)"
+    "v": "Declarative column config child (field, caption, width, resizable, hidden, sortable=true, groupable=true, total-function, show-totals, cell-type=\"actions\", template, sortValue)"
    }
   ],
   "eventsDoc": [
@@ -11556,6 +9566,11 @@
     "k": "selection-change",
     "detail": "{ selectedIds: string[], selectedRows: Record<string, unknown>[] }",
     "description": "Fires when row selection changes"
+   },
+   {
+    "k": "row-action",
+    "detail": "{ actionId: string, row: Record<string, unknown>, rowId: string }",
+    "description": "Fires when a built-in kebab row action item is selected"
    }
   ]
  },
@@ -11636,87 +9651,12 @@
  },
  {
   "group": "views",
-  "tag": "app-fees",
-  "cls": "AppFees",
-  "hasStory": true,
-  "title": "Views/State Fee Registry",
-  "category": "Views",
-  "desc": "State Duty Registry (WP-05.T4; FR-46, FR-08): the Роспатент and Росреестр fee catalog with a line-by-line calculator (family × action × classes/claims/variants/benefit), the shared registry of fee payments across the group, and the 12-month portfolio payment forecast.",
-  "propsList": [],
-  "events": [],
-  "propsDoc": [],
-  "slotsDoc": [],
-  "childrenDoc": [],
-  "eventsDoc": []
- },
- {
-  "group": "views",
-  "tag": "app-flow-report",
-  "cls": "AppFlowReport",
-  "hasStory": true,
-  "title": "Views/Rights Flow Report",
-  "category": "Views",
-  "desc": "Rights flow report generator (WP-08.T1): the FR-17 «Поток прав» analytical report by company or group, with CSV and printable HTML/PDF export.",
-  "propsList": [],
-  "events": [],
-  "propsDoc": [],
-  "slotsDoc": [],
-  "childrenDoc": [],
-  "eventsDoc": []
- },
- {
-  "group": "views",
-  "tag": "app-import",
-  "cls": "AppImport",
-  "hasStory": true,
-  "title": "Views/Import",
-  "category": "Views",
-  "desc": "Batch Excel/CSV migration and duplicate detection wizard for historical rights registries.",
-  "propsList": [],
-  "events": [],
-  "propsDoc": [],
-  "slotsDoc": [],
-  "childrenDoc": [],
-  "eventsDoc": []
- },
- {
-  "group": "views",
-  "tag": "app-integration-detail",
-  "cls": "AppIntegrationDetail",
-  "hasStory": true,
-  "title": "Views/IntegrationDetail",
-  "category": "Views",
-  "desc": "Integration process detail shell with connection config, KPI board, field mapping, per-process job queue, and change history.",
-  "propsList": [],
-  "events": [],
-  "propsDoc": [],
-  "slotsDoc": [],
-  "childrenDoc": [],
-  "eventsDoc": []
- },
- {
-  "group": "views",
-  "tag": "app-integrations",
-  "cls": "AppIntegrations",
-  "hasStory": true,
-  "title": "Views/Integrations",
-  "category": "Views",
-  "desc": "Integration Center: process cards with KPI boards opening per-process pages, plus the idempotent job queue.",
-  "propsList": [],
-  "events": [],
-  "propsDoc": [],
-  "slotsDoc": [],
-  "childrenDoc": [],
-  "eventsDoc": []
- },
- {
-  "group": "views",
-  "tag": "app-intersections",
-  "cls": "AppIntersections",
-  "hasStory": true,
-  "title": "Views/Intersections",
-  "category": "Views",
-  "desc": "Cross-company rights collision control (double exclusive, over-limit, chain gap).",
+  "tag": "app-interface-settings",
+  "cls": "AppInterfaceSettings",
+  "hasStory": false,
+  "title": "",
+  "category": "",
+  "desc": "",
   "propsList": [],
   "events": [],
   "propsDoc": [],
@@ -11756,87 +9696,12 @@
  },
  {
   "group": "views",
-  "tag": "app-law-profiles",
-  "cls": "AppLawProfiles",
-  "hasStory": true,
-  "title": "Views/Law Profiles",
-  "category": "Views",
-  "desc": "Managed legal profiles directory: versioned rule packs per jurisdiction and effective date (WP-06.T6, FR-18/FR-49).",
-  "propsList": [],
-  "events": [],
-  "propsDoc": [],
-  "slotsDoc": [],
-  "childrenDoc": [],
-  "eventsDoc": []
- },
- {
-  "group": "views",
   "tag": "app-material-icons",
   "cls": "AppMaterialIcons",
   "hasStory": true,
   "title": "Views/Material Icons",
   "category": "Views",
   "desc": "Material Symbols palette page: every ligature glyph of the self-hosted variable fonts (3945 icons) with search by name, category and tags; the gallery toolbar drives the snippet panel, Enter/Space on a cell copies its name into the snippet, and the copy button writes the snippet to the clipboard.",
-  "propsList": [],
-  "events": [],
-  "propsDoc": [],
-  "slotsDoc": [],
-  "childrenDoc": [],
-  "eventsDoc": []
- },
- {
-  "group": "views",
-  "tag": "app-notifications",
-  "cls": "AppNotifications",
-  "hasStory": true,
-  "title": "Views/Control Notification Feed",
-  "category": "Views",
-  "desc": "Control Notification Delivery Journal (WP-05.T3; FR-07, EXP-27): mock warn-window and escalation deliveries through the «event type → role → channel» matrix, with KPI, filters by event type / channel / kind and links to the поручение card.",
-  "propsList": [],
-  "events": [],
-  "propsDoc": [],
-  "slotsDoc": [],
-  "childrenDoc": [],
-  "eventsDoc": []
- },
- {
-  "group": "views",
-  "tag": "app-payments",
-  "cls": "AppPayments",
-  "hasStory": true,
-  "title": "Views/Payments",
-  "category": "Views",
-  "desc": "Unified Payments Registry (WP-15.T1–T2, #/payments): royalties, state duties, and author rewards with CBR FX conversion, art. 148/231 NK RF tax badges, Decree № 319/241 compliance gate, and idempotent 1C:ZUP / 1C:NMA dispatch.",
-  "propsList": [],
-  "events": [],
-  "propsDoc": [],
-  "slotsDoc": [],
-  "childrenDoc": [],
-  "eventsDoc": []
- },
- {
-  "group": "views",
-  "tag": "app-product-detail",
-  "cls": "AppProductDetail",
-  "hasStory": true,
-  "title": "Views/Product Detail",
-  "category": "Views",
-  "desc": "Product & Merchandising detail card (WP-16.T2, DR-14): Overview, Chain of Title checklist, Contracts, Merchandising, Documents, and History.",
-  "propsList": [],
-  "events": [],
-  "propsDoc": [],
-  "slotsDoc": [],
-  "childrenDoc": [],
-  "eventsDoc": []
- },
- {
-  "group": "views",
-  "tag": "app-products",
-  "cls": "AppProducts",
-  "hasStory": true,
-  "title": "Views/Products Registry",
-  "category": "Views",
-  "desc": "Products & Merchandising registry (WP-16.T2, DR-14): production projects, trademark licenses, approved print runs, and chain-of-title checklist.",
   "propsList": [],
   "events": [],
   "propsDoc": [],
@@ -11906,21 +9771,6 @@
  },
  {
   "group": "views",
-  "tag": "app-registry",
-  "cls": "AppRegistry",
-  "hasStory": true,
-  "title": "Views/Registry",
-  "category": "Views",
-  "desc": "Unified registry of intellectual property objects (AVP, software, phonograms) for the CTV group.",
-  "propsList": [],
-  "events": [],
-  "propsDoc": [],
-  "slotsDoc": [],
-  "childrenDoc": [],
-  "eventsDoc": []
- },
- {
-  "group": "views",
   "tag": "app-reminder-detail",
   "cls": "AppReminderDetail",
   "hasStory": true,
@@ -11942,111 +9792,6 @@
   "title": "Views/Reminders",
   "category": "Views",
   "desc": "Workspace Reminders Center with polymorphic linking to any entity, directory-driven recurrence templates shown in the card meta row together with their plain-language description (editor summary canon), snooze presets, and per-reminder notification rules.",
-  "propsList": [],
-  "events": [],
-  "propsDoc": [],
-  "slotsDoc": [],
-  "childrenDoc": [],
-  "eventsDoc": []
- },
- {
-  "group": "views",
-  "tag": "app-report-registry",
-  "cls": "AppReportRegistry",
-  "hasStory": true,
-  "title": "Views/Report Registry",
-  "category": "Views",
-  "desc": "Card registry of the System reports (WP-08): available report cards with schematic miniatures and planned generators marked with the stub badge.",
-  "propsList": [],
-  "events": [],
-  "propsDoc": [],
-  "slotsDoc": [],
-  "childrenDoc": [],
-  "eventsDoc": []
- },
- {
-  "group": "views",
-  "tag": "app-request-detail",
-  "cls": "AppRequestDetail",
-  "hasStory": true,
-  "title": "Views/Request Detail",
-  "category": "Views",
-  "desc": "Canonical Поручение detail page: status/priority badges, due/responsible/controller/reminder KPIs, linked object and source control event, synced reminder card, audit history.",
-  "propsList": [],
-  "events": [],
-  "propsDoc": [],
-  "slotsDoc": [],
-  "childrenDoc": [],
-  "eventsDoc": []
- },
- {
-  "group": "views",
-  "tag": "app-requests",
-  "cls": "AppRequests",
-  "hasStory": true,
-  "title": "Views/Requests",
-  "category": "Views",
-  "desc": "Поручения (TaskRequest, FR-32): control planning list with responsible, controller, priority, due date, activity kind directory, optional link to any system object, escalation on missed deadlines and delegation.",
-  "propsList": [],
-  "events": [],
-  "propsDoc": [],
-  "slotsDoc": [],
-  "childrenDoc": [],
-  "eventsDoc": []
- },
- {
-  "group": "views",
-  "tag": "app-rid-detail",
-  "cls": "AppRidDetail",
-  "hasStory": true,
-  "title": "Views/RidDetail",
-  "category": "Views",
-  "desc": "Emerging RID detail shell with registration data, authors and shares, protection decision, linked contract and IP object, escalations, documents, and change history.",
-  "propsList": [],
-  "events": [],
-  "propsDoc": [],
-  "slotsDoc": [],
-  "childrenDoc": [],
-  "eventsDoc": []
- },
- {
-  "group": "views",
-  "tag": "app-rids",
-  "cls": "AppRids",
-  "hasStory": true,
-  "title": "Views/Emerging RIDs",
-  "category": "Views",
-  "desc": "Emerging RIDs lifecycle 4-stage Kanban and registry view with author share validation, overdue escalations, and asset registration.",
-  "propsList": [],
-  "events": [],
-  "propsDoc": [],
-  "slotsDoc": [],
-  "childrenDoc": [],
-  "eventsDoc": []
- },
- {
-  "group": "views",
-  "tag": "app-right-detail",
-  "cls": "AppRightDetail",
-  "hasStory": true,
-  "title": "Views/Right Detail",
-  "category": "Views",
-  "desc": "Detailed right card showing license terms, verbatim contract clauses, consumption ledger, holdbacks, and usage limits.",
-  "propsList": [],
-  "events": [],
-  "propsDoc": [],
-  "slotsDoc": [],
-  "childrenDoc": [],
-  "eventsDoc": []
- },
- {
-  "group": "views",
-  "tag": "app-rights",
-  "cls": "AppRights",
-  "hasStory": true,
-  "title": "Views/Rights",
-  "category": "Views",
-  "desc": "Rights registry: inbound/outbound volumes with flow, license, company, counterparty, method, territory, period, status and registration filters; grouping by IP object, limit remaining, holdbacks, collision counters.",
   "propsList": [],
   "events": [],
   "propsDoc": [],
@@ -12106,52 +9851,7 @@
   "hasStory": true,
   "title": "Views/Task Grid",
   "category": "Views",
-  "desc": "The task table view: canonical skeleton (page header, Standard/Compact density segmented switch with the filter toggle, filter bar with project/status/priority/assignee filters bound to the store task filters) and app-data-grid in store mode inside the framed card; the grid keeps its own toolbar (bulk actions, grouping, column menu, export) and hides its internal density switch because the view owns the mode row.",
-  "propsList": [],
-  "events": [],
-  "propsDoc": [],
-  "slotsDoc": [],
-  "childrenDoc": [],
-  "eventsDoc": []
- },
- {
-  "group": "views",
-  "tag": "app-trademark-detail",
-  "cls": "AppTrademarkDetail",
-  "hasStory": true,
-  "title": "Views/TrademarkDetail",
-  "category": "Views",
-  "desc": "Trademark detail shell with protected sign preview, FIPS metadata, similar filings monitoring, fees calendar, documents, and change history.",
-  "propsList": [],
-  "events": [],
-  "propsDoc": [],
-  "slotsDoc": [],
-  "childrenDoc": [],
-  "eventsDoc": []
- },
- {
-  "group": "views",
-  "tag": "app-trademarks",
-  "cls": "AppTrademarks",
-  "hasStory": true,
-  "title": "Views/Trademarks",
-  "category": "Views",
-  "desc": "Trademark portfolio management with MKTU classes, FIPS status, renewal dates, and state fees.",
-  "propsList": [],
-  "events": [],
-  "propsDoc": [],
-  "slotsDoc": [],
-  "childrenDoc": [],
-  "eventsDoc": []
- },
- {
-  "group": "views",
-  "tag": "app-violations",
-  "cls": "AppViolations",
-  "hasStory": true,
-  "title": "Views/Broadcast Violations",
-  "category": "Views",
-  "desc": "Post-factum audit registry of BroadView/VOD broadcast facts against rights (FR-28, WP-10.T4).",
+  "desc": "The task table view: canonical skeleton (page header, Standard/Compact density segmented switch with the filter toggle, filter bar with project/status/priority/assignee filters bound to the store task filters) and app-data-grid in store mode inside the framed card; the group dropbar provides bulk actions (when rows are selected) and the grid configuration menu (column settings, group expand/collapse, export dialog).",
   "propsList": [],
   "events": [],
   "propsDoc": [],

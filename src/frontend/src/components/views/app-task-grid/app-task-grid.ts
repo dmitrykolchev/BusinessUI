@@ -28,7 +28,7 @@ export class AppTaskGrid extends LitElement {
 
   @state() private currentLang = store.customization.language;
   @state() private density = store.customization.density;
-  @state() private filterVisible: boolean = true;
+  @state() private filterVisible: boolean = false;
   @state() private searchQuery = store.searchQuery;
   @state() private projectFilter = store.selectedProjectId;
   @state() private statusFilter = store.filterStatus;

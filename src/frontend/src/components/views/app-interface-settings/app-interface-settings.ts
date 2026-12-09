@@ -1,7 +1,7 @@
 import { LitElement, html } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import { store } from '../../../state/store';
-import { AccentColor, ThemeBaseColors, ThemeMode } from '../../../types';
+import { AccentColor, BackgroundPreset, ThemeBaseColors, ThemeMode } from '../../../types';
 import { getTranslation } from '../../../i18n';
 import { iconContrast } from '../../common/icons';
 import '../../common/app-button/app-button';
@@ -175,6 +175,18 @@ export class AppInterfaceSettings extends LitElement {
       { key: 'violet', name: 'Violet', color: '#8b5cf6' },
       { key: 'amber', name: 'Amber', color: '#f59e0b' },
     ];
+
+    const bgPresets: { key: BackgroundPreset; label: string; darkCanvas: string; darkSurface: string; lightCanvas: string; lightSurface: string }[] = [
+      { key: 'default', label: t.settings.bgDefault, darkCanvas: '#090d16', darkSurface: '#111827', lightCanvas: '#f8fafc', lightSurface: '#ffffff' },
+      { key: 'midnight', label: t.settings.bgMidnight, darkCanvas: '#030712', darkSurface: '#0a101f', lightCanvas: '#eef2f9', lightSurface: '#ffffff' },
+      { key: 'obsidian', label: t.settings.bgObsidian, darkCanvas: '#121110', darkSurface: '#1b1917', lightCanvas: '#f5f4f1', lightSurface: '#fafaf8' },
+      { key: 'nordic', label: t.settings.bgNordic, darkCanvas: '#0f172a', darkSurface: '#162033', lightCanvas: '#edf2f6', lightSurface: '#f8fbfd' },
+      { key: 'forest', label: t.settings.bgForest, darkCanvas: '#071310', darkSurface: '#0d1d19', lightCanvas: '#f0f5f2', lightSurface: '#f8fbf9' },
+    ];
+
+    const customBgSwatches = isLight
+      ? ['#f4f3ff', '#fdf2f8', '#ecfeff', '#fffbeb', '#f3f4f6']
+      : ['#0d0b1a', '#140c16', '#09151c', '#18130c', '#101418'];
 
     const curatedPalettes = CURATED_BASE_PALETTES[activeTheme];
 
@@ -356,6 +368,66 @@ export class AppInterfaceSettings extends LitElement {
             </div>
           </div>
         </app-section-card>
+
+        <!-- Background Theme Palette & Custom Color (Dark / Light) -->
+        ${isDark || isLight
+          ? html`
+              <app-section-card variant="panel" caption="${t.settings.background}">
+                <p class="section-desc">${t.settings.backgroundDesc}</p>
+
+                <div class="bg-presets-grid">
+                  ${bgPresets.map((bg) => {
+                    const canvasCol = isLight ? bg.lightCanvas : bg.darkCanvas;
+                    const surfaceCol = isLight ? bg.lightSurface : bg.darkSurface;
+                    const active = this.custom.backgroundPreset === bg.key && !store.hasThemeOverrides(activeTheme);
+                    return html`
+                      <div
+                        class="bg-preset-card ${active ? 'is-active' : ''}"
+                        @click="${() => store.setBackgroundPreset(bg.key)}"
+                      >
+                        <div class="bg-preview-strip">
+                          <div class="bg-preview-canvas" style="background: ${canvasCol};"></div>
+                          <div class="bg-preview-surface" style="background: ${surfaceCol};"></div>
+                        </div>
+                        <div class="bg-preset-label">
+                          <span>${bg.label}</span>
+                          ${active ? html`<span style="color: var(--accent-primary);">✓</span>` : ''}
+                        </div>
+                      </div>
+                    `;
+                  })}
+                </div>
+
+                <div class="custom-bg-row">
+                  <span style="font-size: 0.8125rem; color: var(--text-secondary); font-weight: 500;">
+                    ${t.settings.customBgLabel}:
+                  </span>
+                  <label class="color-picker-wrap">
+                    <input
+                      type="color"
+                      class="color-input"
+                      .value="${this.custom.customBgColor || '#0c101d'}"
+                      @input="${(e: Event) => store.setCustomBackgroundColor((e.target as HTMLInputElement).value)}"
+                    />
+                    <span class="color-hex">${(this.custom.customBgColor || '#0c101d').toUpperCase()}</span>
+                  </label>
+
+                  <div style="display: flex; gap: 0.45rem; flex-wrap: wrap;">
+                    ${customBgSwatches.map(
+                      (hex) => html`
+                        <button
+                          type="button"
+                          title="${hex}"
+                          style="width: 28px; height: 28px; border-radius: 6px; background: ${hex}; border: 2px solid ${this.custom.backgroundPreset === 'custom' && this.custom.customBgColor === hex ? 'var(--accent-primary)' : 'var(--border-strong)'}; cursor: pointer;"
+                          @click="${() => store.setCustomBackgroundColor(hex)}"
+                        ></button>
+                      `
+                    )}
+                  </div>
+                </div>
+              </app-section-card>
+            `
+          : ''}
 
         <!-- Accent Colors -->
         ${!isHighContrast

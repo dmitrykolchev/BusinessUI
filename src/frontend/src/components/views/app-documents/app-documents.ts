@@ -80,7 +80,7 @@ export class AppDocuments extends LitElement {
   @state() private globalSearch = store.searchQuery;
   @state() private localSearch = '';
   @state() private viewMode: 'cards' | 'table' = 'cards';
-  @state() private filterVisible: boolean = true;
+  @state() private filterVisible: boolean = false;
   @state() private scopeFilter: 'all' | DocumentScope = store.documentFilterScope;
   @state() private categoryFilter: 'all' | DocumentCategory = 'all';
   @state() private statusFilter: 'all' | DocumentStatus = 'all';
@@ -105,8 +105,6 @@ export class AppDocuments extends LitElement {
   @state() private newVersionPayload: ReadFilePayload | null = null;
   @state() private newVersionNote = '';
   @state() private versionTruncatedNote = '';
-
-  // Document -> Requirements Decompose Modal
 
   // AI Summary & Tags state
   @state() private aiPreviewLoading = false;

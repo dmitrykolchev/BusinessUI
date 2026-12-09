@@ -18,9 +18,11 @@ Projects/tasks stay at the most basic level: no finance, no planning.
 
 **Known leftovers (present in code, pending decision):** the base `app-gantt` component
 and the «Gantt» tab in project detail (plain task timeline over `projectTasks`, no
-planning data) are still there, as are dead store fields (`pendingInvoiceForContractId`,
-`pendingCalculationForContractId`, `requirementFilterProjectId`) and unused i18n/rbac
-entries for the removed domains.
+planning data; typed via `Sprint`/`SprintMode` in `types/index.ts` and
+`store.getProjectSprints`) are still there. Scattered unused i18n strings about the
+removed domains (time/expense fields, calculations, invoices) also remain — the ru/en
+files have inconsistent indentation in places, so clean those by hand when touching
+nearby sections.
 
 ## Hard rules
 
@@ -62,10 +64,11 @@ errors.
 - `src/app-root.ts` — shell: sidebar, `VIEW_LOADERS: Record<ActiveView, () => Promise<unknown>>`,
   render switch per view, sidebar select handler. Removed views keep stub loaders
   `() => Promise.resolve()` where their `ActiveView` keys remain.
-- Settings are split across two views: «Настройки» (`settings`, `#/settings` — background
-  palette, density, default view, sidebar groups, pagination, AI endpoint/budget, backup)
+- Settings are split across two views: «Настройки» (`settings`, `#/settings` — density,
+  default view, sidebar groups, pagination, AI endpoint/budget, backup)
   and «Настройки интерфейса» (`interface-settings`, `#/interface-settings` — theme mode,
-  base colors of the active theme, accent color; component `app-interface-settings/`).
+  base colors of the active theme, background palette & custom color, accent color;
+  component `app-interface-settings/`).
   The interface-settings page is not in the sidebar: it opens from the header theme
   split-button menu (last item «Настройка интерфейса…», separated by a menu divider) and
   shares the `system:settings:view` permission with «Настройки» in `canViewNavTarget`.
@@ -77,6 +80,10 @@ errors.
 - Components: `src/components/common/` (shared widgets + modals, one folder per
   component with a sibling `.css`), `src/components/views/` (page components,
   `app-<name>/`), `src/components/layout/`, `src/components/dashboard/`.
+- `docs/` at the repo root: `CardViewsCanon.md` / `ListViewsCanon.md` — layout canons
+  (cards and list views; эталоны — компоненты BusinessUI), plus the generated component
+  reference (`components.json` + `WebComponentsReference.md`, `npm run docs:components`
+  in `src/frontend`; коммитить вместе с изменениями кода).
 
 ## Editing conventions
 

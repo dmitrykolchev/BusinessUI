@@ -1,21 +1,20 @@
 # Канон карточек для карточных представлений
 
-Записано по решению Заказчика (30.11–01.12.2026). Определяет, как делать карточки сущностей
-в карточных представлениях (реестры, центры, списки). Карточка сущности — **веб-компонент**,
-а не разметка внутри view. Образцы-эталоны: `app-contract-card`, `app-ip-card`,
-`app-contact-card`, `app-author-card`, `app-trademark-card`, `app-integration-process-card`,
-`app-report-card`.
+Канон перенесён из ProjectFlow; образцы-эталоны заменены на компоненты BusinessUI.
+Определяет, как делать карточки сущностей в карточных представлениях (реестры, центры,
+списки). Карточка сущности — **веб-компонент**, а не разметка внутри view.
+Образцы-эталоны: `app-contact-card`, `app-reminder-card`, `app-bank-account-card`.
 
 ## 1. Карточка = веб-компонент
 
 - Одна карточка сущности — один компонент `app-<entity>-card` в
   `src/components/common/app-<entity>-card/` (`.ts` + `.css` + `.story.ts`).
 - Компонент отвечает только за **содержимое** карточки: identity-плитка, имя, бейджи,
-  KPI-табло, футер. Он складывает свои блоки в колонку с канонным зазором
+  KPI-табло, футер. Он складывает свои блоки в колонку с каноническим зазором
   `gap: var(--card-gap, 0.9rem)`.
 - View отвечает за **оболочку**: сетку и рамку карточки (фон surface, border 1px
   `--border-subtle`, радиус `--radius-lg`, паддинги, hover, cursor). Оболочка — div-обёртка
-  в CSS view (`.process-card`, `.report-card`), внутри неё компонент.
+  в CSS view, внутри неё компонент.
 
 ## 2. Равная высота ряда — чистым CSS
 
@@ -37,8 +36,9 @@
 - Действия в слоты: `slot="end"` — кнопки (икончные `variant="icon"` с `title`,
   `action="view"` для открытия), `slot="start"` — подписи/бейджи/подсказки.
 - Действия делегируются потребителю событиями `CustomEvent` (`bubbles: true,
-  composed: true`) с detail `{ entity }`: например `open-process`, `sync-process`,
-  `toggle-stub`, `stop-process`, `open-report`. View слушает события на оболочке карточки
+  composed: true`) с detail `{ entity }`: глагольные имена действий над сущностью —
+  `open-entity`, `edit-entity`, `delete-entity` и т. п. (прецедент: `app-reminder-card`
+  делегирует `edit-entity` / `delete-entity`). View слушает события на оболочке карточки
   и вызывает store (confirm-диалоги — в view).
 - RBAC-флаг показывается пропом (`can-manage`), решения о действиях принимает view.
 

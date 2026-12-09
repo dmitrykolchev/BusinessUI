@@ -49,7 +49,7 @@ export class AppReminders extends LitElement {
 
   @state() private scopeTab: ReminderScopeTab = 'all';
   @state() private localSearch = '';
-  @state() private filterVisible: boolean = true;
+  @state() private filterVisible: boolean = false;
   @state() private statusFilter = 'all';
   @state() private entityTypeFilter = 'all';
   @state() private priorityFilter = 'all';

@@ -70,7 +70,7 @@ export class AppContacts extends LitElement {
   @state() private typeFilter: 'all' | CounterpartyType = 'all';
   @state() private roleFilter: 'all' | 'primary' | 'secondary' = 'all';
   @state() private displayMode: 'cards' | 'table' = 'cards';
-  @state() private filterVisible = true;
+  @state() private filterVisible = false;
   @state() private currentPage = 1;
   @state() private cardPageSize = store.customization.cardGridPageSize;
   @state() private tablePageSize = store.customization.tablePageSize;

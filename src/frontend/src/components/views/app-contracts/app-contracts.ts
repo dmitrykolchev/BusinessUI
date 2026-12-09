@@ -43,7 +43,7 @@ export class AppContracts extends LitElement {
   @state() private currentLang = store.customization.language;
   @state() private globalSearch = store.searchQuery;
   @state() private localSearch = '';
-  @state() private filterVisible: boolean = true;
+  @state() private filterVisible: boolean = false;
   @state() private statusFilter: 'all' | ContractStatus = 'all';
   @state() private typeFilter: 'all' | ContractType = 'all';
   @state() private currentPage = 1;

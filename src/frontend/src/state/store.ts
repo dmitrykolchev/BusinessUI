@@ -402,7 +402,6 @@ export class AppStore {
   public detailKnowledgeId: string = '';
   public detailBlogPostId: string = '';
   public detailReminderId: string = '';
-  public requirementFilterProjectId: string = 'all';
   public knowledgeFilterScope: 'all' | KnowledgeScope = 'all';
   public knowledgeFilterProjectId: string = 'all';
   public knowledgeFilterCompanyId: string = 'all';
@@ -416,8 +415,6 @@ export class AppStore {
   public isAuthenticated: boolean = false;
   public authAccounts: AuthAccountCredential[] = [];
   public trusted2faEmails: string[] = [];
-  public pendingInvoiceForContractId: string | null = null;
-  public pendingCalculationForContractId: string | null = null;
   public activeView: ActiveView = 'dashboard';
   /** current page of the active paginated list view (1 = first page, not in hash) */
   public activePage = 1;
@@ -2029,14 +2026,8 @@ export class AppStore {
     this.switchCurrentUser(userId);
   }
 
-  public openContractDetail(
-    contractId: string,
-    initialModal: boolean | 'invoice' | 'calculation' = false
-  ): void {
+  public openContractDetail(contractId: string): void {
     this.detailContractId = contractId;
-    this.pendingInvoiceForContractId =
-      initialModal === true || initialModal === 'invoice' ? contractId : null;
-    this.pendingCalculationForContractId = initialModal === 'calculation' ? contractId : null;
     this.setActiveView('contract-detail');
   }
 
@@ -3580,32 +3571,6 @@ export class AppStore {
     this.saveTasks();
     this.notify();
   }
-
-
-
-
-
-
-
-  // --- Epics & Features (Project Decomposition at Requirements Level) ---
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
   public addProjectMember(projectId: string, member: ProjectMember): void {

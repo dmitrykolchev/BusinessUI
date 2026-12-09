@@ -67,14 +67,14 @@ export const PERMISSIONS_CATALOG: PermissionDefinition[] = [
   perm('workspace', 'reminder', 'edit', 'global', { supportsOwnership: true }),
   perm('workspace', 'reminder', 'delete', 'global', { supportsOwnership: true }),
 
-  // 2. Tasks & Requirements
+  // 2. Tasks
   perm('tasks', 'task', 'view', 'both'),
   perm('tasks', 'task', 'create', 'both'),
   perm('tasks', 'task', 'edit', 'both', { supportsOwnership: true }),
   perm('tasks', 'task', 'delete', 'both', { supportsOwnership: true }),
   perm('tasks', 'task', 'use_ai', 'both'),
 
-  // 3. Time & Expenses
+  // 3. Time & Expenses (absences only)
   perm('time_expenses', 'absence', 'view', 'global', { supportsOwnership: true }),
   perm('time_expenses', 'absence', 'create', 'global', { supportsOwnership: true }),
   perm('time_expenses', 'absence', 'edit', 'global', { supportsOwnership: true }),
@@ -181,8 +181,8 @@ export function createDefaultApplicationRoles(): ApplicationRole[] {
       code: 'PMO_DIRECTOR',
       name: 'Руководитель проектного офиса (PMO)',
       nameEn: 'PMO Director',
-      description: 'Управление всеми проектами портфеля, командами, задачами, требованиями, учётом времени/затрат и просмотр контрактов.',
-      descriptionEn: 'Portfolio-wide oversight of all projects, staffing, tasks, requirements, time/expenses, and finance visibility.',
+      description: 'Управление всеми проектами портфеля, командами, задачами, отсутствиями и просмотр контрактов.',
+      descriptionEn: 'Portfolio-wide oversight of all projects, staffing, tasks, absences, and contract visibility.',
       isSystem: true,
       isSystemAdmin: false,
       allProjectsScope: true,
@@ -247,8 +247,8 @@ export function createDefaultApplicationRoles(): ApplicationRole[] {
       code: 'FINANCIER',
       name: 'Финансовый контролёр / Бухгалтер',
       nameEn: 'Financial Controller',
-      description: 'Сквозной доступ ко всем договорам, калькуляциям, счетам, платежам и аналитике всех проектов независимо от участия.',
-      descriptionEn: 'Cross-portfolio access to all contracts, calculations, invoices, payments, and analytics regardless of project membership.',
+      description: 'Сквозной доступ ко всем договорам всех проектов независимо от участия.',
+      descriptionEn: 'Cross-portfolio access to all contracts regardless of project membership.',
       isSystem: true,
       isSystemAdmin: false,
       allProjectsScope: true,

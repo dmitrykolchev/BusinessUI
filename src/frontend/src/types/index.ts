@@ -285,7 +285,7 @@ export interface TaskAiContextRef {
 }
 
 /**
- * One saved AI analysis summary. A task or requirement can accumulate many
+ * One saved AI analysis summary. A task can accumulate many
  * summaries over time (different context, models, moments); every record keeps
  * its author, model and creation date. Newest entries are stored first.
  */
@@ -418,24 +418,14 @@ export interface ActivityLogItem {
     | 'employee'
     | 'counterparty'
     | 'contract'
-    | 'calculation'
-    | 'invoice'
-    | 'payment'
     | 'directory'
     | 'reminder'
-    | 'time_entry'
-    | 'expense'
     | 'chat'
     | 'knowledge'
     | 'blog'
     | 'document'
-    | 'requirement'
-    | 'epic'
-    | 'feature'
-    | 'sprint'
     | 'absence'
     | 'production_calendar'
-    | 'timesheet'
     | 'exchange_rate'
     | 'rbac'
     | 'settings';
@@ -600,7 +590,6 @@ export interface UserCustomization {
   pinnedHeaders?: Partial<Record<ActiveView, boolean>>;
   /** Default workspace production calendar ID (e.g. 'ru-2026') */
   productionCalendarId?: string;
-  /** Default sprint duration in weeks for projects without an explicit setting (1, 2, or 4) */
   gridColumns: {
     id: boolean;
     title: boolean;

@@ -63,7 +63,7 @@ export class AppProjects extends LitElement {
   @state() private statusFilter: 'all' | ProjectStatus = 'all';
   @state() private companyFilter = 'all';
   @state() private displayMode: 'cards' | 'table' = 'cards';
-  @state() private filterVisible: boolean = true;
+  @state() private filterVisible: boolean = false;
   @state() private currentPage = 1;
   @state() private cardPageSize = store.customization.cardGridPageSize;
   @state() private tablePageSize = store.customization.tablePageSize;
@@ -311,16 +311,6 @@ export class AppProjects extends LitElement {
           <app-button
             slot="start"
             size="sm"
-            variant="primary"
-            @click="${() => store.openProjectDetail(proj.id)}"
-          >
-            <span>${t.projectDetail.openProject}</span>
-            <span slot="end">${iconChevronRight(14)}</span>
-          </app-button>
-
-          <app-button
-            slot="start"
-            size="sm"
             variant="outline"
             @click="${() => {
               store.selectProject(proj.id);
@@ -329,6 +319,17 @@ export class AppProjects extends LitElement {
           >
             <span slot="start">${iconKanban()}</span>
             <span>${t.viewTexts.projects.tasksButton}</span>
+          </app-button>
+
+          <app-button
+            slot="end"
+            action="view"
+            size="sm"
+            variant="icon"
+            title="${t.projectDetail.openProject}"
+            @click="${() => store.openProjectDetail(proj.id)}"
+          >
+            <span slot="start">${iconChevronRight(15)}</span>
           </app-button>
 
           ${store.canInProject('workspace:project:edit', proj.id)

@@ -10,6 +10,8 @@
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "docs:components": "node scripts/components-reference/scan.mjs && node scripts/components-reference/generate.mjs"
   },
   "dependencies": {
@@ -25,6 +27,8 @@
     "@oxc-project/runtime": "^0.156.0",
     "@types/node": "^22.14.0",
     "esbuild": "^0.28.0",
-    "typescript": "^7.0.2"
+    "happy-dom": "^21.0.4",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
   }
 }

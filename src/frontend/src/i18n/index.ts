@@ -6,7 +6,7 @@ export type TranslationType = typeof ru;
 
 export const translations: Record<SupportedLang, TranslationType> = {
   ru,
-  en,
+  en: en as unknown as TranslationType,
 };
 
 export function getTranslation(lang: SupportedLang): TranslationType {

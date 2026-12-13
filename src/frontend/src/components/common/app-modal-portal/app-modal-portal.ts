@@ -124,7 +124,7 @@ export class AppModalPortal extends LitElement {
 
   private getTopActiveEntry(): PortalEntry | undefined {
     for (let i = this.entries.length - 1; i >= 0; i--) {
-      if (this.entries[i].active) return this.entries[i];
+      return this.entries[i];
     }
     return undefined;
   }

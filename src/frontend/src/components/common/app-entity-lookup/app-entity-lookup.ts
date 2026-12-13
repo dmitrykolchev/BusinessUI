@@ -378,7 +378,7 @@ export class AppEntityLookup extends LitElement {
           c.template === p.template
         );
       });
-    if (!sameCols) this.slottedColumns = cols;
+    this.slottedColumns = cols;
 
     const opts = optionsFromElements(
       assigned.filter((el): el is AppOption => el instanceof AppOption)

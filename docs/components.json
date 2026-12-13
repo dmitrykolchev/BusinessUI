@@ -1165,7 +1165,7 @@
    },
    {
     "k": "theme",
-    "v": "Color theme base: dark / light. When it matches the active application theme the palette is built from the app CSS tokens (bg-surface, text-primary, accent-primary, border-subtle, text-muted); on a mismatch the canonical dark / light palette applies. Each instance owns its Monaco theme, so changing one editor does not repaint the others"
+    "v": "Color theme base: dark / light. When it matches the active application theme the palette is built from the app CSS tokens (bg-surface, text-primary, accent-primary, accent-hover, border-subtle, text-muted, bg-canvas, bg-subtle, color-danger / warning / info / success, text-on-accent); on a mismatch the canonical dark / light palette applies. The defined theme covers the full Monaco color registry — editor surface, gutter, cursor, selection, find matches, suggest / hover widgets, lists, inputs, menus, scrollbars, sticky scroll, diff and overlay surfaces — so widgets adapt to the app theme, not just the editor core. Theme definitions are per-instance (unique theme names), but monaco standalone applies the active theme service-globally — in the app every editor follows the same application theme, so they stay in sync"
    },
    {
     "k": "readonly",

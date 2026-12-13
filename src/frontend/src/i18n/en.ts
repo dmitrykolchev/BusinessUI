@@ -56,7 +56,6 @@ export const en = {
   },
   markdown: {
     copyCode: 'Copy',
-    copiedCode: 'Copied',
   },
   draggableList: {
     dragHandle: 'Drag to reorder',

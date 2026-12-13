@@ -47,7 +47,12 @@ Set-Location "E:\web design\BusinessUI\src\frontend"
 .\node_modules\.bin\tsc.cmd --noEmit    # type check ("lint")
 .\node_modules\.bin\vite.cmd build      # production build
 .\node_modules\.bin\vite.cmd --port 3100 --host 127.0.0.1   # dev server
+npm test                                                   # unit tests (Vitest + happy-dom)
 ```
+
+CI (`.github/workflows/ci.yml`) runs three sequential gates on pushes to `master` and
+on PRs: typecheck + build, docs-drift (`npm run docs:components` + `git diff --exit-code
+-- docs/`), and i18n sync (`src/i18n/i18n-sync.test.ts`).
 
 Run `tsc --noEmit` and `vite build` after every batch of edits. `tsconfig.json` has no
 `noUnusedLocals`, so dead code compiles — remove dead code for cleanliness, not to fix

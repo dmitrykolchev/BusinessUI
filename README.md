@@ -53,7 +53,7 @@ cd src/frontend
 | Editor (no 2FA) | `e.smirnova@projectflow.dev` | `demo1234` |
 | Admin (TOTP required) | `a.morozov@projectflow.dev` | `ProjectFlow!2026` |
 
-Demo data is seeded from `src/frontend/src/mock-data.ts`.
+Demo data is seeded from `src/frontend/src/state/mock-data.ts`.
 
 ## Commands
 
@@ -65,16 +65,20 @@ All commands run from `src/frontend`:
 | `.\node_modules\.bin\tsc.cmd --noEmit` | Type check (used as "lint") |
 | `.\node_modules\.bin\vite.cmd build` | Production build |
 | `npm test` | Unit tests (Vitest + happy-dom) |
+| `npm run test:e2e` | Playwright smoke suite (Chromium; reuses a running dev server on :3100 locally) |
 | `npm run docs:components` | Regenerate the component reference (`docs/`) — commit together with code changes |
 
 ## CI
 
-`.github/workflows/ci.yml` runs three sequential gates on pushes to `master` and on pull
+`.github/workflows/ci.yml` runs four sequential gates on pushes to `master` and on pull
 requests:
 
 1. **Typecheck & Build** — `tsc --noEmit` + `vite build`
 2. **Docs drift gate** — regenerates the component reference and fails if `docs/` changed
-3. **i18n sync** — runs the Vitest suite, including the ru/en structural sync test
+3. **Unit tests** — the Vitest suite, including the ru/en structural i18n sync test
+4. **E2E smoke (Playwright)** — Chromium smoke specs (`src/frontend/e2e/`): entity-lookup
+   modal focus trap / Escape, sidebar navigation, and a reminder CRUD cycle; every step
+   asserts a clean browser console; one retry in CI
 
 ## Project structure
 

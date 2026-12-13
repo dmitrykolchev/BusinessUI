@@ -620,7 +620,58 @@
   "title": "Elements/Button",
   "category": "Elements",
   "desc": "Interactive button with multiple semantic variants, sizes, and states. Canonical start / default / end slots carry leading graphics, label text, and trailing graphics; icon-start / icon-end are legacy aliases of start / end.",
-  "propsList": [],
+  "propsList": [
+   {
+    "name": "variant",
+    "type": "ButtonVariant",
+    "reflect": false,
+    "def": "'primary'"
+   },
+   {
+    "name": "size",
+    "type": "ButtonSize",
+    "reflect": false,
+    "def": "'md'"
+   },
+   {
+    "name": "action",
+    "type": "ButtonAction",
+    "reflect": true,
+    "def": "'default'"
+   },
+   {
+    "name": "disabled",
+    "type": "boolean",
+    "reflect": false,
+    "def": "false"
+   },
+   {
+    "name": "loading",
+    "type": "boolean",
+    "reflect": false,
+    "def": "false"
+   },
+   {
+    "name": "iconOnly",
+    "type": "boolean",
+    "attr": "icon-only",
+    "reflect": false,
+    "def": "false"
+   },
+   {
+    "name": "ariaLabel",
+    "type": "string",
+    "attr": "aria-label",
+    "reflect": false,
+    "def": "''"
+   },
+   {
+    "name": "type",
+    "type": "'button' | 'submit' | 'reset'",
+    "reflect": false,
+    "def": "'button'"
+   }
+  ],
   "events": [],
   "propsDoc": [
    {
@@ -1200,7 +1251,50 @@
   "title": "Inputs/Combobox",
   "category": "Inputs",
   "desc": "Searchable multi-tag combobox input with autocomplete and tag removal. The default slot accepts declarative app-option children whose labels append to the items prop.",
-  "propsList": [],
+  "propsList": [
+   {
+    "name": "label",
+    "type": "string",
+    "reflect": false,
+    "def": "''"
+   },
+   {
+    "name": "items",
+    "type": "string[]",
+    "reflect": false,
+    "def": "[]"
+   },
+   {
+    "name": "dataSource",
+    "type": "Object",
+    "reflect": false,
+    "def": ""
+   },
+   {
+    "name": "selected",
+    "type": "string[]",
+    "reflect": false,
+    "def": "[]"
+   },
+   {
+    "name": "placeholder",
+    "type": "string",
+    "reflect": false,
+    "def": "'Add tag or filter...'"
+   },
+   {
+    "name": "allowCustom",
+    "type": "boolean",
+    "reflect": false,
+    "def": "true"
+   },
+   {
+    "name": "size",
+    "type": "'sm' | 'md' | 'lg'",
+    "reflect": false,
+    "def": "'md'"
+   }
+  ],
   "events": [
    "change"
   ],
@@ -1262,7 +1356,14 @@
   "title": "Overlays/CommandPalette",
   "category": "Overlays",
   "desc": "Global Ctrl/Cmd + K command palette with ranked full-workspace search across tasks, projects, contracts, invoices, contacts, employees, knowledge articles, and instant workspace actions.",
-  "propsList": [],
+  "propsList": [
+   {
+    "name": "open",
+    "type": "Boolean",
+    "reflect": true,
+    "def": "false"
+   }
+  ],
   "events": [
    "close"
   ],
@@ -2664,7 +2765,26 @@
   "title": "Common/DirectoryRecordModal",
   "category": "Common",
   "desc": "Schema-driven modal form for creating and editing both simple (code, name, sortOrder) and complex extended classifier records (Units of Measure, Currencies, Activity Types, etc.).",
-  "propsList": [],
+  "propsList": [
+   {
+    "name": "open",
+    "type": "boolean",
+    "reflect": false,
+    "def": "false"
+   },
+   {
+    "name": "directory",
+    "type": "DirectoryDefinition | null",
+    "reflect": false,
+    "def": "null"
+   },
+   {
+    "name": "record",
+    "type": "DirectoryRecord | null",
+    "reflect": false,
+    "def": "null"
+   }
+  ],
   "events": [
    "close",
    "saved"
@@ -6405,7 +6525,38 @@
   "title": "Common/PresenceIcon",
   "category": "Common",
   "desc": "Presence status icon: a colored dot with the state glyph, the same geometry as the persona badge. Owns its styles, so it renders inside other components shadow trees (menu item icons) and can be slotted anywhere.",
-  "propsList": [],
+  "propsList": [
+   {
+    "name": "presence",
+    "type": "PersonaPresence",
+    "reflect": false,
+    "def": "'none'"
+   },
+   {
+    "name": "size",
+    "type": "string",
+    "reflect": false,
+    "def": "'12'"
+   },
+   {
+    "name": "glyph",
+    "type": "string",
+    "reflect": false,
+    "def": "'auto'"
+   },
+   {
+    "name": "color",
+    "type": "string",
+    "reflect": false,
+    "def": "''"
+   },
+   {
+    "name": "ariaLabel",
+    "type": "string",
+    "reflect": false,
+    "def": "''"
+   }
+  ],
   "events": [],
   "propsDoc": [
    {
@@ -6599,7 +6750,86 @@
   "title": "Overlays/ProjectForm",
   "category": "Overlays",
   "desc": "Canonical project create and edit form. The component owns the ten fields of name key status due date company counterparty budget progress color swatches and description, writes the project to the store itself on save and emits a saved event with the written record; any close dispatches a close event so the opening view resets its flag. Presets fill company counterparty status key budget title and the save button caption.",
-  "propsList": [],
+  "propsList": [
+   {
+    "name": "open",
+    "type": "boolean",
+    "reflect": true,
+    "def": "false"
+   },
+   {
+    "name": "project",
+    "type": "Project | null",
+    "reflect": false,
+    "def": "null"
+   },
+   {
+    "name": "presetCompanyId",
+    "type": "string | null",
+    "reflect": false,
+    "def": "null"
+   },
+   {
+    "name": "presetCounterpartyId",
+    "type": "string | null",
+    "reflect": false,
+    "def": "null"
+   },
+   {
+    "name": "presetStatus",
+    "type": "ProjectStatus | null",
+    "reflect": false,
+    "def": "null"
+   },
+   {
+    "name": "presetKey",
+    "type": "string | null",
+    "reflect": false,
+    "def": "null"
+   },
+   {
+    "name": "presetBudget",
+    "type": "number | null",
+    "reflect": false,
+    "def": "null"
+   },
+   {
+    "name": "contextTitle",
+    "type": "string",
+    "reflect": false,
+    "def": "''"
+   },
+   {
+    "name": "saveLabel",
+    "type": "string",
+    "reflect": false,
+    "def": "''"
+   },
+   {
+    "name": "saveDisabled",
+    "type": "boolean",
+    "reflect": false,
+    "def": "false"
+   },
+   {
+    "name": "beforeSave",
+    "type": "((data: { name: string; key: string }) => Promise<boolean>) | null",
+    "reflect": false,
+    "def": "null"
+   },
+   {
+    "name": "extraContent",
+    "type": "TemplateResult | null",
+    "reflect": false,
+    "def": "null"
+   },
+   {
+    "name": "footerExtra",
+    "type": "TemplateResult | null",
+    "reflect": false,
+    "def": "null"
+   }
+  ],
   "events": [
    "close",
    "saved"
@@ -8258,7 +8488,50 @@
   "title": "Архитектурный стандарт кэширования L1/L2",
   "category": "Common",
   "desc": "Панель AI-ассистента для задач: автоматический подбор контекста из Базы знаний и Библиотеки документов, генерация структурированного описания и контекстный анализ рисков, трудоёмкости и подзадач через OpenAI-совместимый API.",
-  "propsList": [],
+  "propsList": [
+   {
+    "name": "task",
+    "type": "Object",
+    "reflect": false,
+    "def": ""
+   },
+   {
+    "name": "analyses",
+    "type": "AnalysisSummary[]",
+    "reflect": false,
+    "def": "[]"
+   },
+   {
+    "name": "clarifications",
+    "type": "TaskAiClarificationMessage[]",
+    "reflect": false,
+    "def": "[]"
+   },
+   {
+    "name": "compact",
+    "type": "Boolean",
+    "reflect": false,
+    "def": "false"
+   },
+   {
+    "name": "timeSummary",
+    "type": "String",
+    "reflect": false,
+    "def": "''"
+   },
+   {
+    "name": "expenseSummary",
+    "type": "String",
+    "reflect": false,
+    "def": "''"
+   },
+   {
+    "name": "discussionsSummary",
+    "type": "String",
+    "reflect": false,
+    "def": "''"
+   }
+  ],
   "events": [
    "analyses-update",
    "clarification-update",
@@ -9570,7 +9843,21 @@
   "title": "Views/Auth",
   "category": "Views",
   "desc": "Hybrid Authentication Flow view: local credentials with visibility toggle & password manager autofill, Google/Microsoft/Facebook OIDC, collapsible Enterprise SSO, account registration, recovery, and Step 2 TOTP 2FA.",
-  "propsList": [],
+  "propsList": [
+   {
+    "name": "preview",
+    "type": "boolean",
+    "reflect": true,
+    "def": "false"
+   },
+   {
+    "name": "initialStep",
+    "type": "AuthScreenStep",
+    "attr": "initial-step",
+    "reflect": false,
+    "def": "'login'"
+   }
+  ],
   "events": [
    "auth-success"
   ],

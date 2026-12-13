@@ -9,4 +9,3 @@ coverage/
 /obj/Debug
 /.vscode
 /frontend.esproj.user
-/package-lock.json

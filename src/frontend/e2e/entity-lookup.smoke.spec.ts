@@ -84,8 +84,12 @@ test('EntityLookup modal: focus trap, Escape close and clean console', async ({ 
       };
     });
 
-  await page.locator('app-modal-portal input.filter-input').first().focus();
-  expect(await readFocusInsideModal()).toMatchObject({ tag: 'INPUT', insideModal: true });
+  // Фокус в поле поиска должен попасть сам, без явной фокусировки: в реальном
+  // Chromium rAF может опередить применение видимости портала (race-фикс в openModal).
+  await expect
+    .poll(async () => (await readFocusInsideModal()).insideModal, { timeout: 5_000 })
+    .toBe(true);
+  expect(await readFocusInsideModal()).toMatchObject({ tag: 'INPUT', className: 'filter-input' });
 
   for (let step = 1; step <= 5; step++) {
     await page.keyboard.press('Tab');

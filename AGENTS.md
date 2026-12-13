@@ -16,10 +16,11 @@ Settings, Interface Settings (Настройки интерфейса), Profile,
 tracking, Gantt, analytics, requirements, sprints, decomposition, forms, print, heatmap.
 Projects/tasks stay at the most basic level: no finance, no planning.
 
-**Known leftovers (present in code, pending decision):** the base `app-gantt` component
+**Known leftovers (owner decision 2026-12-13: keep as-is):** the base `app-gantt` component
 and the «Gantt» tab in project detail (plain task timeline over `projectTasks`, no
 planning data; typed via `Sprint`/`SprintMode` in `types/index.ts` and
-`store.getProjectSprints`) are still there. Scattered unused i18n strings about the
+`store.getProjectSprints`) are still there — they stay in their base state: do not extend
+them with planning features and do not remove them. Scattered unused i18n strings about the
 removed domains (time/expense fields, calculations, invoices) also remain — the ru/en
 files have inconsistent indentation in places, so clean those by hand when touching
 nearby sections.

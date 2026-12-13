@@ -121,6 +121,21 @@ describe('app-entity-lookup modal', () => {
     expect(deepActiveElement()).toBe(search);
   });
 
+  it('retries the modal search focus on subsequent frames when the first focus() lands before portal visibility', async () => {
+    // Имитация гонки реального Chromium: первый focus() проходит молча (портал
+    // ещё не видим), ретраи на следующих кадрах должны довести фокус до поля.
+    const focusSpy = vi
+      .spyOn(HTMLInputElement.prototype, 'focus')
+      .mockImplementationOnce(() => {});
+    const { el } = await mountLookup();
+    await openLookupModal(el);
+
+    const search = internals(el).modalElementRef.value!.querySelector('input.filter-input');
+    expect(deepActiveElement()).toBe(search);
+    expect(focusSpy.mock.calls.length).toBeGreaterThanOrEqual(2);
+    focusSpy.mockRestore();
+  });
+
   it('traps Tab and Shift+Tab inside the modal and pulls focus back when it escapes outside', async () => {
     const outside = document.createElement('button');
     outside.textContent = 'Outside';

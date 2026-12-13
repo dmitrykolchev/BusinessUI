@@ -1097,13 +1097,24 @@ export class AppEntityLookup extends LitElement {
 
     void this.fetchModalRows({ append: false, resetScroll: true });
 
-    // Модалка становится фокусируемой только после применения .is-open в портале
-    // (visibility); одинарный rAF отрабатывает до этого — focus оставался на BODY.
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        this.modalSearchInputRef.value?.focus();
-      });
-    });
+    // В реальном Chromium кадр rAF может наступить раньше применения .is-open в
+    // портале (visibility), и focus() молча fails — фокус оставался на BODY.
+    // Ретраим по кадрам, пока поле поиска действительно не получит фокус.
+    requestAnimationFrame(() => this.focusModalSearchWhenVisible());
+  }
+
+  /**
+   * Фокус поля поиска модалки с ретраями: если портал ещё не применил видимость,
+   * focus() проходит молча — проверяем :focus и повторяем на следующем кадре.
+   */
+  private focusModalSearchWhenVisible(attempt = 0): void {
+    if (!this.modalOpen) return;
+    const input = this.modalSearchInputRef.value;
+    if (!input) return;
+    input.focus();
+    if (!input.matches(':focus') && attempt < 12) {
+      requestAnimationFrame(() => this.focusModalSearchWhenVisible(attempt + 1));
+    }
   }
 
   private closeModal(restoreFocus = true) {

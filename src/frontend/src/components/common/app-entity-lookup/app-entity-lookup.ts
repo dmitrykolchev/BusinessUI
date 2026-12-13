@@ -1301,6 +1301,7 @@ export class AppEntityLookup extends LitElement {
    */
   private handleModalKeyDown = (e: KeyboardEvent) => {
     if (!this.modalOpen || e.key !== 'Tab') return;
+    if (!this.shadowRoot?.contains(document.activeElement) && document.activeElement !== document.body) return;
     const modalEl = this.modalElementRef.value;
     if (!modalEl) return;
     const focusables = this.collectModalFocusables(modalEl);

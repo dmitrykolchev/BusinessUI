@@ -629,9 +629,9 @@ Schema-driven modal form for creating and editing both simple (code, name, sortO
 
 | Property | Type / default | Description |
 |---|---|---|
-| `open` | — | Controls modal visibility |
-| `directory` | — | DirectoryDefinition schema governing core and extended fields |
-| `record` | — | DirectoryRecord being edited, or null for create mode |
+| `open` | boolean, default `false` | Controls modal visibility |
+| `directory` | DirectoryDefinition | null, default `null` | DirectoryDefinition schema governing core and extended fields |
+| `record` | DirectoryRecord | null, default `null` | DirectoryRecord being edited, or null for create mode |
 
 | Event | Detail | Description |
 |---|---|---|
@@ -1146,11 +1146,11 @@ Presence status icon: a colored dot with the state glyph, the same geometry as t
 
 | Property | Type / default | Description |
 |---|---|---|
-| `presence` | — | Presence status (none/online/available/away/busy/dnd/blocked/offline); none renders nothing |
-| `size` | — | Dot diameter in px (persona badge sizes are 8/12/16/20/24/32/40) |
-| `glyph` | — | Glyph size in px; auto follows the persona rule (round(size x 0.6), suppressed below 16px), 0 forces a colour-only dot |
-| `color` | — | Dot fill override; defaults to the presence token color |
-| `ariaLabel` | — | Accessible name override; defaults to the presence label |
+| `presence` | PersonaPresence, default `'none'` | Presence status (none/online/available/away/busy/dnd/blocked/offline); none renders nothing |
+| `size` | string, default `'12'` | Dot diameter in px (persona badge sizes are 8/12/16/20/24/32/40) |
+| `glyph` | string, default `'auto'` | Glyph size in px; auto follows the persona rule (round(size x 0.6), suppressed below 16px), 0 forces a colour-only dot |
+| `color` | string, default `''` | Dot fill override; defaults to the presence token color |
+| `ariaLabel` | string, default `''` | Accessible name override; defaults to the presence label |
 | `showOverflowTooltip` | — | Native tooltip with the presence label (default true) |
 
 #### `app-progress-bar` — `AppProgressBar`
@@ -1508,13 +1508,13 @@ Tab strip container for app-tab-item children. The active property owns the sele
 
 | Property | Type / default | Description |
 |---|---|---|
-| `task` | — | Task being analyzed |
-| `analyses` | — | Saved analysis summaries, newest first; the panel renders each as app-analysis-summary |
-| `clarifications` | — | Clarification Q&A items |
-| `compact` | — | Reduced layout for embedding inside modals |
-| `timeSummary` | — | Time-tracking summary rendered next to the analysis |
-| `expenseSummary` | — | Expense summary rendered next to the analysis |
-| `discussionsSummary` | — | Discussion summary rendered next to the analysis |
+| `task` | Object | Task being analyzed |
+| `analyses` | AnalysisSummary[], default `[]` | Saved analysis summaries, newest first; the panel renders each as app-analysis-summary |
+| `clarifications` | TaskAiClarificationMessage[], default `[]` | Clarification Q&A items |
+| `compact` | Boolean, default `false` | Reduced layout for embedding inside modals |
+| `timeSummary` | String, default `''` | Time-tracking summary rendered next to the analysis |
+| `expenseSummary` | String, default `''` | Expense summary rendered next to the analysis |
+| `discussionsSummary` | String, default `''` | Discussion summary rendered next to the analysis |
 
 | Event | Detail | Description |
 |---|---|---|
@@ -1626,14 +1626,14 @@ Interactive button with multiple semantic variants, sizes, and states. Canonical
 
 | Property | Type / default | Description |
 |---|---|---|
-| `variant` | — | Visual style: primary, secondary, outline, ghost, danger, icon (compact card action) |
-| `size` | — | Control height: sm / md / lg |
-| `action` | — | Business action driving the highlight color: default (neutral), view / edit / submit (accent), accept (success), delete / reject (danger), cancel (muted) |
-| `disabled` | — | Disables interaction and dims the button |
-| `loading` | — | Shows a spinner and blocks clicks |
-| `iconOnly` | — | Renders only the start slot, no text; a button with only an icon becomes square automatically |
-| `ariaLabel` | — | Accessible name exposed as aria-label — for icon-only buttons and rows of icon actions where the label is graphical (the row title is mirrored here) |
-| `type` | — | Native HTML button type (button / submit) |
+| `variant` | ButtonVariant, default `'primary'` | Visual style: primary, secondary, outline, ghost, danger, icon (compact card action) |
+| `size` | ButtonSize, default `'md'` | Control height: sm / md / lg |
+| `action` | ButtonAction, default `'default'` | Business action driving the highlight color: default (neutral), view / edit / submit (accent), accept (success), delete / reject (danger), cancel (muted) |
+| `disabled` | boolean, default `false` | Disables interaction and dims the button |
+| `loading` | boolean, default `false` | Shows a spinner and blocks clicks |
+| `iconOnly` | boolean, default `false` | Renders only the start slot, no text; a button with only an icon becomes square automatically |
+| `ariaLabel` | string, default `''` | Accessible name exposed as aria-label — for icon-only buttons and rows of icon actions where the label is graphical (the row title is mirrored here) |
+| `type` | 'button' | 'submit' | 'reset', default `'button'` | Native HTML button type (button / submit) |
 
 | Slot | Content |
 |---|---|
@@ -1749,13 +1749,13 @@ Searchable multi-tag combobox input with autocomplete and tag removal. The defau
 
 | Property | Type / default | Description |
 |---|---|---|
-| `label` | — | Caption above the field |
-| `items` | — | Suggestion item definitions (value + label) |
-| `dataSource` | — | Data source for suggestions: array, promise, or function returning an array (sync or async) |
-| `selected` | — | Currently selected values |
-| `placeholder` | — | Text shown in the input when empty |
-| `allowCustom` | — | Typing a new value offers "+ Add" to create it |
-| `size` | — | Control size scale sm\|md\|lg (30/38/44px min-heights, md default) |
+| `label` | string, default `''` | Caption above the field |
+| `items` | string[], default `[]` | Suggestion item definitions (value + label) |
+| `dataSource` | Object | Data source for suggestions: array, promise, or function returning an array (sync or async) |
+| `selected` | string[], default `[]` | Currently selected values |
+| `placeholder` | string, default `'Add tag or filter...'` | Text shown in the input when empty |
+| `allowCustom` | boolean, default `true` | Typing a new value offers "+ Add" to create it |
+| `size` | 'sm' | 'md' | 'lg', default `'md'` | Control size scale sm\|md\|lg (30/38/44px min-heights, md default) |
 
 | Event | Detail | Description |
 |---|---|---|
@@ -2127,7 +2127,7 @@ Global Ctrl/Cmd + K command palette with ranked full-workspace search across tas
 
 | Property | Type / default | Description |
 |---|---|---|
-| `open` | — | Controls visibility of the global command palette overlay |
+| `open` | Boolean, default `false` | Controls visibility of the global command palette overlay |
 
 | Event | Detail | Description |
 |---|---|---|
@@ -2301,19 +2301,19 @@ Canonical project create and edit form. The component owns the ten fields of nam
 
 | Property | Type / default | Description |
 |---|---|---|
-| `open` | — | Opens the form modal (rendered through the portal) |
-| `project` | — | Project being edited (null = create mode) |
-| `presetCompanyId` | — | Company prefilled for a context-bound opening |
-| `presetCounterpartyId` | — | Counterparty prefilled for a quick opening |
-| `presetStatus` | — | Status a newly created project starts with (planning by default) |
-| `presetKey` | — | Key prefilled for a quick opening |
-| `presetBudget` | — | Budget prefilled for a quick opening |
-| `contextTitle` | — | Modal title override for context-bound openings |
-| `saveLabel` | — | Primary button caption override (Создать for quick openings) |
-| `saveDisabled` | — | Disables the primary save button while the modal stays open (attribute binding) |
-| `beforeSave` | — | Async hook run before saving (attribute: false): receives { name, key } and returns Promise<boolean>; false cancels the save and keeps the form open |
-| `extraContent` | — | TemplateResult rendered in an extra section of the body — create mode only (attribute: false) |
-| `footerExtra` | — | TemplateResult rendered in the modal footer before the primary button (attribute: false) |
+| `open` | boolean, default `false` | Opens the form modal (rendered through the portal) |
+| `project` | Project | null, default `null` | Project being edited (null = create mode) |
+| `presetCompanyId` | string | null, default `null` | Company prefilled for a context-bound opening |
+| `presetCounterpartyId` | string | null, default `null` | Counterparty prefilled for a quick opening |
+| `presetStatus` | ProjectStatus | null, default `null` | Status a newly created project starts with (planning by default) |
+| `presetKey` | string | null, default `null` | Key prefilled for a quick opening |
+| `presetBudget` | number | null, default `null` | Budget prefilled for a quick opening |
+| `contextTitle` | string, default `''` | Modal title override for context-bound openings |
+| `saveLabel` | string, default `''` | Primary button caption override (Создать for quick openings) |
+| `saveDisabled` | boolean, default `false` | Disables the primary save button while the modal stays open (attribute binding) |
+| `beforeSave` | ((data: { name: string; key: string }) => Promise<boolean>) | null, default `null` | Async hook run before saving (attribute: false): receives { name, key } and returns Promise<boolean>; false cancels the save and keeps the form open |
+| `extraContent` | TemplateResult | null, default `null` | TemplateResult rendered in an extra section of the body — create mode only (attribute: false) |
+| `footerExtra` | TemplateResult | null, default `null` | TemplateResult rendered in the modal footer before the primary button (attribute: false) |
 
 | Event | Detail | Description |
 |---|---|---|
@@ -2664,8 +2664,8 @@ Hybrid Authentication Flow view: local credentials with visibility toggle & pass
 
 | Property | Type / default | Description |
 |---|---|---|
-| `preview` | — | Runs the flow in sandboxed Storybook preview mode without overwriting the active workspace session. |
-| `initial-step` | — | Initial screen step to render: "login" \| "register" \| "forgot" \| "2fa". |
+| `preview` | boolean, default `false` | Runs the flow in sandboxed Storybook preview mode without overwriting the active workspace session. |
+| `initial-step` | AuthScreenStep, default `'login'` | Initial screen step to render: "login" \| "register" \| "forgot" \| "2fa". |
 
 | Event | Detail | Description |
 |---|---|---|

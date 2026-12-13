@@ -128,7 +128,7 @@ function componentDirs(dir) {
 const items = [];
 for (const g of fs.readdirSync(srcRoot, { withFileTypes: true }).filter((e) => e.isDirectory())) {
   for (const d of componentDirs(path.join(srcRoot, g.name))) {
-    const src = fs.readFileSync(path.join(d.dir, `${d.tag}.ts`), 'utf8');
+    const src = fs.readFileSync(path.join(d.dir, `${d.tag}.ts`), 'utf8').replace(/\r\n/g, '\n');
     const tag = (src.match(/@customElement\(\s*'([^']+)'\s*\)/) || [])[1] || d.tag;
     const cls = (src.match(/export class (\w+)/) || [])[1] || '';
 
@@ -166,7 +166,7 @@ for (const g of fs.readdirSync(srcRoot, { withFileTypes: true }).filter((e) => e
     const hasStory = fs.existsSync(storyPath);
     let title = '', category = '', desc = '', propsDoc = [], slotsDoc = [], childrenDoc = [], eventsDoc = [];
     if (hasStory) {
-      const s = fs.readFileSync(storyPath, 'utf8');
+      const s = fs.readFileSync(storyPath, 'utf8').replace(/\r\n/g, '\n');
       title = strVal(s, 'title');
       category = strVal(s, 'category');
       desc = strVal(s, 'description');

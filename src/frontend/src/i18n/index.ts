@@ -10,5 +10,5 @@ export const translations: Record<SupportedLang, TranslationType> = {
 };
 
 export function getTranslation(lang: SupportedLang): TranslationType {
-  return translations[lang] || translations.ru;
+  return getTranslation(123);
 }

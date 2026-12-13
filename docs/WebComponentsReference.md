@@ -2,7 +2,7 @@
 
 Дата: 21.11.2026. Режим: **референс, код не изменяется.**
 
-Всего компонентов: 143 (со стори: 141).
+Всего компонентов: 144 (со стори: 142).
 Документ генерируется из исходников: мета берётся из `.story.ts` (title / category / description /
 propsDoc / slotsDoc / childrenDoc / eventsDoc), API — из файла компонента (`@property`, `dispatchEvent`, `slot`).
 **После изменений кода референс актуализируется командой `npm run docs:components`**
@@ -102,6 +102,7 @@ propsDoc / slotsDoc / childrenDoc / eventsDoc), API — из файла комп
 | `app-employee-form` | common | Overlays | Canonical employee create and edit form. |
 | `app-empty-state` | common | Feedback | Dashed-border placeholder for empty lists and tables with icon, caption, message, and opt… |
 | `app-entity-emblem` | common | Elements | Графический идентификатор сущности (иконка + семантический цветовой акцент) для заголовко… |
+| `app-entity-lookup` | common | Inputs | Fault-tolerant, WAI-ARIA accessible lookup combobox with exact-code resolution (Enter / b… |
 | `app-entity-reminders` | common | Common | Embeddable contextual reminders widget for any system entity detail view (company, counte… |
 | `app-entity-selector` | common | Inputs | Searchable portal selector for large collections (tasks, employees, counterparties, contr… |
 | `app-file-dropzone` | common | Common | Интерактивная область загрузки файлов (drag & drop + системный выбор файла) с отображение… |
@@ -205,7 +206,7 @@ propsDoc / slotsDoc / childrenDoc / eventsDoc), API — из файла комп
 
 ---
 
-## 4. Группа `common` (104)
+## 4. Группа `common` (105)
 
 ### Common (68)
 
@@ -1702,7 +1703,7 @@ Canonical tags row for document cards, preview bars and readonly displays. The c
 | `tag-add` | `{ tag: string }` | Fires when a tag is added |
 | `tag-remove` | `{ tag: string }` | Fires when a tag chip is removed |
 
-### Inputs (10)
+### Inputs (11)
 
 #### `app-checkbox` — `AppCheckbox`
 
@@ -1767,6 +1768,51 @@ Searchable multi-tag combobox input with autocomplete and tag removal. The defau
 | Child element | Role |
 |---|---|
 | `app-option` | Declarative suggestion (label is the suggestion text) appended to the items prop list |
+
+#### `app-entity-lookup` — `AppEntityLookup`
+
+`src/components/common/app-entity-lookup/`
+
+Fault-tolerant, WAI-ARIA accessible lookup combobox with exact-code resolution (Enter / blur), 300ms debounced top-10 dropdown, and a canonical <app-modal> Data Grid in virtual mode: server-side chunk streaming on scroll (no pagination), sorting, and multi-field filtering.
+
+| Property | Type / default | Description |
+|---|---|---|
+| `label` | string, default `''` | Field caption above the combobox |
+| `placeholder` | string, default `''` | Placeholder text when input is empty |
+| `mode` | EntityLookupMode, default `'single'` | Selection mode: single \| multiple |
+| `size` | EntityLookupSize, default `'md'` | Control height: sm \| md \| lg |
+| `value` | string, default `''` | Selected entity ID in single mode |
+| `values` | string[], default `[]` | Selected entity IDs array in multiple mode |
+| `dataSource` | — | Static array, Promise, query function, or { query, getByIds } server adapter |
+| `columns` | EntityLookupColumn[], default `[]` | Programmatic column definitions for the modal Data Grid |
+| `filters` | EntityLookupFilterField[], default `[]` | Multi-field filter definitions rendered inside the modal filter bar |
+| `pageSize` | number, default `25` | Virtual-grid chunk size: records requested from the data source per scroll load. Effective default is 100 when the page-size attribute is not set (the 25 property default acts as a sentinel) |
+| `paginationMode` | EntityLookupPaginationMode, default `'page'` | Chunk-fetch protocol of the virtual grid: page \| cursor |
+| `debounceMs` | number, default `300` | Debounce interval in ms for inline name substring search (default 300) |
+| `detailUrlTemplate` | string, default `''` | Declarative URL template for native <a target="_blank"> inspection links (e.g. #/entities/{code}) |
+| `getDetailHref` | Object | Callback returning entity detail URL for native <a target="_blank"> |
+| `onInspect` | Object | Callback invoked when inspecting a selected entity |
+| `clearable` | boolean, default `true` | Shows inline clear button in single mode |
+| `disabled` | boolean, default `false` | Disables interaction |
+| `readonly` | boolean, default `false` | Prevents edits while keeping value readable |
+| `required` | boolean, default `false` | Marks field as required |
+| `error` | string, default `''` | Validation error message |
+| `hint` | string, default `''` | Helper text below the field |
+| `selectedItems` | EntityLookupItem[], default `[]` | — |
+
+| Event | Detail | Description |
+|---|---|---|
+| `change` | `{ mode, value, values, selectedItem, selectedItems }` | Fired whenever the selected entity or multi-selection changes |
+| `inspect` | `{ entityId, entity }` | Fired when the user triggers detail inspection for an entity |
+
+| Slot | Content |
+|---|---|
+| `(default)` | Accepts declarative <app-option> items (inline static data source) and declarative <app-data-grid-column> definitions for the modal Data Grid. |
+
+| Child element | Role |
+|---|---|
+| `app-data-grid-column` | Declares modal table columns declaratively (field, caption, width, sortable, align, <template> interpolation). |
+| `app-option` | Declares static entity items when no remote dataSource adapter is supplied. |
 
 #### `app-entity-selector` — `AppEntitySelector`
 
@@ -2689,28 +2735,39 @@ Executive project management dashboard combining KPI metric cards, velocity/stat
 
 `src/components/views/app-data-grid/`
 
-Universal declarative enterprise data grid composed with <app-data-grid-column>, featuring a drag-to-group dropbar with grid configuration menu (column visibility, expand/collapse groups, export dialog in CSV/XLS/JSON), strictly fixed configurable row height, default sortable/groupable columns, column footer totals (count/sum/avg/min/max with show-totals), and built-in kebab actions column.
+Universal declarative enterprise data grid composed with <app-data-grid-column>, featuring a drag-to-group dropbar with grid configuration menu (column visibility, expand/collapse groups, export dialog in CSV/XLS/JSON), strictly fixed configurable row height, default sortable/groupable columns, column footer totals (count/sum/avg/min/max with show-totals), and built-in kebab actions column. Embedded in dialogs: toolbar/footer can be hidden (hide-toolbar / hide-footer) and the scrollbar-gutter reservation disabled via the --grid-scrollbar-gutter: auto CSS variable (precedent: app-entity-lookup modal).
 
 | Property | Type / default | Description |
 |---|---|---|
-| `rows` | — | Row objects rendered by the grid |
-| `rowKey` | — | Field holding the row identity (attribute row-key); default id — used for selection, grouping and expansion |
-| `selectedKeys` | — | Keys of the currently selected rows (property binding, array) |
-| `selectable` | — | Enables the row selection column; false renders no checkbox column |
-| `virtual` | — | Virtualized row windowing (default true) — only visible rows render in high-volume lists |
-| `emptyText` | — | Caption passed to the compact empty state when rows is empty (attribute empty-text) |
-| `exportFilename` | — | Base name of the exported file (attribute export-filename); date and chosen extension are appended |
-| `groupBy` | — | Field whose values define the first grouping level (attribute group-by); empty = no grouping |
-| `sortBy` | — | Field currently used for sorting (attribute sort-by); arrow shown on its header |
-| `compact` | — | High-density row layout (30px rows, tighter padding); falls back to the global density customization |
-| `rowHeight` | — | Strictly fixed row height in pixels (attribute row-height); defaults to 42px (30px compact) |
+| `rows` | Array | Row objects rendered by the grid |
+| `rowKey` | string, default `'id'` | Field holding the row identity (attribute row-key); default id — used for selection, grouping and expansion |
+| `selectedKeys` | Array | Keys of the currently selected rows (property binding, array) |
+| `selectable` | boolean, default `true` | Enables the row selection column; false renders no checkbox column |
+| `virtual` | boolean, default `true` | Virtualized row windowing (default true) — only visible rows render in high-volume lists |
+| `emptyText` | string, default `''` | Caption passed to the compact empty state when rows is empty (attribute empty-text) |
+| `exportFilename` | string, default `'projectflow_export'` | Base name of the exported file (attribute export-filename); date and chosen extension are appended |
+| `groupBy` | string, default `''` | Field whose values define the first grouping level (attribute group-by); empty = no grouping |
+| `sortBy` | string, default `''` | Field currently used for sorting (attribute sort-by); arrow shown on its header |
+| `compact` | Boolean | High-density row layout (30px rows, tighter padding); falls back to the global density customization |
+| `rowHeight` | Number | Strictly fixed row height in pixels (attribute row-height); defaults to 42px (30px compact) |
 | `rowActions` | — | Declarative kebab row action items (array or row callback) rendered automatically in actions column |
+| `hideDensitySwitch` | boolean, default `false` | Hides the row density switch (grid toolbar) |
+| `hideVirtualSwitch` | boolean, default `false` | Hides the virtualization switch (grid toolbar) |
+| `externalSort` | boolean, default `false` | Disables internal sorting: rows render in the given order; sort-change is still emitted so the consumer applies its own order |
+| `hideToolbar` | boolean, default `false` | Hides the group dropbar (toolbar) — for embedded grids (modals) |
+| `hideFooter` | boolean, default `false` | Hides the grid footer (totals + pagination) and disables internal page slicing — for embedded grids |
+| `keyboardNavigation` | boolean, default `false` | Enables keyboard row navigation on the table container (ArrowUp/Down, Home/End, Space/Enter) |
+| `activeRowIndex` | number, default `-1` | Index of the keyboard-active row; drives the .is-keyboard-active highlight |
 
 | Event | Detail | Description |
 |---|---|---|
 | `row-click` | `{ row: Record<string, unknown>, id: string }` | Fires when a row is clicked; carries the row data and its id |
 | `selection-change` | `{ selectedIds: string[], selectedRows: Record<string, unknown>[] }` | Fires when row selection changes |
 | `row-action` | `{ actionId: string, row: Record<string, unknown>, rowId: string }` | Fires when a built-in kebab row action item is selected |
+| `sort-change` | `{ sortRules: GridSortRule[] }` | Fires when the sort rules change (header click); with external-sort the consumer applies the order itself |
+| `grid-scroll` | `{ scrollTop, scrollHeight, clientHeight, remainingBottom }` | Fires on table scroll; remainingBottom feeds infinite-scroll loaders of embedded grids |
+| `row-activate` | `{ row: Record<string, unknown>, id: string }` | Fires when a row is activated via keyboard (Enter/Space) |
+| `active-row-change` | `{ index: number }` | Fires when the keyboard-active row index changes (arrows, Home/End, row click) |
 
 | Child element | Role |
 |---|---|

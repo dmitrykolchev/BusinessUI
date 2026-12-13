@@ -1472,6 +1472,50 @@ export const ru = {
     refineHint: 'Уточните запрос для сужения списка',
     loadMore: (count: number) => `Показать ещё (+${count})`,
   },
+  entityLookup: {
+    placeholder: 'Введите код или название...',
+    searchHint: 'Enter — точный поиск по коду, ввод текста — поиск по названию',
+    exactCodeNotFound: (code: string) => `Сущность с кодом «${code}» не найдена`,
+    exactCodeAmbiguous: (code: string, count: number) =>
+      `Найдено ${count} совпадений для кода «${code}» — выберите вариант`,
+    loading: 'Загрузка данных...',
+    errorGeneric: 'Не удалось загрузить данные',
+    errorRetry: 'Повторить',
+    noResults: 'Ничего не найдено',
+    openGridTitle: 'Расширенный поиск (таблица)',
+    clearSelection: 'Очистить выбор',
+    clearAll: 'Очистить всё',
+    removeItem: (label: string) => `Удалить ${label}`,
+    inspectEntity: (label: string) => `Открыть карточку: ${label}`,
+    selectedCount: (count: number) => `Выбрано: ${count}`,
+    dropdownFooterHint: (shown: number, total?: number) =>
+      total !== undefined
+        ? `Топ-${shown} из ${total.toLocaleString('ru-RU')}`
+        : `Показано топ-${shown}`,
+    modalTitle: 'Расширенный поиск сущности',
+    modalSearchLabel: 'Поиск',
+    modalSearchPlaceholder: 'Код или подстрока названия...',
+    applyFilters: 'Найти',
+    resetFilters: 'Сбросить',
+    loadedOfTotal: (loaded: number, total?: number) =>
+      total !== undefined
+        ? `Загружено ${loaded.toLocaleString('ru-RU')} из ${total.toLocaleString('ru-RU')}`
+        : `Загружено: ${loaded.toLocaleString('ru-RU')}`,
+    confirmSelection: 'Выбрать',
+    confirmSelectionCount: (count: number) => `Выбрать (${count})`,
+    cancelSelection: 'Отмена',
+    colCode: 'Код',
+    colName: 'Название',
+    colSubtitle: 'Описание',
+    colActions: 'Карточка',
+    ariaDropdownLabel: 'Подсказки поиска',
+    ariaGridLabel: 'Таблица выбора сущностей',
+    a11yResolved: (code: string, name: string) =>
+      `Выбрана сущность ${code ? `${code} ` : ''}${name}`,
+    a11yCleared: 'Выбор очищен',
+    a11yRemoved: (name: string) => `Удалено из выбора: ${name}`,
+    a11yLoadedCount: (count: number) => `Загружено записей: ${count}`,
+  },
   viewTexts: {
     taskGrid: {
       filterAllProjects: 'Все проекты',

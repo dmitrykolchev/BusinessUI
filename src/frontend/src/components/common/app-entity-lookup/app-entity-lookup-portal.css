@@ -1,0 +1,274 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Theme-matched scrollbars across dropdown */
+.themed-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb, #475569) var(--scrollbar-track, #0f172a);
+  scrollbar-gutter: stable;
+}
+
+.themed-scroll::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+.themed-scroll::-webkit-scrollbar-track {
+  background: var(--scrollbar-track, #0f172a);
+}
+
+.themed-scroll::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb, #475569);
+  border-radius: 4px;
+}
+
+.themed-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover, #64748b);
+}
+
+/* ========================
+   1. Inline Dropdown Portal
+   ======================== */
+.dropdown-panel {
+  position: fixed;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-surface-elevated, #162032);
+  border: 1px solid var(--border-strong, #334155);
+  border-radius: var(--radius-md, 8px);
+  box-shadow: var(--shadow-xl, 0 20px 25px -5px rgba(0, 0, 0, 0.5));
+  overflow: hidden;
+  pointer-events: auto;
+}
+
+.dropdown-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  padding: 0.3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.dropdown-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.48rem 0.6rem;
+  border-radius: var(--radius-sm, 6px);
+  cursor: pointer;
+  color: var(--text-primary, #f8fafc);
+  border: 1px solid transparent;
+  transition: background-color var(--transition-fast, 150ms ease),
+    border-color var(--transition-fast, 150ms ease);
+}
+
+.dropdown-option:hover,
+.dropdown-option.is-active {
+  background: var(--bg-hover, #223049);
+  border-color: var(--border-subtle, #334155);
+}
+
+.dropdown-option.is-selected {
+  background: var(--accent-soft, rgba(99, 102, 241, 0.15));
+}
+
+.dropdown-option.is-selected.is-active {
+  background: var(--accent-soft, rgba(99, 102, 241, 0.24));
+  border-color: var(--accent-border, rgba(99, 102, 241, 0.4));
+}
+
+.dropdown-option-main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.dropdown-option-title {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.option-code {
+  font-family: var(--font-mono, monospace);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.08rem 0.35rem;
+  border-radius: 4px;
+  background: var(--bg-subtle, #1a2438);
+  border: 1px solid var(--border-subtle, #334155);
+  color: var(--accent-primary, #818cf8);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.option-name {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text-primary, #f8fafc);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.option-subtitle {
+  font-size: 0.74rem;
+  color: var(--text-secondary, #94a3b8);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dropdown-option-right {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-shrink: 0;
+}
+
+.option-check {
+  display: inline-flex;
+  align-items: center;
+  color: var(--accent-primary, #6366f1);
+}
+
+mark.match-hl {
+  background: var(--accent-soft, rgba(99, 102, 241, 0.25));
+  color: var(--accent-primary, #818cf8);
+  border-radius: 2px;
+  padding: 0 1px;
+  font-weight: 600;
+}
+
+.dropdown-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 1.25rem 0.9rem;
+  text-align: center;
+  font-size: 0.8125rem;
+  color: var(--text-secondary, #94a3b8);
+}
+
+.dropdown-state.is-error {
+  color: var(--color-danger, #ef4444);
+}
+
+.dropdown-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.4rem 0.65rem;
+  border-top: 1px solid var(--border-subtle, #1e293b);
+  background: var(--bg-surface, #111827);
+  font-size: 0.72rem;
+  color: var(--text-muted, #64748b);
+  flex-shrink: 0;
+}
+
+.dropdown-open-grid-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: var(--radius-sm, 6px);
+  border: 1px solid var(--border-subtle, #334155);
+  background: var(--bg-subtle, #1a2438);
+  color: var(--text-primary, #f8fafc);
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.dropdown-open-grid-btn:hover {
+  border-color: var(--accent-primary, #6366f1);
+  color: var(--accent-primary, #818cf8);
+}
+
+/* ===========================
+   2. Shared Portal Styles
+   (dropdown retry button + loading spinner)
+   =========================== */
+
+.pf-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  height: var(--control-height-sm, 32px);
+  padding: 0 0.75rem;
+  border-radius: var(--radius-sm, 6px);
+  border: 1px solid var(--border-subtle, #334155);
+  background: var(--bg-subtle, #1a2438);
+  color: var(--text-primary, #f8fafc);
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color var(--transition-fast, 150ms ease),
+    border-color var(--transition-fast, 150ms ease),
+    color var(--transition-fast, 150ms ease);
+}
+
+.pf-btn:hover:not(:disabled) {
+  background: var(--bg-hover, #223049);
+  border-color: var(--border-strong, #475569);
+}
+
+.pf-btn:focus-visible {
+  outline: 2px solid var(--accent-primary, #6366f1);
+  outline-offset: 2px;
+}
+
+.pf-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.pf-btn.is-primary {
+  background: var(--accent-primary, #6366f1);
+  border-color: var(--accent-primary, #6366f1);
+  color: var(--text-on-accent, #ffffff);
+}
+
+.pf-btn.is-primary:hover:not(:disabled) {
+  filter: brightness(1.08);
+  background: var(--accent-primary, #6366f1);
+}
+
+.pf-btn.is-ghost {
+  background: transparent;
+}
+
+.spinner-sm {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid var(--border-subtle, #334155);
+  border-top-color: var(--accent-primary, #6366f1);
+  animation: lookup-spin 0.7s linear infinite;
+}
+
+@keyframes lookup-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

@@ -64,6 +64,22 @@ export type { DeclarativeMetaItem } from './app-meta-item/app-meta-item';
 export { AppEntitySelector } from './app-entity-selector/app-entity-selector';
 export type { EntitySelectorOption, EntitySelectorSize } from './app-entity-selector/app-entity-selector';
 
+export { AppEntityLookup, EntityLookup } from './app-entity-lookup/app-entity-lookup';
+export type {
+  EntityLookupMode,
+  EntityLookupSize,
+  EntityLookupPaginationMode,
+  EntityLookupItem,
+  EntityLookupColumn,
+  EntityLookupFilterField,
+  EntityLookupQueryParams,
+  EntityLookupQueryResult,
+  EntityLookupAdapter,
+  EntityLookupDataSource,
+  EntityLookupChangeDetail,
+  EntityLookupInspectDetail,
+} from './app-entity-lookup/app-entity-lookup';
+
 export { AppCombobox } from './app-combobox/app-combobox';
 
 export { AppModal } from './app-modal/app-modal';
@@ -170,6 +186,7 @@ import { AppNumberInput } from './app-number-input/app-number-input';
 import { AppDateInput } from './app-date-input/app-date-input';
 import { AppSelect } from './app-select/app-select';
 import { AppEntitySelector } from './app-entity-selector/app-entity-selector';
+import { AppEntityLookup } from './app-entity-lookup/app-entity-lookup';
 import { AppCombobox } from './app-combobox/app-combobox';
 import { AppModal } from './app-modal/app-modal';
 import { AppDrawer } from './app-drawer/app-drawer';
@@ -236,6 +253,7 @@ export const UI_LIBRARY_ELEMENTS = {
   'app-date-input': AppDateInput,
   'app-select': AppSelect,
   'app-entity-selector': AppEntitySelector,
+  'app-entity-lookup': AppEntityLookup,
   'app-combobox': AppCombobox,
   'app-modal': AppModal,
   'app-drawer': AppDrawer,

@@ -1,4 +1,4 @@
-import { LitElement, html, TemplateResult } from 'lit';
+import { LitElement, html, nothing, TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { repeat } from 'lit/directives/repeat.js';
 import { store } from '../../../state/store';
@@ -9,7 +9,7 @@ import '../../common/app-persona/app-persona';
 import '../../common/app-progress-bar/app-progress-bar';
 import styles from './app-data-grid.css';
 
-// details of the `row-click` and `selection-change` events (AGENTS.md §6)
+// details of the `row-click`, `row-activate`, `sort-change`, `active-row-change`, and `selection-change` events (AGENTS.md §6)
 export interface DataGridRowClickDetail {
   row: Record<string, unknown>;
   id: string;
@@ -18,6 +18,21 @@ export interface DataGridRowClickDetail {
 export interface DataGridSelectionChangeDetail {
   selectedIds: string[];
   selectedRows: Record<string, unknown>[];
+}
+
+export interface DataGridSortChangeDetail {
+  sortRules: GridSortRule[];
+}
+
+export interface DataGridActiveRowChangeDetail {
+  index: number;
+}
+
+export interface DataGridScrollDetail {
+  scrollTop: number;
+  scrollHeight: number;
+  clientHeight: number;
+  remainingBottom: number;
 }
 import {
   iconDownload,
@@ -179,6 +194,16 @@ export class AppDataGrid extends LitElement {
   /** Compatibility properties preserved for existing callers */
   @property({ type: Boolean, attribute: 'hide-density-switch' }) hideDensitySwitch: boolean = false;
   @property({ type: Boolean, attribute: 'hide-virtual-switch' }) hideVirtualSwitch: boolean = false;
+  /** Delegates sorting to the parent (e.g. server-side query) while preserving column sort indicators */
+  @property({ type: Boolean, attribute: 'external-sort' }) externalSort: boolean = false;
+  /** Hides the built-in toolbar and group dropbar for embedded modal/panel grids */
+  @property({ type: Boolean, attribute: 'hide-toolbar' }) hideToolbar: boolean = false;
+  /** Hides the built-in footer/pagination and disables local page slicing */
+  @property({ type: Boolean, attribute: 'hide-footer' }) hideFooter: boolean = false;
+  /** Enables keyboard row navigation (ArrowUp/ArrowDown/Home/End/Space/Enter) inside .table-container */
+  @property({ type: Boolean, attribute: 'keyboard-navigation' }) keyboardNavigation: boolean = false;
+  /** Index of the keyboard-highlighted data row */
+  @property({ type: Number, attribute: 'active-row-index' }) activeRowIndex: number = -1;
 
   @state() private storeTasks: Task[] = [];
   @state() private columns: ColumnConfig[] = [];
@@ -673,6 +698,7 @@ export class AppDataGrid extends LitElement {
 
   private getSortedRows(): Record<string, unknown>[] {
     const allRows = this.activeRows;
+    if (this.externalSort) return [...allRows];
     const effectiveRules = this.getEffectiveSortRules();
     if (effectiveRules.length === 0) return [...allRows];
     return [...allRows].sort((a, b) => {
@@ -792,10 +818,161 @@ export class AppDataGrid extends LitElement {
     }
   }
 
+  public focusGrid() {
+    const container = this.shadowRoot?.querySelector('.table-container') as HTMLElement | null;
+    container?.focus();
+  }
+
+  public scrollToTop() {
+    this.currentScrollTop = 0;
+    const container = this.shadowRoot?.querySelector('.table-container') as HTMLElement | null;
+    if (container) {
+      container.scrollTop = 0;
+    }
+    if (this.virtual) {
+      this.recomputeVirtualWindow();
+    }
+  }
+
+  public ensureRowInView(index: number) {
+    const container = this.shadowRoot?.querySelector('.table-container') as HTMLElement | null;
+    if (!container || index < 0) return;
+    const thead = container.querySelector('thead') as HTMLElement | null;
+    const headerH = thead?.getBoundingClientRect().height || this.rowHeightPx;
+    // Nominal pitch — the same value recomputeVirtualWindow() and the spacer rows use,
+    // so the scrolled position stays consistent with the virtual geometry.
+    const pitch = this.rowHeightPx + 1;
+    const rowTop = index * pitch;
+    const rowBottom = rowTop + pitch;
+    const visibleH = Math.max(pitch, container.clientHeight - headerH);
+
+    if (rowTop < container.scrollTop) {
+      container.scrollTop = rowTop;
+    } else if (rowBottom > container.scrollTop + visibleH) {
+      container.scrollTop = Math.max(0, rowBottom - visibleH);
+    }
+    this.currentScrollTop = container.scrollTop;
+    if (this.virtual) {
+      this.recomputeVirtualWindow();
+    }
+  }
+
+  private handleContainerKeyDown = (e: KeyboardEvent) => {
+    if (!this.keyboardNavigation) return;
+    const sortedRows = this.getSortedRows();
+    const total = sortedRows.length;
+    if (total === 0) return;
+
+    const target = e.target as HTMLElement | null;
+    const isInteractiveChild = Boolean(
+      target?.closest('button, a, input, select, textarea, app-checkbox, app-button, app-link')
+    );
+
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      const next = Math.min(total - 1, this.activeRowIndex + 1);
+      this.activeRowIndex = next;
+      this.ensureRowInView(next);
+      this.dispatchEvent(
+        new CustomEvent<DataGridActiveRowChangeDetail>('active-row-change', {
+          detail: { index: next },
+          bubbles: true,
+          composed: true,
+        })
+      );
+      return;
+    }
+
+    if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      const next = Math.max(0, this.activeRowIndex <= 0 ? 0 : this.activeRowIndex - 1);
+      this.activeRowIndex = next;
+      this.ensureRowInView(next);
+      this.dispatchEvent(
+        new CustomEvent<DataGridActiveRowChangeDetail>('active-row-change', {
+          detail: { index: next },
+          bubbles: true,
+          composed: true,
+        })
+      );
+      return;
+    }
+
+    if (e.key === 'Home' && !isInteractiveChild) {
+      e.preventDefault();
+      this.activeRowIndex = 0;
+      this.ensureRowInView(0);
+      this.dispatchEvent(
+        new CustomEvent<DataGridActiveRowChangeDetail>('active-row-change', {
+          detail: { index: 0 },
+          bubbles: true,
+          composed: true,
+        })
+      );
+      return;
+    }
+
+    if (e.key === 'End' && !isInteractiveChild) {
+      e.preventDefault();
+      const last = total - 1;
+      this.activeRowIndex = last;
+      this.ensureRowInView(last);
+      this.dispatchEvent(
+        new CustomEvent<DataGridActiveRowChangeDetail>('active-row-change', {
+          detail: { index: last },
+          bubbles: true,
+          composed: true,
+        })
+      );
+      return;
+    }
+
+    if (e.key === ' ' && this.selectable && !isInteractiveChild) {
+      if (this.activeRowIndex >= 0 && sortedRows[this.activeRowIndex]) {
+        e.preventDefault();
+        const row = sortedRows[this.activeRowIndex];
+        this.toggleRowSelect(this.getRowId(row, this.activeRowIndex));
+      }
+      return;
+    }
+
+    if (e.key === 'Enter' && !target?.closest('button, a, app-button, app-link')) {
+      if (this.activeRowIndex >= 0 && sortedRows[this.activeRowIndex]) {
+        e.preventDefault();
+        const row = sortedRows[this.activeRowIndex];
+        const id = this.getRowId(row, this.activeRowIndex);
+        this.dispatchEvent(
+          new CustomEvent<DataGridRowClickDetail>('row-activate', {
+            detail: { row, id },
+            bubbles: true,
+            composed: true,
+          })
+        );
+      }
+    }
+  };
+
   private handleTableScroll = (e: Event) => {
-    if (!this.virtual) return;
     const target = e.target as HTMLElement;
-    this.currentScrollTop = target.scrollTop;
+    const scrollTop = target.scrollTop;
+    const scrollHeight = target.scrollHeight;
+    const clientHeight = target.clientHeight;
+
+    this.dispatchEvent(
+      new CustomEvent<DataGridScrollDetail>('grid-scroll', {
+        detail: {
+          scrollTop,
+          scrollHeight,
+          clientHeight,
+          remainingBottom: Math.max(0, scrollHeight - (scrollTop + clientHeight)),
+        },
+        bubbles: true,
+        composed: true,
+      })
+    );
+
+    if (!this.virtual) return;
+    this.currentScrollTop = scrollTop;
 
     if (this.scrollRafId === null) {
       this.scrollRafId = requestAnimationFrame(() => {
@@ -917,9 +1094,10 @@ export class AppDataGrid extends LitElement {
     const totalPages = Math.max(1, Math.ceil(sortedRows.length / this.rowsPerPage));
     const safePage = Math.min(this.currentPage, totalPages);
     const startIndex = (safePage - 1) * this.rowsPerPage;
-    const paginatedRows = isGrouped
-      ? sortedRows
-      : sortedRows.slice(startIndex, startIndex + this.rowsPerPage);
+    const paginatedRows =
+      isGrouped || this.hideFooter
+        ? sortedRows
+        : sortedRows.slice(startIndex, startIndex + this.rowsPerPage);
     const paginatedKeys = this.uniqueKeys(paginatedRows);
 
     const selectionScope = this.virtual || isGrouped ? sortedRows : paginatedRows;
@@ -940,6 +1118,9 @@ export class AppDataGrid extends LitElement {
         <slot @slotchange="${this.readSlottedColumns}"></slot>
       </div>
 
+      ${this.hideToolbar
+        ? nothing
+        : html`
       <!-- Multi-Level Drag-to-Group Dropbar with Grid Configuration Menu -->
       <div
         class="group-dropbar ${this.isGroupDropOver ? 'is-drag-over' : ''}"
@@ -1083,9 +1264,15 @@ export class AppDataGrid extends LitElement {
           </app-dropdown-button>
         </div>
       </div>
+          `}
 
-      <div class="table-container" @scroll="${this.handleTableScroll}">
-        <table>
+      <div
+        class="table-container"
+        tabindex="${this.keyboardNavigation ? '0' : nothing}"
+        @scroll="${this.handleTableScroll}"
+        @keydown="${this.handleContainerKeyDown}"
+      >
+        <table role="grid" aria-rowcount="${sortedRows.length}">
           <colgroup>
             ${this.selectable
               ? html`<col style="width: ${this.isCompactMode ? 38 : 46}px;" />`
@@ -1196,6 +1383,9 @@ export class AppDataGrid extends LitElement {
         </table>
       </div>
 
+      ${this.hideFooter
+        ? nothing
+        : html`
       <div class="grid-footer">
         ${!this.virtual && !isGrouped
           ? html`
@@ -1255,6 +1445,7 @@ export class AppDataGrid extends LitElement {
             : ''}
         </div>
       </div>
+          `}
 
       <app-modal
         .open="${this.showExportDialog}"
@@ -1369,7 +1560,7 @@ export class AppDataGrid extends LitElement {
             </tr>
           `;
         }
-        return this.renderDataRow(item.row, activeCols, t, idx);
+        return this.renderDataRow(item.row, activeCols, t, start + idx);
       })}
       ${bottomPx > 0
         ? html`<tr class="virtual-spacer-row" aria-hidden="true" style="height: ${bottomPx}px;"><td colspan="${colSpan}"></td></tr>`
@@ -1456,15 +1647,19 @@ export class AppDataGrid extends LitElement {
   ) {
     const rowId = this.getRowId(row, rowIdx);
     const isChecked = this.selectable && this.selectedIds.has(rowId);
+    const isKeyboardActive = this.keyboardNavigation && rowIdx === this.activeRowIndex;
 
     return html`
       <tr
-        class="data-row ${isChecked ? 'is-selected' : ''}"
+        class="data-row ${isChecked ? 'is-selected' : ''} ${isKeyboardActive ? 'is-keyboard-active' : ''}"
+        role="row"
+        aria-rowindex="${rowIdx + 1}"
+        aria-selected="${isChecked ? 'true' : 'false'}"
         @click="${(e: MouseEvent) => this.handleRowClick(e, row, rowId)}"
       >
         ${this.selectable
           ? html`
-              <td class="select-col" @click="${(e: Event) => e.stopPropagation()}">
+              <td class="select-col" role="gridcell" @click="${(e: Event) => e.stopPropagation()}">
                 <app-checkbox
                   ?checked="${isChecked}"
                   @change="${() => this.toggleRowSelect(rowId)}"
@@ -1476,7 +1671,7 @@ export class AppDataGrid extends LitElement {
         ${activeCols.map((col) => {
           const val = this.resolveFieldValue(row, col.field);
           return html`
-            <td style="text-align: ${col.align};">
+            <td role="gridcell" style="text-align: ${col.align};">
               <div class="dg-cell-box align-${col.align}">
                 ${col.template ? col.template(row, val) : this.renderBuiltInCell(col, row, val, t)}
               </div>
@@ -1714,10 +1909,7 @@ export class AppDataGrid extends LitElement {
         next[existingIdx] = { field, direction: nextDir };
       }
       this.sortRules = next;
-      return;
-    }
-
-    if (isMulti) {
+    } else if (isMulti) {
       const next = [...this.sortRules];
       if (existingIdx === -1) {
         next.push({ field, direction: 'asc' });
@@ -1740,6 +1932,16 @@ export class AppDataGrid extends LitElement {
       } else {
         this.sortRules = [...preservedGroupRules, { field, direction: 'asc' }];
       }
+    }
+
+    if (this.externalSort) {
+      this.dispatchEvent(
+        new CustomEvent<DataGridSortChangeDetail>('sort-change', {
+          detail: { sortRules: [...this.sortRules] },
+          bubbles: true,
+          composed: true,
+        })
+      );
     }
   }
 

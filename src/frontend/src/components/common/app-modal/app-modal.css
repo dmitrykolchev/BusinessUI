@@ -109,8 +109,6 @@ app-button.close-btn {
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
-  /* §6: место под вертикальный скроллбар резервируется всегда — полоса не меняет ширину контента (мерцание) */
-  scrollbar-gutter: stable;
 }
 
 .modal-body::-webkit-scrollbar {

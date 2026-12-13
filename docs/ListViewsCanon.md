@@ -102,6 +102,14 @@
   с UTF-8 BOM и `;`.
 - `hide-density-switch`, `hide-virtual-switch` — по канону view; `row-key="id"`,
   `.selectable=false` для реестров без bulk-выбора.
+- Резерв места под вертикальный скроллбар (`scrollbar-gutter: stable` на
+  `.table-container`) — только для основных представлений, доступных из сайдбара.
+  Встраиваемые использования (модалки, попапы) отключают резерв свойством
+  `--grid-scrollbar-gutter: auto` (прецедент: `.modal-data-grid` в
+  `app-entity-lookup`).
+- Встраиваемый грид в диалоге — виртуальный режим без пагинации: `hide-toolbar` +
+  `hide-footer`, данные порциями по инфинити-скроллу; диалог строится на каноническом
+  `app-modal` (прецедент: `app-entity-lookup`).
 
 ## 8. Действия
 

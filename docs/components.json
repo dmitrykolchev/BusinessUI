@@ -3558,6 +3558,265 @@
  },
  {
   "group": "common",
+  "tag": "app-entity-lookup",
+  "cls": "AppEntityLookup",
+  "hasStory": true,
+  "title": "${region} · Status: ${status}",
+  "category": "Inputs",
+  "desc": "Fault-tolerant, WAI-ARIA accessible lookup combobox with exact-code resolution (Enter / blur), 300ms debounced top-10 dropdown, and a canonical <app-modal> Data Grid in virtual mode: server-side chunk streaming on scroll (no pagination), sorting, and multi-field filtering.",
+  "propsList": [
+   {
+    "name": "label",
+    "type": "string",
+    "reflect": false,
+    "def": "''"
+   },
+   {
+    "name": "placeholder",
+    "type": "string",
+    "reflect": false,
+    "def": "''"
+   },
+   {
+    "name": "mode",
+    "type": "EntityLookupMode",
+    "reflect": false,
+    "def": "'single'"
+   },
+   {
+    "name": "size",
+    "type": "EntityLookupSize",
+    "reflect": false,
+    "def": "'md'"
+   },
+   {
+    "name": "value",
+    "type": "string",
+    "reflect": false,
+    "def": "''"
+   },
+   {
+    "name": "values",
+    "type": "string[]",
+    "reflect": false,
+    "def": "[]"
+   },
+   {
+    "name": "selectedItems",
+    "type": "EntityLookupItem[]",
+    "reflect": false,
+    "def": "[]"
+   },
+   {
+    "name": "columns",
+    "type": "EntityLookupColumn[]",
+    "reflect": false,
+    "def": "[]"
+   },
+   {
+    "name": "filters",
+    "type": "EntityLookupFilterField[]",
+    "reflect": false,
+    "def": "[]"
+   },
+   {
+    "name": "pageSize",
+    "type": "number",
+    "attr": "page-size",
+    "reflect": false,
+    "def": "25"
+   },
+   {
+    "name": "paginationMode",
+    "type": "EntityLookupPaginationMode",
+    "attr": "pagination-mode",
+    "reflect": false,
+    "def": "'page'"
+   },
+   {
+    "name": "debounceMs",
+    "type": "number",
+    "attr": "debounce-ms",
+    "reflect": false,
+    "def": "300"
+   },
+   {
+    "name": "detailUrlTemplate",
+    "type": "string",
+    "attr": "detail-url-template",
+    "reflect": false,
+    "def": "''"
+   },
+   {
+    "name": "getDetailHref",
+    "type": "Object",
+    "reflect": false,
+    "def": ""
+   },
+   {
+    "name": "onInspect",
+    "type": "Object",
+    "reflect": false,
+    "def": ""
+   },
+   {
+    "name": "disabled",
+    "type": "boolean",
+    "reflect": false,
+    "def": "false"
+   },
+   {
+    "name": "required",
+    "type": "boolean",
+    "reflect": false,
+    "def": "false"
+   },
+   {
+    "name": "readonly",
+    "type": "boolean",
+    "reflect": false,
+    "def": "false"
+   },
+   {
+    "name": "clearable",
+    "type": "boolean",
+    "reflect": false,
+    "def": "true"
+   },
+   {
+    "name": "error",
+    "type": "string",
+    "reflect": false,
+    "def": "''"
+   },
+   {
+    "name": "hint",
+    "type": "string",
+    "reflect": false,
+    "def": "''"
+   }
+  ],
+  "events": [
+   "inspect",
+   "change"
+  ],
+  "propsDoc": [
+   {
+    "k": "label",
+    "v": "Field caption above the combobox"
+   },
+   {
+    "k": "placeholder",
+    "v": "Placeholder text when input is empty"
+   },
+   {
+    "k": "mode",
+    "v": "Selection mode: single | multiple"
+   },
+   {
+    "k": "size",
+    "v": "Control height: sm | md | lg"
+   },
+   {
+    "k": "value",
+    "v": "Selected entity ID in single mode"
+   },
+   {
+    "k": "values",
+    "v": "Selected entity IDs array in multiple mode"
+   },
+   {
+    "k": "dataSource",
+    "v": "Static array, Promise, query function, or { query, getByIds } server adapter"
+   },
+   {
+    "k": "columns",
+    "v": "Programmatic column definitions for the modal Data Grid"
+   },
+   {
+    "k": "filters",
+    "v": "Multi-field filter definitions rendered inside the modal filter bar"
+   },
+   {
+    "k": "pageSize",
+    "v": "Virtual-grid chunk size: records requested from the data source per scroll load. Effective default is 100 when the page-size attribute is not set (the 25 property default acts as a sentinel)"
+   },
+   {
+    "k": "paginationMode",
+    "v": "Chunk-fetch protocol of the virtual grid: page | cursor"
+   },
+   {
+    "k": "debounceMs",
+    "v": "Debounce interval in ms for inline name substring search (default 300)"
+   },
+   {
+    "k": "detailUrlTemplate",
+    "v": "Declarative URL template for native <a target=\"_blank\"> inspection links (e.g. #/entities/{code})"
+   },
+   {
+    "k": "getDetailHref",
+    "v": "Callback returning entity detail URL for native <a target=\"_blank\">"
+   },
+   {
+    "k": "onInspect",
+    "v": "Callback invoked when inspecting a selected entity"
+   },
+   {
+    "k": "clearable",
+    "v": "Shows inline clear button in single mode"
+   },
+   {
+    "k": "disabled",
+    "v": "Disables interaction"
+   },
+   {
+    "k": "readonly",
+    "v": "Prevents edits while keeping value readable"
+   },
+   {
+    "k": "required",
+    "v": "Marks field as required"
+   },
+   {
+    "k": "error",
+    "v": "Validation error message"
+   },
+   {
+    "k": "hint",
+    "v": "Helper text below the field"
+   }
+  ],
+  "slotsDoc": [
+   {
+    "k": "(default)",
+    "v": "Accepts declarative <app-option> items (inline static data source) and declarative <app-data-grid-column> definitions for the modal Data Grid."
+   }
+  ],
+  "childrenDoc": [
+   {
+    "k": "app-data-grid-column",
+    "v": "Declares modal table columns declaratively (field, caption, width, sortable, align, <template> interpolation)."
+   },
+   {
+    "k": "app-option",
+    "v": "Declares static entity items when no remote dataSource adapter is supplied."
+   }
+  ],
+  "eventsDoc": [
+   {
+    "k": "change",
+    "detail": "{ mode, value, values, selectedItem, selectedItems }",
+    "description": "Fired whenever the selected entity or multi-selection changes"
+   },
+   {
+    "k": "inspect",
+    "detail": "{ entityId, entity }",
+    "description": "Fired when the user triggers detail inspection for an entity"
+   }
+  ]
+ },
+ {
+  "group": "common",
   "tag": "app-entity-reminders",
   "cls": "AppEntityReminders",
   "hasStory": true,
@@ -9492,10 +9751,136 @@
   "hasStory": true,
   "title": "Виртуальная задача #${i + 1}: оптимизация модуля ${proj}",
   "category": "Views",
-  "desc": "Universal declarative enterprise data grid composed with <app-data-grid-column>, featuring a drag-to-group dropbar with grid configuration menu (column visibility, expand/collapse groups, export dialog in CSV/XLS/JSON), strictly fixed configurable row height, default sortable/groupable columns, column footer totals (count/sum/avg/min/max with show-totals), and built-in kebab actions column.",
-  "propsList": [],
+  "desc": "Universal declarative enterprise data grid composed with <app-data-grid-column>, featuring a drag-to-group dropbar with grid configuration menu (column visibility, expand/collapse groups, export dialog in CSV/XLS/JSON), strictly fixed configurable row height, default sortable/groupable columns, column footer totals (count/sum/avg/min/max with show-totals), and built-in kebab actions column. Embedded in dialogs: toolbar/footer can be hidden (hide-toolbar / hide-footer) and the scrollbar-gutter reservation disabled via the --grid-scrollbar-gutter: auto CSS variable (precedent: app-entity-lookup modal).",
+  "propsList": [
+   {
+    "name": "rows",
+    "type": "Array",
+    "reflect": false,
+    "def": ""
+   },
+   {
+    "name": "rowKey",
+    "type": "string",
+    "attr": "row-key",
+    "reflect": false,
+    "def": "'id'"
+   },
+   {
+    "name": "selectedKeys",
+    "type": "Array",
+    "reflect": false,
+    "def": ""
+   },
+   {
+    "name": "selectable",
+    "type": "boolean",
+    "reflect": false,
+    "def": "true"
+   },
+   {
+    "name": "virtual",
+    "type": "boolean",
+    "reflect": false,
+    "def": "true"
+   },
+   {
+    "name": "emptyText",
+    "type": "string",
+    "attr": "empty-text",
+    "reflect": false,
+    "def": "''"
+   },
+   {
+    "name": "exportFilename",
+    "type": "string",
+    "attr": "export-filename",
+    "reflect": false,
+    "def": "'projectflow_export'"
+   },
+   {
+    "name": "groupBy",
+    "type": "string",
+    "attr": "group-by",
+    "reflect": false,
+    "def": "''"
+   },
+   {
+    "name": "sortBy",
+    "type": "string",
+    "attr": "sort-by",
+    "reflect": false,
+    "def": "''"
+   },
+   {
+    "name": "compact",
+    "type": "Boolean",
+    "reflect": false,
+    "def": ""
+   },
+   {
+    "name": "rowHeight",
+    "type": "Number",
+    "attr": "row-height",
+    "reflect": false,
+    "def": ""
+   },
+   {
+    "name": "hideDensitySwitch",
+    "type": "boolean",
+    "attr": "hide-density-switch",
+    "reflect": false,
+    "def": "false"
+   },
+   {
+    "name": "hideVirtualSwitch",
+    "type": "boolean",
+    "attr": "hide-virtual-switch",
+    "reflect": false,
+    "def": "false"
+   },
+   {
+    "name": "externalSort",
+    "type": "boolean",
+    "attr": "external-sort",
+    "reflect": false,
+    "def": "false"
+   },
+   {
+    "name": "hideToolbar",
+    "type": "boolean",
+    "attr": "hide-toolbar",
+    "reflect": false,
+    "def": "false"
+   },
+   {
+    "name": "hideFooter",
+    "type": "boolean",
+    "attr": "hide-footer",
+    "reflect": false,
+    "def": "false"
+   },
+   {
+    "name": "keyboardNavigation",
+    "type": "boolean",
+    "attr": "keyboard-navigation",
+    "reflect": false,
+    "def": "false"
+   },
+   {
+    "name": "activeRowIndex",
+    "type": "number",
+    "attr": "active-row-index",
+    "reflect": false,
+    "def": "-1"
+   }
+  ],
   "events": [
+   "active-row-change",
+   "row-activate",
+   "grid-scroll",
    "row-action",
+   "sort-change",
    "row-click",
    "selection-change"
   ],
@@ -9547,6 +9932,34 @@
    {
     "k": "rowActions",
     "v": "Declarative kebab row action items (array or row callback) rendered automatically in actions column"
+   },
+   {
+    "k": "hideDensitySwitch",
+    "v": "Hides the row density switch (grid toolbar)"
+   },
+   {
+    "k": "hideVirtualSwitch",
+    "v": "Hides the virtualization switch (grid toolbar)"
+   },
+   {
+    "k": "externalSort",
+    "v": "Disables internal sorting: rows render in the given order; sort-change is still emitted so the consumer applies its own order"
+   },
+   {
+    "k": "hideToolbar",
+    "v": "Hides the group dropbar (toolbar) — for embedded grids (modals)"
+   },
+   {
+    "k": "hideFooter",
+    "v": "Hides the grid footer (totals + pagination) and disables internal page slicing — for embedded grids"
+   },
+   {
+    "k": "keyboardNavigation",
+    "v": "Enables keyboard row navigation on the table container (ArrowUp/Down, Home/End, Space/Enter)"
+   },
+   {
+    "k": "activeRowIndex",
+    "v": "Index of the keyboard-active row; drives the .is-keyboard-active highlight"
    }
   ],
   "slotsDoc": [],
@@ -9571,6 +9984,26 @@
     "k": "row-action",
     "detail": "{ actionId: string, row: Record<string, unknown>, rowId: string }",
     "description": "Fires when a built-in kebab row action item is selected"
+   },
+   {
+    "k": "sort-change",
+    "detail": "{ sortRules: GridSortRule[] }",
+    "description": "Fires when the sort rules change (header click); with external-sort the consumer applies the order itself"
+   },
+   {
+    "k": "grid-scroll",
+    "detail": "{ scrollTop, scrollHeight, clientHeight, remainingBottom }",
+    "description": "Fires on table scroll; remainingBottom feeds infinite-scroll loaders of embedded grids"
+   },
+   {
+    "k": "row-activate",
+    "detail": "{ row: Record<string, unknown>, id: string }",
+    "description": "Fires when a row is activated via keyboard (Enter/Space)"
+   },
+   {
+    "k": "active-row-change",
+    "detail": "{ index: number }",
+    "description": "Fires when the keyboard-active row index changes (arrows, Home/End, row click)"
    }
   ]
  },

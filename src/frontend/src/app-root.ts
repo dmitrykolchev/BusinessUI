@@ -104,6 +104,12 @@ export class AppRoot extends LitElement {
 
   private handleGlobalKeyDown = (e: KeyboardEvent) => {
     if (!this.isAuthenticated) return;
+    // Глобальные шорткаты неактивны, пока открыт модальный диалог: вся клавиатура
+    // принадлежит модалке (фокус-трап в portal-слое kind="modal").
+    const portal = document.querySelector('app-modal-portal');
+    if (portal?.shadowRoot?.querySelector('.portal-layer[data-kind="modal"]:not(.is-inactive)')) {
+      return;
+    }
     if ((e.ctrlKey || e.metaKey) && (e.code === 'KeyK' || e.key.toLowerCase() === 'k')) {
       e.preventDefault();
       this.commandPaletteOpen = !this.commandPaletteOpen;

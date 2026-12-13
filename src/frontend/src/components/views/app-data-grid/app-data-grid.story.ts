@@ -49,7 +49,7 @@ export const meta: ComponentStoryMeta = {
   title: 'Views/DataGrid',
   component: 'app-data-grid',
   description:
-    'Universal declarative enterprise data grid composed with <app-data-grid-column>, featuring a drag-to-group dropbar with grid configuration menu (column visibility, expand/collapse groups, export dialog in CSV/XLS/JSON), strictly fixed configurable row height, default sortable/groupable columns, column footer totals (count/sum/avg/min/max with show-totals), and built-in kebab actions column.',
+    'Universal declarative enterprise data grid composed with <app-data-grid-column>, featuring a drag-to-group dropbar with grid configuration menu (column visibility, expand/collapse groups, export dialog in CSV/XLS/JSON), strictly fixed configurable row height, default sortable/groupable columns, column footer totals (count/sum/avg/min/max with show-totals), and built-in kebab actions column. Embedded in dialogs: toolbar/footer can be hidden (hide-toolbar / hide-footer) and the scrollbar-gutter reservation disabled via the --grid-scrollbar-gutter: auto CSS variable (precedent: app-entity-lookup modal).',
   category: 'Views',
   childrenDoc: {
     'app-data-grid-column':
@@ -68,6 +68,16 @@ export const meta: ComponentStoryMeta = {
     compact: 'High-density row layout (30px rows, tighter padding); falls back to the global density customization',
     rowHeight: 'Strictly fixed row height in pixels (attribute row-height); defaults to 42px (30px compact)',
     rowActions: 'Declarative kebab row action items (array or row callback) rendered automatically in actions column',
+    hideDensitySwitch: 'Hides the row density switch (grid toolbar)',
+    hideVirtualSwitch: 'Hides the virtualization switch (grid toolbar)',
+    externalSort:
+      'Disables internal sorting: rows render in the given order; sort-change is still emitted so the consumer applies its own order',
+    hideToolbar: 'Hides the group dropbar (toolbar) — for embedded grids (modals)',
+    hideFooter:
+      'Hides the grid footer (totals + pagination) and disables internal page slicing — for embedded grids',
+    keyboardNavigation:
+      'Enables keyboard row navigation on the table container (ArrowUp/Down, Home/End, Space/Enter)',
+    activeRowIndex: 'Index of the keyboard-active row; drives the .is-keyboard-active highlight',
   },
   eventsDoc: {
     'row-click': {
@@ -81,6 +91,25 @@ export const meta: ComponentStoryMeta = {
     'row-action': {
       detail: '{ actionId: string, row: Record<string, unknown>, rowId: string }',
       description: 'Fires when a built-in kebab row action item is selected',
+    },
+    'sort-change': {
+      detail: '{ sortRules: GridSortRule[] }',
+      description:
+        'Fires when the sort rules change (header click); with external-sort the consumer applies the order itself',
+    },
+    'grid-scroll': {
+      detail: '{ scrollTop, scrollHeight, clientHeight, remainingBottom }',
+      description:
+        'Fires on table scroll; remainingBottom feeds infinite-scroll loaders of embedded grids',
+    },
+    'row-activate': {
+      detail: '{ row: Record<string, unknown>, id: string }',
+      description: 'Fires when a row is activated via keyboard (Enter/Space)',
+    },
+    'active-row-change': {
+      detail: '{ index: number }',
+      description:
+        'Fires when the keyboard-active row index changes (arrows, Home/End, row click)',
     },
   },
   stories: [

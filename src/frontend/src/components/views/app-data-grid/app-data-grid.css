@@ -156,8 +156,15 @@
   overflow-x: auto;
   overflow-y: auto;
   position: relative;
-  /* §6: место под вертикальный скроллбар резервируется всегда — полоса не меняет ширину контента (мерцание) */
-  scrollbar-gutter: stable;
+  /* §6: место под вертикальный скроллбар резервируется всегда — полоса не меняет ширину контента (мерцание).
+     Резервирование только для основных представлений: встраиваемые использования (модалки и т.п.)
+     отключают его свойством --grid-scrollbar-gutter */
+  scrollbar-gutter: var(--grid-scrollbar-gutter, stable);
+}
+
+.table-container:focus,
+.table-container:focus-visible {
+  outline: none;
 }
 
 .table-container::-webkit-scrollbar,
@@ -396,6 +403,50 @@ tbody tr:hover:not(.group-row):not(.virtual-spacer-row) {
 
 tbody tr.is-selected {
   background: var(--accent-soft, rgba(99, 102, 241, 0.12));
+}
+
+tbody tr.data-row.is-keyboard-active {
+  background: var(--bg-hover, #223049);
+  outline: 1px solid color-mix(in srgb, var(--accent-primary, #6366f1) 30%, transparent);
+  outline-offset: -1px;
+}
+
+tbody tr.data-row.is-keyboard-active td:first-child {
+  box-shadow: inset 2px 0 0 color-mix(in srgb, var(--accent-primary, #6366f1) 55%, transparent);
+}
+
+tbody tr.data-row.is-selected.is-keyboard-active {
+  background: var(--accent-soft, rgba(99, 102, 241, 0.16));
+}
+
+.dg-inspect-link,
+.dg-inspect-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm, 6px);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--accent-primary, #818cf8);
+  cursor: pointer;
+  text-decoration: none;
+  padding: 0;
+  transition: background-color var(--transition-fast, 150ms ease),
+    border-color var(--transition-fast, 150ms ease);
+}
+
+.dg-inspect-link:hover,
+.dg-inspect-btn:hover {
+  background: var(--accent-soft, rgba(99, 102, 241, 0.16));
+  border-color: var(--accent-border, rgba(99, 102, 241, 0.35));
+}
+
+.dg-inspect-link:focus-visible,
+.dg-inspect-btn:focus-visible {
+  outline: 2px solid var(--accent-primary, #6366f1);
+  outline-offset: 1px;
 }
 
 /* Group Header Row */

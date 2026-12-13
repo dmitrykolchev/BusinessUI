@@ -1472,6 +1472,50 @@ export const en = {
     refineHint: 'Type to narrow results',
     loadMore: (count: number) => `Show more (+${count})`,
   },
+  entityLookup: {
+    placeholder: 'Enter code or name...',
+    searchHint: 'Press Enter for exact code match, or type to search by name',
+    exactCodeNotFound: (code: string) => `No entity found with code "${code}"`,
+    exactCodeAmbiguous: (code: string, count: number) =>
+      `Found ${count} matches for code "${code}" — please choose one`,
+    loading: 'Loading data...',
+    errorGeneric: 'Failed to load data',
+    errorRetry: 'Retry',
+    noResults: 'No matching results',
+    openGridTitle: 'Advanced search (Data Grid)',
+    clearSelection: 'Clear selection',
+    clearAll: 'Clear all',
+    removeItem: (label: string) => `Remove ${label}`,
+    inspectEntity: (label: string) => `Open entity card: ${label}`,
+    selectedCount: (count: number) => `Selected: ${count}`,
+    dropdownFooterHint: (shown: number, total?: number) =>
+      total !== undefined
+        ? `Top ${shown} of ${total.toLocaleString('en-US')}`
+        : `Showing top ${shown}`,
+    modalTitle: 'Advanced Entity Lookup',
+    modalSearchLabel: 'Search',
+    modalSearchPlaceholder: 'Code or name substring...',
+    applyFilters: 'Search',
+    resetFilters: 'Reset',
+    loadedOfTotal: (loaded: number, total?: number) =>
+      total !== undefined
+        ? `Loaded ${loaded.toLocaleString('en-US')} of ${total.toLocaleString('en-US')}`
+        : `Loaded ${loaded.toLocaleString('en-US')}`,
+    confirmSelection: 'Select',
+    confirmSelectionCount: (count: number) => `Select (${count})`,
+    cancelSelection: 'Cancel',
+    colCode: 'Code',
+    colName: 'Name',
+    colSubtitle: 'Description',
+    colActions: 'Inspect',
+    ariaDropdownLabel: 'Search suggestions',
+    ariaGridLabel: 'Entity lookup table',
+    a11yResolved: (code: string, name: string) =>
+      `Selected ${code ? `${code} ` : ''}${name}`,
+    a11yCleared: 'Selection cleared',
+    a11yRemoved: (name: string) => `Removed from selection: ${name}`,
+    a11yLoadedCount: (count: number) => `Loaded ${count} records`,
+  },
   viewTexts: {
     taskGrid: {
       filterAllProjects: 'All projects',

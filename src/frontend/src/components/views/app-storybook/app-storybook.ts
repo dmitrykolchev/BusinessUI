@@ -43,6 +43,7 @@ import numberMeta from '../../common/app-number-input/app-number-input.story';
 import dateMeta from '../../common/app-date-input/app-date-input.story';
 import selectMeta from '../../common/app-select/app-select.story';
 import entitySelectorMeta from '../../common/app-entity-selector/app-entity-selector.story';
+import entityLookupMeta from '../../common/app-entity-lookup/app-entity-lookup.story';
 import comboboxMeta from '../../common/app-combobox/app-combobox.story';
 import checkboxMeta from '../../common/app-checkbox/app-checkbox.story';
 import switchMeta from '../../common/app-switch/app-switch.story';
@@ -188,6 +189,7 @@ const ALL_STORIES: ComponentStoryMeta[] = [
   dateMeta,
   selectMeta,
   entitySelectorMeta,
+  entityLookupMeta,
   comboboxMeta,
   modalMeta,
   drawerMeta,

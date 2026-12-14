@@ -65,3 +65,31 @@
   видит только разрешённые действия, консоль чистая.
 - Stories (`Common/<Entity>Card`) зарегистрированы в Storybook; reference перегенерирован
   (`node scripts/components-reference/scan.mjs && node scripts/components-reference/generate.mjs`).
+
+## Статус соответствия (аудит 2026-12-14)
+
+Сверка канона с фактической реализацией BusinessUI и источника ProjectFlow
+(read-only reference, порт 3200). Расхождения одинаковы в обоих проектах, поэтому
+считаются состоянием «эталон обновлён под reality», а не дефектом view
+(hard rule AGENTS.md: дизайн BusinessUI идентичен источнику).
+
+**Реализовано:**
+
+- §1 оболочка/сетка во view, компонент карточки отвечает за содержимое — да для трёх
+  эталонов (`app-contact-card`, `app-reminder-card`, `app-bank-account-card`).
+- §2 равная высота ряда и `margin-top: auto` — в CSS `app-cards-table` и карточек-эталонов.
+- §3 футер `app-card-footer` — используется всеми карточными view (contacts, reminders,
+  contracts, counterparties, companies, employees, projects, documents, blog, kanban).
+- §5 `app-section-card` не оборачивает карточки сущностей — подтверждено (contacts,
+  reminders и др.).
+
+**Не реализовано (target state, не принято — источник идентичен):**
+
+- §1 «карточка сущности = веб-компонент» для остальных реестров: counterparties,
+  contracts, employees, projects, documents, blog рендерят карточки инлайн-функцией
+  `cardRender` во view. В источнике — так же. Извлечение `app-<entity>-card` отклонено:
+  нарушило бы идентичность источнику.
+- §4 «имя карточки — `app-link` с route» внутри карточек-эталонов: имена рендерятся без
+  `app-link`; открытие — кнопкой действия. `app-link` с route применяется в cells
+  табличных/карточных представлений (contracts и др.) — эта часть канона жив.
+

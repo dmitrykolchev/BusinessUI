@@ -163,3 +163,39 @@
   линии, консоль чистая.
 - i18n: новые строки в `ru.ts` и зеркало в `en.ts`; story view; components-reference
   перегенерирован (`npm run docs:components`).
+
+## Статус соответствия (аудит 2026-12-14)
+
+Сверка канона с фактической реализацией BusinessUI и источника ProjectFlow
+(read-only reference, порт 3200). Расхождения одинаковы в обоих проектах, поэтому
+зафиксированы как «эталон обновлён под reality», а не дефект view (hard rule AGENTS.md:
+дизайн BusinessUI идентичен источнику).
+
+**Реализовано:**
+
+- §1 анатомия страницы: `app-page-header` + `app-kpi-strip` + controls-row + скрытый
+  `app-filter-bar` (кнопка-toggle) — во всех реестрах (contacts, contracts,
+  counterparties, companies, employees, projects, documents, blog, reminders).
+- §2 (частично) persist режима через `store.viewModeFor(view)`/`setViewMode` — да.
+- §3 (частично) панель `app-filter-bar` со search/фильтрами, `filterVisible` default
+  false, кнопка `app-toggle-button` с `iconFilter` — да.
+- §4 rich-клетки: content-CSS (`*.content.css`) и тримминг — да (contracts, contacts,
+  reminders, documents и др.).
+- §5 таблица: `app-table-column`, пагинация `page-size=tablePageSize` — да.
+- §6 карточки: `app-cards-table` с `.rows`/`.cardRender`/`contentStyles`/пагинацией — да.
+- §9 подтверждения состояний через `app-confirm-dialog` — во всех реестрах.
+- §10 формы на `app-form-grid` — да (модалки реестров).
+
+**Не реализовано (target state, не принято — источник идентичен):**
+
+- §2 три режима `cards|table|grid` с таблицей первой: реально `cards|table`, default —
+  «Карточки». Грид-режим в источнике существовал только в удалённых доменах
+  (requirements, time-tracking, expenses) и в BusinessUI не принят.
+- §3 сохранённые пресеты фильтров (`saveXFilter`/`deleteXFilter`, ключи
+  `businessui_saved_<entity>_filters_v1`, чипы-пресеты): не реализованы нигде,
+  включая источник.
+- §5/§6 открытие записи кликом/двойным кликом по строке/карточке: реально открытие
+  явной кнопкой действия; `@row-click`/dblclick-детекта в реестрах нет (источник — так же).
+- §7/§8 грид-канон для `app-task-grid` (кебаб `more_vert`, `export-filename`,
+  `row-key="id"`): в task-grid не реализован.
+

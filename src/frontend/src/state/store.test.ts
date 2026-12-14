@@ -1,6 +1,13 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { normalizeReminderRecurrence } from '../domain/rfc5545';
-import type { Reminder, WorkspaceBackupPayload } from '../types';
+import type {
+  DirectoryDefinition,
+  DirectoryRecord,
+  Project,
+  Reminder,
+  Task,
+  WorkspaceBackupPayload,
+} from '../types';
 import type { AppStore } from './store';
 
 const KEY_CUSTOMIZATION = 'businessui_customization_v1';
@@ -29,6 +36,36 @@ function mkReminderData(overrides: Partial<Reminder> = {}): Omit<Reminder, 'id' 
       repeatNagMinutes: 0,
     },
     tags: [],
+    ...overrides,
+  };
+}
+
+function mkTaskData(overrides: Partial<Task> = {}): Omit<Task, 'id' | 'order' | 'createdAt' | 'updatedAt'> {
+  return {
+    projectId: 'proj-1',
+    title: 'Test task',
+    description: '',
+    status: 'backlog',
+    priority: 'medium',
+    assigneeId: 'user-1',
+    startDate: '2026-12-01',
+    dueDate: '2026-12-31',
+    estimatedHours: 4,
+    loggedHours: 0,
+    tags: [],
+    subtasks: [],
+    ...overrides,
+  };
+}
+
+function mkProjectData(overrides: Partial<Project> = {}): Omit<Project, 'id'> {
+  return {
+    name: 'Project T',
+    key: 'PT',
+    description: '',
+    color: '#6366f1',
+    dueDate: '2026-12-31',
+    progress: 0,
     ...overrides,
   };
 }
@@ -251,6 +288,131 @@ describe('subscription', () => {
     unsubscribe();
     store.setActiveView('dashboard');
     expect(calls).toBe(seen);
+  });
+});
+
+describe('task CRUD invariants', () => {
+  it('addTask prepends, uses the project key as id prefix and persists', () => {
+    const task = store.addTask(mkTaskData({ projectId: 'proj-1' }));
+    expect(task).not.toBeNull();
+    expect(task!.id.startsWith('CORE-')).toBe(true); // proj-1 key is CORE
+    expect(store.tasks[0].id).toBe(task!.id);
+
+    const stored = JSON.parse(localStorage.getItem('businessui_tasks_v2') || '[]');
+    expect(stored.some((t: Task) => t.id === task!.id)).toBe(true);
+  });
+
+  it('addTask returns null without create permission', () => {
+    // sys-admin bypasses checks via isSystemAdmin, so test with an employee;
+    // the grant may also come from a project role, so strip it from both layers
+    store.currentUserId = 'user-2';
+    const employeeRole = store.rbacPolicy.applicationRoles.find((r) => r.id === 'role-employee')!;
+    const savedAppPerms = employeeRole.permissions;
+    employeeRole.permissions = savedAppPerms.filter((p) => p !== 'tasks:task:create');
+    const savedPolicyPerms = store.rbacPolicy.projectRolePolicies.map((p) => p.permissions);
+    store.rbacPolicy.projectRolePolicies.forEach((p) => {
+      p.permissions = p.permissions.filter((perm) => perm !== 'tasks:task:create');
+    });
+    try {
+      expect(store.addTask(mkTaskData())).toBeNull();
+    } finally {
+      employeeRole.permissions = savedAppPerms;
+      store.rbacPolicy.projectRolePolicies.forEach((p, i) => {
+        p.permissions = savedPolicyPerms[i];
+      });
+    }
+  });
+
+  it('moveTaskStatus updates the status and logs status_change', () => {
+    const task = store.addTask(mkTaskData())!;
+    store.moveTaskStatus(task.id, 'in_progress');
+    expect(store.tasks.find((t) => t.id === task.id)!.status).toBe('in_progress');
+    expect(store.activityLog.some((a) => a.action === 'status_change' && a.targetId === task.id)).toBe(true);
+  });
+
+  it('deleteTask removes the record and persists', () => {
+    const task = store.addTask(mkTaskData())!;
+    store.deleteTask(task.id);
+    expect(store.tasks.some((t) => t.id === task.id)).toBe(false);
+    const stored = JSON.parse(localStorage.getItem('businessui_tasks_v2') || '[]');
+    expect(stored.some((t: Task) => t.id === task.id)).toBe(false);
+  });
+});
+
+describe('project CRUD invariants', () => {
+  it('addProject defaults type, enrolls the creator and creates a default channel', () => {
+    const project = store.addProject(mkProjectData({ name: 'New Project', key: 'NP' }));
+    expect(project).not.toBeNull();
+    expect(project!.projectType).toBe('commercial');
+    expect(store.projects[0].id).toBe(project!.id);
+    expect(project!.members?.some((m) => m.userId === 'user-1')).toBe(true);
+    expect(store.chatChannels.some((c) => c.projectId === project!.id && c.isDefault)).toBe(true);
+
+    const stored = JSON.parse(localStorage.getItem('businessui_projects_v2') || '[]');
+    expect(stored.some((p: Project) => p.id === project!.id)).toBe(true);
+  });
+
+  it('updateProject replaces the record and persists', () => {
+    const project = store.addProject(mkProjectData({ name: 'Before', key: 'BF' }))!;
+    const current = store.projects.find((p) => p.id === project.id)!;
+    store.updateProject({ ...current, name: 'After' });
+    expect(store.projects.find((p) => p.id === project.id)!.name).toBe('After');
+    const stored = JSON.parse(localStorage.getItem('businessui_projects_v2') || '[]');
+    expect(stored.find((p: Project) => p.id === project.id)?.name).toBe('After');
+  });
+
+  it('deleteProject removes the project with its channels and fixes the detail view', () => {
+    const project = store.addProject(mkProjectData({ name: 'Doomed', key: 'DM' }))!;
+    store.detailProjectId = project.id;
+    store.setActiveView('project-detail');
+
+    store.deleteProject(project.id);
+
+    expect(store.projects.some((p) => p.id === project.id)).toBe(false);
+    expect(store.chatChannels.some((c) => c.projectId === project.id)).toBe(false);
+    expect(store.activeView).toBe('projects');
+    expect(store.detailProjectId).not.toBe(project.id);
+  });
+});
+
+describe('directory management', () => {
+  it('addDirectoryDefinition normalizes the code and persists', () => {
+    const dir = store.addDirectoryDefinition({ code: 'my dict', name: 'My Dict' });
+    expect(dir).not.toBeNull();
+    expect(dir!.code).toBe('MY_DICT');
+    expect(dir!.schemaType).toBe('simple'); // no fields
+    expect(store.activeDirectoryId).toBe(dir!.id);
+
+    const stored = JSON.parse(localStorage.getItem('businessui_directories_v1') || '[]');
+    expect(stored.some((d: DirectoryDefinition) => d.id === dir!.id)).toBe(true);
+  });
+
+  it('system directories cannot be deleted', () => {
+    const sys = store.directories.find((d) => d.isSystem);
+    expect(sys).toBeDefined();
+    const before = store.directories.length;
+    store.deleteDirectoryDefinition(sys!.id);
+    expect(store.directories).toHaveLength(before);
+  });
+
+  it('record add / duplicate / delete keeps unique copy codes', () => {
+    const dir = store.addDirectoryDefinition({ code: 'DICT_T', name: 'Dict T' })!;
+    const rec = store.addDirectoryRecord(dir.id, { code: 'A', name: 'A', sortOrder: 0, isActive: true });
+    expect(rec).not.toBeNull();
+
+    const dup1 = store.duplicateDirectoryRecord(dir.id, rec!.id);
+    expect(dup1!.code).toBe('A_COPY');
+    const dup2 = store.duplicateDirectoryRecord(dir.id, rec!.id);
+    expect(dup2!.code).toBe('A_COPY_2');
+
+    store.deleteDirectoryRecord(dir.id, dup1!.id);
+    const records = store.directories.find((d) => d.id === dir.id)!.records;
+    expect(records.some((r: DirectoryRecord) => r.id === dup1!.id)).toBe(false);
+    expect(records.some((r: DirectoryRecord) => r.id === dup2!.id)).toBe(true);
+
+    store.deleteDirectoryRecord(dir.id, dup2!.id);
+    store.deleteDirectoryDefinition(dir.id);
+    expect(store.directories.some((d) => d.id === dir.id)).toBe(false);
   });
 });
 
